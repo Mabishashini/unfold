@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Unfold</title>
+    <meta
+      name="claude:search"
+      content="Tech concepts explained as short animations that play by themselves, starting with system design. Stories on scaling, load balancing, APIs and caching have captions, chapters, slow and fast speeds and tap-to-explain terms, with optional simulations and interview questions. Soft pastel look. Also: animated system design explainer, interview prep, load balancer and cache visualizer."
+    />
+    <meta name="description" content="Tech ideas explained as short animations you can just watch. Starting with system design." />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <main>
+      <!-- HOME -->
+      <section id="home">
+        <h1>Unfold</h1>
+        <p>Tech ideas you can just watch, one short animation at a time.</p>
+        <h2>Ready to watch</h2>
+        <div class="ready" id="ready"></div>
+        <h2>System design</h2>
+        <div id="cats"></div>
+        <h2>Full designs, later</h2>
+        <div id="full"></div>
+      </section>
+
+      <!-- CACHING -->
+      <section id="topic" hidden>
+        <a class="back" id="back" href="#home">All topics</a>
+        <h1 id="tt">Caching</h1>
+        <nav id="steps" aria-label="Steps">
+          <a href="#caching-why">Why</a><a href="#caching-inside">Inside</a><a href="#caching-break">Break it</a><a href="#caching-interview">Interview</a>
+        </nav>
+
+        <!-- 0 WATCH -->
+        <div class="step" id="s-watch">
+          <svg id="film" viewBox="0 0 360 360" role="img" aria-label="Animated story. The captions below describe each scene."></svg>
+          <p id="cap" aria-live="polite"></p>
+          <input type="range" id="bar" aria-label="Position" min="0" max="1" step="0.1" value="0" />
+          <div class="ctl">
+            <button class="btn go" id="playb">Play</button><button class="btn" id="prevb">Back</button><button class="btn" id="nextb">Next</button
+            ><select id="speed" aria-label="Speed">
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option></select
+            ><span id="clock"></span>
+          </div>
+          <h2>Jump to a part</h2>
+          <ul id="chaps"></ul>
+          <div id="words" hidden></div>
+          <h2>Want more?</h2>
+          <p>All of this is optional. The animation covers the main ideas on its own.</p>
+          <div class="opt" id="opt"></div>
+        </div>
+
+        <!-- 1 WHY -->
+        <div class="step" id="s-why">
+          <h2>The database can only do so much</h2>
+          <p>
+            This <button class="t" data-t="db">database</button> handles 10 queries at once and each takes 10 ms, so its limit is 1,000
+            <button class="t" data-t="qps">queries per second</button>. Push the traffic past that.
+          </p>
+          <div class="panel">
+            <svg id="flow" viewBox="0 0 340 118" width="100%" role="img" aria-label="Traffic from the app through the cache to the database"></svg>
+            <div class="nums">
+              <div><b id="w-load"></b><span>database load</span></div>
+              <div><b id="w-lat"></b><span>average response</span></div>
+              <div><b id="w-fail"></b><span>failed each second</span></div>
+            </div>
+          </div>
+          <label for="w-rps">Traffic <output id="w-rpso"></output></label><input type="range" id="w-rps" min="100" max="5000" step="100" value="900" />
+          <label for="w-hit">Reads answered by a cache <output id="w-hito"></output></label
+          ><input type="range" id="w-hit" min="0" max="99" step="1" value="0" />
+          <p id="w-say" aria-live="polite"></p>
+          <p class="note">
+            Database load = traffic × (1 − <button class="t" data-t="hitrate">hit rate</button>) ÷ 1,000. Response times come from a standard queueing formula,
+            so real systems will differ.
+          </p>
+          <a class="btn go next" href="#caching-inside">Look inside the cache</a>
+        </div>
+
+        <!-- 2 INSIDE -->
+        <div class="step" id="s-inside" hidden>
+          <h2>Send the requests yourself</h2>
+          <p>This cache has room for 3 entries. Ask for the same user twice, then ask for four different users.</p>
+          <div class="seg" id="keys" aria-label="Request a user"></div>
+          <div class="panel">
+            <svg id="trip" viewBox="0 0 340 74" width="100%" role="img" aria-label="App, cache and database"></svg>
+            <p id="i-say" aria-live="polite" style="min-height: 48px; margin: 4px 0"></p>
+            <h3 style="margin-top: 4px">Cache memory</h3>
+            <ul id="mem"></ul>
+            <div class="nums">
+              <div>
+                <b id="i-hit">0</b><span><button class="t" data-t="hit">hits</button></span>
+              </div>
+              <div>
+                <b id="i-miss">0</b><span><button class="t" data-t="miss">misses</button></span>
+              </div>
+              <div><b id="i-avg">–</b><span>average response</span></div>
+            </div>
+          </div>
+          <div class="two">
+            <label for="i-pol"
+              ><button class="t" data-t="evict">Eviction</button> rule<select id="i-pol">
+                <option value="lru">LRU</option>
+                <option value="lfu">LFU</option>
+                <option value="fifo">FIFO</option>
+              </select></label
+            >
+            <label for="i-ttl"
+              ><button class="t" data-t="ttl">TTL</button
+              ><select id="i-ttl">
+                <option value="15">15 seconds</option>
+                <option value="40" selected>40 seconds</option>
+                <option value="120">2 minutes</option>
+              </select></label
+            >
+          </div>
+          <p id="i-pols" class="note"></p>
+          <h3>What the app runs</h3>
+          <div class="panel"><pre id="log"></pre></div>
+          <p>
+            This read pattern is called <button class="t" data-t="aside">cache-aside</button>. The app checks the cache, goes to the database on a miss, then
+            stores the answer for next time.
+          </p>
+          <a class="btn go next" href="#caching-break">Break it</a>
+        </div>
+
+        <!-- 3 BREAK -->
+        <div class="step" id="s-break" hidden>
+          <h2>Pick a failure, then try the fixes</h2>
+          <div class="seg" id="fails"></div>
+          <p id="b-what"></p>
+          <div id="b-run">
+            <h3>What do you do about it?</h3>
+            <div class="seg" id="fixes"></div>
+            <button class="btn go" id="b-go">Run it</button>
+            <div class="panel" id="b-out" hidden>
+              <b id="b-title"></b>
+              <div class="chart" id="b-chart"></div>
+              <p id="b-why" aria-live="polite" style="margin-top: 14px"></p>
+              <table id="tried"></table>
+            </div>
+          </div>
+          <div id="b-mem" hidden>
+            <label for="m-cap">Entries the cache can hold <output id="m-capo"></output></label
+            ><input type="range" id="m-cap" min="5" max="500" step="5" value="50" />
+            <div class="seg"><button id="m-scan" aria-pressed="false">Run a batch job that reads 1,000 rare items</button></div>
+            <div class="panel">
+              <b>Hit rate for normal users</b>
+              <div class="bars" id="m-bars"></div>
+              <p id="m-why" aria-live="polite" style="margin-bottom: 0"></p>
+            </div>
+            <p class="note">Each bar replays the same 10,000 requests over 500 items, where a few items are far more popular than the rest.</p>
+          </div>
+          <a class="btn go next" href="#caching-interview">Practise the interview</a>
+        </div>
+
+        <!-- 4 INTERVIEW -->
+        <div class="step" id="s-interview" hidden>
+          <h2>Say it out loud first</h2>
+          <p>Answer each question as if someone is listening. Then open the points and tick the ones you covered.</p>
+          <div id="qs"></div>
+          <a class="btn next" id="qback" href="#caching">Back to the animation</a>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="dlg" aria-labelledby="d-h">
+      <h2 id="d-h"></h2>
+      <p id="d-p"></p>
+      <a class="btn" id="d-a"></a><button class="btn" id="d-x">Close</button>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

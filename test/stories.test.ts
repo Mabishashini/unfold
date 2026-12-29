@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { QUESTIONS } from '../src/content/questions';
+import { TERMS } from '../src/content/terms';
+import { TOPICS } from '../src/content/topics';
+import { PARENT, STORIES } from '../src/stories';
+
+const topicIds = TOPICS.flatMap((section) => section[2]).map((topic) => topic[0]);
+
+describe.each(Object.entries(STORIES))('%s story', (id, story) => {
+  it('draws every scene at every moment without broken numbers', () => {
+    for (const [, seconds, , draw] of story.scenes) {
+      for (let s = 0; s <= seconds; s += 0.1) expect(draw(s)).not.toMatch(/NaN|undefined|Infinity/);
+    }
+  });
+
+  it('describes each chapter once', () => {
+    expect(story.covers).toHaveLength(story.scenes.filter((scene) => scene[0]).length);
+  });
+
+  it('only uses words that have a meaning', () => {
+    const used = story.scenes.flatMap((scene) => [...scene[2].matchAll(/data-t="([^"]+)"/g)].map((m) => m[1]));
+    for (const word of used) expect(TERMS).toHaveProperty(word);
+  });
+
+  it('belongs to a topic and has questions', () => {
+    const topic = PARENT[id] ?? id;
+    expect(topicIds).toContain(topic);
+    expect(QUESTIONS).toHaveProperty(topic);
+  });
+});
+
+it('words link only to topics that exist', () => {
+  for (const [, , topic] of Object.values(TERMS)) if (topic) expect(topicIds).toContain(topic);
+});

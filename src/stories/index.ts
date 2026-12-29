@@ -1,0 +1,24 @@
+import type { Story } from '../draw';
+import { story as api } from './api';
+import { story as caching } from './caching';
+import { story as cachingDeep } from './caching-deep';
+import { story as loadBalancing } from './load-balancing';
+import { story as scaling } from './scaling';
+
+/**
+ * Every finished story, in the order the home page shows them.
+ * To add one: write its file, then add a line here. The key must match the
+ * topic id in content/topics.ts, and it becomes the page's address.
+ */
+export const STORIES: Record<string, Story> = {
+  scaling,
+  lb: loadBalancing,
+  api,
+  caching,
+  'caching-deep': cachingDeep,
+};
+
+/** Stories that open from another story, not from the home page. */
+export const PARENT: Record<string, string> = { 'caching-deep': 'caching' };
+
+export const length = (story: Story) => story.scenes.reduce((sum, scene) => sum + scene[1], 0);
