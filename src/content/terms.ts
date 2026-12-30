@@ -1,5 +1,52 @@
 /** Words people can tap: title, short meaning, and the topic to open next. */
 export const TERMS: Record<string, [title: string, meaning: string, topic?: string]> = {
+  dns: ['DNS', 'The Domain Name System. A worldwide phone book that turns names into IP addresses.', 'request'],
+  resolver: [
+    'DNS resolver',
+    'The helper that finds the answer for you, usually run by your internet provider or a public service. It remembers answers for everyone who uses it.',
+  ],
+  tcp: ['TCP handshake', 'SYN, SYN-ACK, ACK. After this, TCP delivers data in order and sends lost pieces again.'],
+  tls: ['TLS', 'The S in HTTPS. It encrypts the connection and proves you are talking to the real site.'],
+  rtt: [
+    'Round trip time',
+    'How long a message takes to get there and back. It depends mostly on distance, so more servers or faster code will not shorten it.',
+  ],
+  keepalive: ['Keep-alive', 'Reusing one connection for many requests. HTTP/2 goes further and sends many requests on it at the same time.'],
+  latency: ['Latency', 'The time between asking and getting the answer. Users feel this one.'],
+  tput: ['Throughput', 'How much work a system finishes in a given time, such as requests per second.'],
+  p99: ['p99', 'The 99th percentile. If p99 is 800 ms, 1 request in 100 takes longer than that. p50 is the middle request.'],
+  peak: ['Peak traffic', 'The busiest moment you must survive. Sales, festivals and match finals can go far beyond three times the average.'],
+  nines: ['Nines of uptime', 'A short way to say how reliable something is. Three nines is 99.9%, four nines is 99.99%.'],
+  cdn: [
+    'CDN',
+    'Content delivery network. Companies such as Cloudflare, Akamai and Amazon CloudFront run servers in many cities and keep copies of your files there.',
+    'cdn',
+  ],
+  edge: ['Edge server', 'A CDN server close to users. DNS or the network itself leads each user to a nearby one.'],
+  cachecontrol: [
+    'Cache-Control',
+    'A response header that tells browsers and CDNs if they may keep a copy, and for how many seconds. Use private or no-store for personal data.',
+  ],
+  purge: ['Purge', 'Telling the CDN to drop a copy before it expires. It can take a few seconds to reach every city.'],
+  pullpush: [
+    'Pull and push',
+    'Pull is easy to set up, but the first visitor in each city waits. Push takes more work and suits big files you know people will want.',
+  ],
+  ratelimit: ['Rate limiter', 'Sets how many requests someone may make in a period. It protects against bugs and abuse, and keeps things fair.', 'rate'],
+  fixedwin: ['Fixed window', 'Needs one number for each user, so it is very cheap. The weak point is the moment one window ends and the next begins.'],
+  slidewin: [
+    'Sliding window',
+    'Storing the time of every request is exact but uses more memory. A common shortcut mixes the counts of this window and the last one.',
+  ],
+  tokenbucket: ['Token bucket', 'Two settings: how fast tokens arrive, and how many the bucket holds. The second one is the biggest burst you allow.'],
+  leakybucket: ['Leaky bucket', 'A line with a steady exit. If the line is full, new requests are refused.'],
+  failopen: [
+    'Fail open or closed',
+    'What a safety check does when it breaks. Open keeps the service running without protection. Closed keeps it safe but unavailable.',
+  ],
+  gateway: ['API gateway', 'One entry point in front of your services. Kong, Amazon API Gateway and Envoy are common choices.', 'gateway'],
+  token: ['Access token', 'Proof that someone has logged in, sent with each request. The gateway can check a signed token without asking a database.'],
+  aggregate: ['Combining calls', 'Also called aggregation. Some teams run one gateway for each kind of app, known as a backend for frontend.'],
   scan: ['Full table scan', 'Reading every row to find the ones that match. Fine for small tables, or when you need most of the rows anyway.'],
   index: ['Index', 'Like the index at the back of a book. The database keeps it up to date for you, and it takes extra disk space.'],
   btree: [

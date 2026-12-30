@@ -1,4 +1,9 @@
 import type { Story } from '../draw';
+import { story as apiGateway } from './api-gateway';
+import { story as rateLimiting } from './rate-limiting';
+import { story as cdn } from './cdn';
+import { story as estimates } from './estimates';
+import { story as lifeOfARequest } from './life-of-a-request';
 import { story as api } from './api';
 import { story as caching } from './caching';
 import { story as cachingDeep } from './caching-deep';
@@ -19,6 +24,11 @@ export const STORIES: Record<string, Story> = {
   caching,
   index: indexes,
   repl: replication,
+  request: lifeOfARequest,
+  estimate: estimates,
+  cdn: cdn,
+  rate: rateLimiting,
+  gateway: apiGateway,
   'caching-deep': cachingDeep,
 };
 

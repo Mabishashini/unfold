@@ -1,23 +1,12 @@
 import { term } from '../content/terms';
-import { app, bob, ease, face, go, mix, rain, recap, seg, tag, txt, type Mood, type Point, type Scene, type Story } from '../draw';
-
-type Look = { v?: string; label?: string; mood?: Mood; color?: string; side?: boolean; o?: number };
-/** A small database. `v` is the value it holds, `side` puts its label on the right. */
-const store = (x: number, y: number, s: number, { v = '', label = '', mood = 'ok', color = 'butter', side = false, o = 1 }: Look = {}) => {
-  const bad = mood === 'stress',
-    shake = bad ? Math.sin(s * 50) * 2 : 0;
-  return (
-    `<g transform="translate(${x + shake} ${y + bob(s, x) * 0.7})" opacity="${mood === 'dead' ? 0.4 : o}"><path d="M-38 10v44a38 10 0 0 0 76 0v-44" fill="var(--${bad ? 'alarm' : color})"/><ellipse cy="10" rx="38" ry="10" fill="${bad ? '#fab3cc' : color === 'butter' ? '#fff1c9' : '#e8dffd'}"/>${v ? txt(0, 44, v, 14) : face(0, 36, mood, s)}</g>` +
-    (label ? (side ? `<text x="${x + 46}" y="${y + 38}" style="font-size:14px;font-weight:500">${label}</text>` : txt(x, y + 84, label, 14)) : '')
-  );
-};
+import { store, wire, type Look } from './kit';
+import { app, ease, go, mix, rain, recap, seg, tag, txt, type Point, type Scene, type Story } from '../draw';
 
 const TOP: Point = [180, 90],
   LEAD: Point = [180, 130],
   LOW: Point = [180, 194];
 const FX = [66, 180, 294],
   FY = 244;
-const wire = (a: Point, b: Point) => `<path d="M${a}L${b}" stroke="var(--line)" stroke-width="1.4"/>`;
 const wires = (xs = FX) => wire(TOP, LEAD) + xs.map((x) => wire(LOW, [x, FY])).join('');
 const leader = (s: number, look: Look = {}) => store(180, 128, s, { label: 'Leader', side: true, color: 'lav', ...look });
 

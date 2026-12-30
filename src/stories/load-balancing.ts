@@ -1,9 +1,9 @@
 import { term } from '../content/terms';
-import { balancer, card, ease, go, mix, people, pill, rain, recap, seg, show, srv, tag, txt, type Mood, type Point, type Scene, type Story } from '../draw';
+import { balancer, card, ease, go, mix, people, pill, rain, recap, seg, show, srv, tag, txt, type Mood, type Scene, type Story } from '../draw';
+import { wire } from './kit';
 import { fan, spread, SX, SY, toLB, U } from './server-kit';
 
 const DOT = '#ec7fae';
-const wire = (a: Point, b: Point) => `<path d="M${a}L${b}" stroke="var(--line)" stroke-width="1.4"/>`;
 const servers = (s: number, moods: Mood[] = [], names = ['Server 1', 'Server 2', 'Server 3']) => SX.map((x, i) => srv(x, SY, s, moods[i], names[i])).join('');
 const setup = (s: number, extra: string, moods?: Mood[], names?: string[]) => toLB + fan(SX) + extra + people(s) + balancer() + servers(s, moods, names);
 

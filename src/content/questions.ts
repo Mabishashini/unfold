@@ -184,4 +184,149 @@ export const QUESTIONS: Record<string, [question: string, points: string[]][]> =
       ],
     ],
   ],
+  request: [
+    [
+      'What happens when you type a URL and press enter?',
+      [
+        'DNS finds the IP address, often from a cache.',
+        'TCP connects and TLS makes it private, each costing a round trip.',
+        'The HTTP request goes through a load balancer to an app server, and maybe a cache or database.',
+        'The browser reads the HTML, fetches CSS, scripts and images, and draws the page.',
+      ],
+    ],
+    [
+      'The first visit is slow, but later clicks are fast. Why?',
+      [
+        'The first visit pays for DNS, TCP and TLS.',
+        'Later clicks reuse the open connection.',
+        'Styles, scripts and images are already in the browser cache.',
+        'To help first visits: use a CDN close to users, HTTP/3, and fewer or smaller files.',
+      ],
+    ],
+    [
+      'You move your site to a new server. Why do some users still reach the old one?',
+      [
+        'DNS answers are cached until their TTL ends.',
+        'Lower the TTL a day or two before the move.',
+        'Keep the old server running, or forwarding, until traffic to it stops.',
+        'Some resolvers and apps keep answers longer than they should, so check real traffic.',
+      ],
+    ],
+  ],
+  estimate: [
+    [
+      'Estimate the traffic for an app with 50 million daily users.',
+      [
+        'State a guess for actions per user, such as 20 requests a day. That is 1 billion a day.',
+        'Divide by about 100,000 seconds: around 10,000 requests a second.',
+        'Multiply by about 3 for the peak: 30,000.',
+        'Split reads and writes, because they lead to different designs. 100 to 1 is common for feeds.',
+      ],
+    ],
+    [
+      'Your average response is 80 ms, but users complain. What do you check?',
+      [
+        'Look at p95 and p99, not the average.',
+        'Split by page, region and device to see who is slow.',
+        'Pages that make many calls are more likely to hit a slow one.',
+        'Set the target on p99, so the slow users count.',
+      ],
+    ],
+    [
+      'Can we promise 99.99% uptime?',
+      [
+        'That allows about 4 minutes of downtime a month, less than most manual fixes take.',
+        'So failover and rollback must be automatic.',
+        'Your uptime is limited by the services you need. Two at 99.9% in a row give about 99.8%.',
+        'Ask what an hour of downtime costs. Each extra nine is much more expensive.',
+      ],
+    ],
+  ],
+  cdn: [
+    [
+      'You deployed new JavaScript, but some users get a broken page. Why?',
+      [
+        'They have new HTML with an old cached script, or the other way round.',
+        'Put a version or hash in each file name, so new HTML always asks for new files.',
+        'Cache those files for a long time, and the HTML only briefly.',
+        'Keep the old files available for a while, for people with the page already open.',
+      ],
+    ],
+    [
+      'Can you put an API behind a CDN?',
+      [
+        'Yes, for answers that are the same for many people, even for only a few seconds.',
+        'Personal answers must be marked private, or one user could see another’s data.',
+        'Even without caching, users connect to a nearby edge, which shortens the handshakes.',
+        'Be careful with what makes a copy unique, such as language or query parameters.',
+      ],
+    ],
+    [
+      'A video goes viral and your origin struggles, even with a CDN. What do you do?',
+      [
+        'Many edges miss at once, and each asks the origin.',
+        'Add a middle layer, often called an origin shield, so only one place asks.',
+        'Have the CDN merge identical requests while the first one is in progress.',
+        'Push popular files out in advance, and check that TTLs are not too short.',
+      ],
+    ],
+  ],
+  rate: [
+    [
+      'Design a rate limiter for a public API.',
+      [
+        'Ask for the limit, who it applies to, and whether bursts are fine.',
+        'Use a token bucket for each API key: it is cheap and allows short bursts.',
+        'Keep the state in Redis, updated in one atomic step, so all servers agree.',
+        'Reply with 429 and Retry-After, and decide what happens if Redis is down.',
+      ],
+    ],
+    [
+      'Two servers read the counter at the same time and both allow the last request. How do you fix it?',
+      [
+        'Reading, then writing, leaves a gap. That is a race condition.',
+        'Use one atomic operation, such as INCR, and check the result.',
+        'For more steps, run them as a small script inside Redis.',
+        'Ask if it matters. A few extra requests are fine for most APIs, but not for one-time codes.',
+      ],
+    ],
+    [
+      'Checking Redis on every request adds delay. What can you do?',
+      [
+        'It is usually under a millisecond in the same data centre, so measure first.',
+        'Let each server take a small batch of tokens and use them locally.',
+        'That is less exact, but much faster.',
+        'Block obvious abuse earlier, at the CDN or gateway.',
+      ],
+    ],
+  ],
+  gateway: [
+    [
+      'When would you not use an API gateway?',
+      [
+        'With one service, or very few, a load balancer is enough.',
+        'It adds a network step and one more thing to run.',
+        'Calls between your own services usually go direct, or through a service mesh.',
+        'If nobody owns it, it becomes a bottleneck for every team.',
+      ],
+    ],
+    [
+      'Should services trust that the gateway checked the login?',
+      [
+        'The gateway checks who you are. Each service should still check what you may do.',
+        'Pass the identity in a signed token, so services can verify it.',
+        'Make sure services cannot be reached around the gateway.',
+        'Trusting nobody by default limits the damage if one part is broken into.',
+      ],
+    ],
+    [
+      'One slow service makes the whole gateway slow. Why, and what helps?',
+      [
+        'Requests to the slow service hold connections until none are left for the others.',
+        'Set a timeout for each service.',
+        'Give each service its own limit on connections.',
+        'Add a circuit breaker, so calls to a failing service stop quickly.',
+      ],
+    ],
+  ],
 };
