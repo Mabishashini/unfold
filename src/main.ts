@@ -13,17 +13,19 @@ import { length, PARENT, STORIES } from './stories';
 const findTopic = (id: string): Topic | undefined => TOPICS.flatMap((section) => section[2]).find((t) => t[0] === id);
 
 // ---------- home ----------
-$('ready').innerHTML = Object.entries(STORIES)
-  .filter(([id]) => !PARENT[id])
-  .map(([id, s]) => `<a style="--c:var(--${s.color})" href="#${id}"><b>${s.title}</b><span>${s.summary}</span><u>${clock(length(s))}</u></a>`)
-  .join('');
+const comingSoon = (items: string[]) => (items.length ? `<p class="soon">Coming soon: ${items.join(', ')}</p>` : '');
+/** Finished topics are cards. The rest wait in one quiet line until their story exists. */
 $('cats').innerHTML = TOPICS.map(([name, color, topics]) => {
-  const chips = topics.map(([id, title]) =>
-    STORIES[id] ? `<a class="chip on" id="t-${id}" href="#${id}">${title}</a>` : `<button class="chip" id="t-${id}" data-topic="${id}">${title}</button>`,
-  );
-  return `<div class="grp" style="--c:var(--${color})"><h3>${name}</h3><div class="chips">${chips.join('')}</div></div>`;
+  const cards = topics
+    .filter(([id]) => STORIES[id])
+    .map(([id]) => {
+      const story = STORIES[id];
+      return `<a class="card" id="t-${id}" href="#${id}"><b>${story.title}</b><span>${story.summary}</span><u>${clock(length(story))}</u></a>`;
+    });
+  const soon = topics.filter(([id]) => !STORIES[id]).map(([id, title]) => `<button id="t-${id}" data-topic="${id}">${title}</button>`);
+  return `<section class="grp" style="--c:var(--${color})"><h2>${name}</h2>${cards.join('')}${comingSoon(soon)}</section>`;
 }).join('');
-$('full').innerHTML = FULL.map(([name, uses]) => `<div class="full"><b>${name}</b><span>${uses}</span></div>`).join('');
+$('cats').insertAdjacentHTML('beforeend', `<section class="grp"><h2>Full designs</h2>${comingSoon(FULL.map(([name]) => `<span>${name}</span>`))}</section>`);
 
 // ---------- pop-up for words and topics ----------
 let resume = false;

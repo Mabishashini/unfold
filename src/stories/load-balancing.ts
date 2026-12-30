@@ -198,7 +198,6 @@ const SCENES: Scene[] = [
 export const story: Story = {
   title: 'Load balancing',
   summary: 'Who gets which request',
-  color: 'sky',
   scenes: SCENES,
   more: [
     ['#lb-interview', 'Interview questions'],

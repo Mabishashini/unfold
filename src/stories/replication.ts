@@ -249,7 +249,6 @@ const SCENES: Scene[] = [
 export const story: Story = {
   title: 'Replication',
   summary: 'Copies that keep you running',
-  color: 'mint',
   scenes: SCENES,
   more: [
     ['#repl-interview', 'Interview questions'],

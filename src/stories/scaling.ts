@@ -186,7 +186,6 @@ const SCENES: Scene[] = [
 export const story: Story = {
   title: 'Scaling up and out',
   summary: 'Bigger machines, or more of them',
-  color: 'mint',
   scenes: SCENES,
   more: [['#scaling-interview', 'Interview questions']],
 };

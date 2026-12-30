@@ -168,7 +168,6 @@ const SCENES: Scene[] = [
 export const story: Story = {
   title: 'APIs',
   summary: 'REST, GraphQL, gRPC and WebSocket',
-  color: 'peach',
   scenes: SCENES,
   more: [['#api-interview', 'Interview questions']],
 };

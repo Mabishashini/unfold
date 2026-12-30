@@ -287,7 +287,6 @@ const SCENES: Scene[] = [
 export const story: Story = {
   title: 'Caching, deeper',
   summary: 'Eviction rules and more',
-  color: 'butter',
   scenes: SCENES,
   more: [
     ['#caching-break', 'Compare LRU, LFU and FIFO yourself'],

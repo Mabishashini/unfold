@@ -14,7 +14,6 @@ export type Scene = [chapter: string, seconds: number, caption: string, draw: Dr
 export type Story = {
   title: string;
   summary: string;
-  color: string;
   scenes: Scene[];
   /** Optional extras to link to under the animation. */
   more: [href: string, label: string][];

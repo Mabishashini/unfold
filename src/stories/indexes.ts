@@ -242,7 +242,6 @@ const SCENES: Scene[] = [
 export const story: Story = {
   title: 'Database indexes',
   summary: 'Find one row without reading them all',
-  color: 'butter',
   scenes: SCENES,
   more: [
     ['#index-interview', 'Interview questions'],
