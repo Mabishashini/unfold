@@ -8,15 +8,14 @@ export type Mood = 'ok' | 'stress' | 'sleep' | 'dead';
 /** One entry inside the cache. `hot` paints it pink, `ttl` (0 to 1) draws its timer. */
 export type Row = { t: string; v?: string; hot?: unknown; ttl?: number; dx?: number; dy?: number; o?: number };
 
+export type Draw = ((s: number) => string) & { lines?: [string, string][] };
 /** One scene: chapter title (or ''), length in seconds, caption, and how to draw it. */
-export type Scene = [chapter: string, seconds: number, caption: string, draw: (s: number) => string];
+export type Scene = [chapter: string, seconds: number, caption: string, draw: Draw];
 export type Story = {
   title: string;
   summary: string;
   color: string;
   scenes: Scene[];
-  /** One line for each chapter, in order. */
-  covers: string[];
   /** Optional extras to link to under the animation. */
   more: [href: string, label: string][];
 };
@@ -101,14 +100,20 @@ export const U1: Row = { t: 'user:1', v: 'Asha' },
   U2: Row = { t: 'user:2', v: 'Ravi' },
   U3: Row = { t: 'user:3', v: 'Meena' };
 
-export const recap = (items: [string, string][]) => (s: number) =>
-  items
-    .map(([a, b], i) => {
-      const k = ease(seg(s, 0.3 + i * 0.9, 0.7 + i * 0.9)),
-        y = 42 + i * 55;
-      return `<g opacity="${k}" transform="translate(${(1 - k) * -20} 0)"><circle cx="24" cy="${y + 2}" r="5" fill="#ec7fae"/><text x="38" y="${y + 8}" style="font-size:17px;font-weight:500">${a}</text><text x="346" y="${y + 8}" text-anchor="end" style="font-size:14.5px">${b}</text></g>`;
-    })
-    .join('');
+/** The closing list. Its lines are kept on the function so the transcript can show them. */
+export const recap = (items: [string, string][]): Draw =>
+  Object.assign(
+    (s: number) =>
+      items
+        .map(([a, b], i) => {
+          const k = ease(seg(s, 0.3 + i * 0.9, 0.7 + i * 0.9)),
+            y = 42 + i * 55;
+          return `<g opacity="${k}" transform="translate(${(1 - k) * -20} 0)"><circle cx="24" cy="${y + 2}" r="5" fill="#ec7fae"/><text x="38" y="${y + 8}" style="font-size:17px;font-weight:500">${a}</text><text x="346" y="${y + 8}" text-anchor="end" style="font-size:14.5px">${b}</text></g>`;
+        })
+        .join(''),
+    { lines: items },
+  );
+
 export const srv = (x: number, y: number, s: number, m: Mood = 'ok', label = '', z = 1, col = 'sky') =>
   `<g transform="translate(${x + (m === 'stress' ? Math.sin(s * 50 + x) * 2 : 0)} ${y + (m === 'dead' || m === 'stress' ? 0 : bob(s, x) * 0.8)}) scale(${z})" style="color:var(--ink)" ${m === 'dead' ? 'opacity=".45"' : ''}><rect x="-34" width="68" height="84" rx="16" fill="${m === 'stress' ? 'var(--alarm)' : `var(--${col})`}" stroke="none"/><path d="M-22 12h20" stroke="var(--ink)" stroke-width="1.5"/><circle cx="20" cy="12" r="2.6" fill="${m === 'dead' ? 'none' : 'var(--hot)'}" stroke="none"/>${face(0, 38, m, s)}</g>${label ? txt(x, y + 84 * z + 18, label, 14) : ''}`;
 export const people = (s: number) =>

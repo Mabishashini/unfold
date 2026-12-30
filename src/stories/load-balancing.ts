@@ -200,13 +200,6 @@ export const story: Story = {
   summary: 'Who gets which request',
   color: 'sky',
   scenes: SCENES,
-  covers: [
-    'One address, many servers',
-    'Round robin, weights, least connections, IP hash, two choices',
-    'Fast and simple, or smart',
-    'Health checks, draining, a standby',
-    'Six lines to remember',
-  ],
   more: [
     ['#lb-interview', 'Interview questions'],
     ['#scaling', 'Watch scaling first'],

@@ -188,11 +188,5 @@ export const story: Story = {
   summary: 'Bigger machines, or more of them',
   color: 'mint',
   scenes: SCENES,
-  covers: [
-    'Why apps need to scale',
-    'Vertical, horizontal, load balancer, health check',
-    'Stateless servers, autoscaling, the database',
-    'Six lines to remember',
-  ],
   more: [['#scaling-interview', 'Interview questions']],
 };

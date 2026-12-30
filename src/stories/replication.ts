@@ -251,13 +251,6 @@ export const story: Story = {
   summary: 'Copies that keep you running',
   color: 'mint',
   scenes: SCENES,
-  covers: [
-    'One machine is not enough',
-    'Leader, followers, sync and async',
-    'Lag, failover, split brain',
-    'Multi-leader, leaderless, quorum',
-    'Six lines to remember',
-  ],
   more: [
     ['#repl-interview', 'Interview questions'],
     ['#index', 'Watch database indexes'],

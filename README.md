@@ -16,7 +16,7 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 | Replication        | Leader and followers, lag, failover, split brain, quorum         |
 | Caching, deeper    | Ten eviction rules, write strategies, famous problems            |
 
-Every story has captions, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
+Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 
 ## Run it
 
@@ -61,7 +61,7 @@ test/            checks for stories and simulations
 
 1. Copy a short file such as `src/stories/load-balancing.ts` and write your scenes.
 2. Add it to `src/stories/index.ts`, using the topic's id from `src/content/topics.ts`.
-3. Add its new words to `src/content/terms.ts` and its questions to `src/content/questions.ts`.
+3. Add its new words to `src/content/terms.ts` and its questions to `src/content/questions.ts`. The transcript is made from your captions.
 4. Run `npm test`.
 
 ## License

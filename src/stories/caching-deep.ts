@@ -289,12 +289,6 @@ export const story: Story = {
   summary: 'Eviction rules and more',
   color: 'butter',
   scenes: SCENES,
-  covers: [
-    'LRU, LFU, FIFO, random, MRU, CLOCK, segmented LRU, ARC, W-TinyLFU',
-    'Read-through, write-through, write-back, write-around, refresh-ahead',
-    'Penetration, avalanche, hot key',
-    'What to remember',
-  ],
   more: [
     ['#caching-break', 'Compare LRU, LFU and FIFO yourself'],
     ['#caching-interview', 'Interview questions'],

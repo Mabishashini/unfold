@@ -39,20 +39,29 @@
           <p id="cap" aria-live="polite"></p>
           <input type="range" id="bar" aria-label="Position" min="0" max="1" step="0.1" value="0" />
           <div class="ctl">
-            <button class="btn go" id="playb">Play</button><button class="btn" id="prevb">Back</button><button class="btn" id="nextb">Next</button
-            ><select id="speed" aria-label="Speed">
+            <button class="btn go" id="playb">Play</button>
+            <button class="btn icon" id="prevb" aria-label="Previous scene">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button class="btn icon" id="nextb" aria-label="Next scene">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <select id="speed" aria-label="Speed">
               <option value="0.5">0.5×</option>
               <option value="0.75">0.75×</option>
               <option value="1" selected>1×</option>
               <option value="1.5">1.5×</option>
-              <option value="2">2×</option></select
-            ><span id="clock"></span>
+              <option value="2">2×</option>
+            </select>
+            <span id="clock"></span>
           </div>
-          <h2>Jump to a part</h2>
-          <ul id="chaps"></ul>
+          <nav id="chaps" aria-label="Parts of this story"></nav>
+          <details id="read">
+            <summary>Read the transcript</summary>
+            <div id="script"></div>
+          </details>
           <div id="words" hidden></div>
           <h2>Want more?</h2>
-          <p>All of this is optional. The animation covers the main ideas on its own.</p>
           <div class="opt" id="opt"></div>
         </div>
 

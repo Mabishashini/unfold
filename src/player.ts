@@ -29,7 +29,7 @@ const atEnd = () => at >= total - 0.05;
 export function open(story: string) {
   if (story === id) return;
   id = story;
-  const { scenes: list, covers, more } = STORIES[story];
+  const { scenes: list, more } = STORIES[story];
   scenes = list;
   total = 0;
   starts = scenes.map((scene) => {
@@ -41,9 +41,9 @@ export function open(story: string) {
   shown = -1;
   $('bar').max = total;
   const chapters = scenes.map((scene, i) => [scene[0], i] as const).filter(([name]) => name);
-  $('chaps').innerHTML = chapters
-    .map(([name, i], k) => `<li><button data-c="${i}"><b><span>${name}</span></b><u>${clock(starts[i])}</u><small>${covers[k]}</small></button></li>`)
-    .join('');
+  $('chaps').innerHTML = chapters.map(([name, i]) => `<button data-c="${i}">${name}</button>`).join('');
+  $('chaps').scrollLeft = 0;
+  $('script').innerHTML = chapters.map(([name, first], k) => chapterText(name, first, chapters[k + 1]?.[1] ?? scenes.length)).join('');
   $('opt').innerHTML = more.map(([href, label]) => `<a class="btn" href="${href}">${label}</a>`).join('');
   $('words').hidden = story !== 'caching-deep';
   draw();
@@ -64,15 +64,32 @@ function draw() {
     shown = i;
     $('cap').innerHTML = caption;
     revealWords($('cap'));
-    all('#chaps button').forEach((b, k, list) => {
-      const next = list[k + 1];
-      const current = +b.dataset.c <= i && (!next || +next.dataset.c > i);
-      if (current) b.setAttribute('aria-current', 'true');
-      else b.removeAttribute('aria-current');
-    });
+    markCurrent(i);
   }
   $('bar').value = at;
   $('clock').textContent = `${clock(at)} / ${clock(total)}`;
+}
+
+/** One chapter of the transcript: its captions as plain text, plus the lines of the recap. */
+function chapterText(name: string, first: number, end: number) {
+  const paragraphs = scenes.slice(first, end).map(([, , caption, picture], k) => {
+    const list = picture.lines?.map(([word, meaning]) => `<li><b>${word}:</b> ${meaning}</li>`).join('');
+    return `<p data-line="${first + k}">${caption}</p>${list ? `<ul>${list}</ul>` : ''}`;
+  });
+  return `<section><h3><button data-c="${first}">${name}</button></h3>${paragraphs.join('')}</section>`;
+}
+
+/** Highlights the chapter and transcript line for the scene on screen. */
+function markCurrent(i: number) {
+  const buttons = all('#chaps button');
+  const current = buttons.filter((b) => +b.dataset.c <= i).pop();
+  for (const b of buttons) {
+    if (b === current) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+  }
+  const row = $('chaps');
+  row.scrollTo({ left: current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
+  for (const p of all('#script p')) p.classList.toggle('now', +p.dataset.line === i);
 }
 
 /** The chapter name slides across the bottom of the picture. */
@@ -164,12 +181,12 @@ export function setupPlayer() {
     seek(starts[at - starts[i] > 1.5 ? i : Math.max(0, i - 1)]);
   };
   $('speed').onchange = () => setRate(+$('speed').value);
-  $('chaps').onclick = (e: MouseEvent) => {
-    const b = (e.target as HTMLElement).closest('button');
+  $('chaps').onclick = $('script').onclick = (e: MouseEvent) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-c]');
     if (!b) return;
     seek(starts[+b.dataset.c!]);
     setPlay(true);
-    $('film').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    if ($('film').getBoundingClientRect().top < 0) $('film').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   };
   $('words').innerHTML =
     '<h2>More caching words</h2><p>Dip in when you want to go deeper.</p>' +

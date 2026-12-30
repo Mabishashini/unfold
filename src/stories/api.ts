@@ -170,6 +170,5 @@ export const story: Story = {
   summary: 'REST, GraphQL, gRPC and WebSocket',
   color: 'peach',
   scenes: SCENES,
-  covers: ['Request, response, status code', 'REST, GraphQL, gRPC, WebSocket', 'Pagination, idempotency key', 'Which one to pick'],
   more: [['#api-interview', 'Interview questions']],
 };

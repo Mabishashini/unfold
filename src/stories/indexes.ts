@@ -244,7 +244,6 @@ export const story: Story = {
   summary: 'Find one row without reading them all',
   color: 'butter',
   scenes: SCENES,
-  covers: ['Full table scans', 'Sorted copies, B-trees, ranges', 'Composite, covering, write cost, missed indexes, EXPLAIN', 'Six lines to remember'],
   more: [
     ['#index-interview', 'Interview questions'],
     ['#caching', 'Watch caching'],

@@ -289,13 +289,6 @@ export const story: Story = {
   summary: 'Keep popular answers close',
   color: 'lav',
   scenes: SCENES,
-  covers: [
-    'Why a cache helps',
-    'Miss, hit, cache-aside, hit rate',
-    'Eviction, LRU, TTL, invalidation',
-    'Stampede, lock, replica, load shedding',
-    'Six lines to remember',
-  ],
   more: [
     ['#caching-deep', 'Eviction rules and caching words'],
     ['#caching-why', 'Overload a database'],

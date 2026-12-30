@@ -13,8 +13,9 @@ describe.each(Object.entries(STORIES))('%s story', (id, story) => {
     }
   });
 
-  it('describes each chapter once', () => {
-    expect(story.covers).toHaveLength(story.scenes.filter((scene) => scene[0]).length);
+  it('starts with a chapter and ends with a readable recap', () => {
+    expect(story.scenes[0][0]).not.toBe('');
+    expect(story.scenes.at(-1)![3].lines).toHaveLength(6);
   });
 
   it('only uses words that have a meaning', () => {

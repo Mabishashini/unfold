@@ -368,38 +368,119 @@ span.w {
 #playb {
   min-width: 80px;
 }
-#chaps {
-  list-style: none;
+.ctl .icon {
+  width: 44px;
   padding: 0;
-  margin: 8px 0 0;
-  border-top: 1.5px solid var(--ink);
+  display: grid;
+  place-items: center;
+}
+.icon svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* one quiet row of chapter names, which slides sideways */
+#chaps {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 18px -16px 0;
+  padding: 3px 16px;
+  scroll-padding: 16px;
+}
+#chaps::-webkit-scrollbar {
+  display: none;
 }
 #chaps button {
   all: unset;
-  box-sizing: border-box;
-  width: 100%;
+  flex: none;
+  cursor: pointer;
+  min-height: 44px;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
+  place-items: center;
+  padding: 0 16px;
+  border-radius: 22px;
+  color: var(--dim);
+  font-size: 16px;
+}
+#chaps button[aria-current] {
+  background: var(--lav);
+  color: var(--ink);
+  font-weight: 500;
+}
+#chaps button:focus-visible,
+#script h3 button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--hotink);
+  outline-offset: -3px;
+}
+#read {
+  background: var(--card);
+  border-radius: 24px;
+  margin-top: 16px;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 20px;
+  border-radius: 24px;
+  font-size: 17px;
+  font-weight: 500;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: solid var(--ink);
+  border-width: 0 2.2px 2.2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#read[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+#script {
+  padding: 0 20px 20px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+#script h3 {
+  margin: 20px 0 2px;
+  font-size: 19px;
+}
+#script section:first-child h3 {
+  margin-top: 4px;
+}
+#script h3 button {
+  all: unset;
   cursor: pointer;
 }
-#chaps button:focus-visible {
-  outline: 3px solid var(--hot);
+#script p {
+  margin: 0 -10px;
+  padding: 5px 10px;
+  border-radius: 12px;
 }
-#chaps small {
-  color: var(--dim);
-  font-size: 14px;
-  grid-column: 1;
+#script p.now {
+  background: #f3ebff;
 }
-#chaps u {
-  text-decoration: none;
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
+#script ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
 }
-#chaps [aria-current] b {
-  border-bottom: 3px solid var(--hot);
+#script li {
+  padding: 5px 0;
 }
 #words dl {
   margin: 0;
@@ -646,4 +727,15 @@ dialog .btn {
   text-decoration: none;
   color: var(--ink);
   margin: 4px 6px 0 0;
+}
+/* keep the player controls on one line on phones */
+.ctl {
+  flex-wrap: nowrap;
+}
+.ctl select {
+  width: 76px;
+}
+.ctl span {
+  font-size: 15px;
+  white-space: nowrap;
 }
