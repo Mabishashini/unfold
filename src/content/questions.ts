@@ -329,4 +329,149 @@ export const QUESTIONS: Record<string, [question: string, points: string[]][]> =
       ],
     ],
   ],
+  sql: [
+    [
+      'Which database would you use for an online shop?',
+      [
+        'SQL for orders, payments and stock, because they need transactions.',
+        'Products can be SQL too, or documents if the fields differ a lot.',
+        'Key-value for carts and sessions.',
+        'Start with one SQL database, and add others only when there is a clear need.',
+      ],
+    ],
+    [
+      'Someone says NoSQL scales and SQL does not. What do you say?',
+      [
+        'One SQL machine with good indexes handles thousands of queries a second.',
+        'Read replicas and caching take it further, and sharding is possible too.',
+        'NoSQL makes splitting easier by giving up some things, often joins and wide transactions.',
+        'The real question is what your data and queries need.',
+      ],
+    ],
+    [
+      'How would you store chat messages for millions of users?',
+      [
+        'Writes are huge, and reads are nearly always the latest messages of one chat.',
+        'That fits a wide-column store: key by chat id, sorted by time.',
+        'Split very long chats by month, so no single key grows forever.',
+        'Keep users and settings in SQL, where relations matter.',
+      ],
+    ],
+  ],
+  shard: [
+    [
+      'How do you pick a shard key for a messaging app?',
+      [
+        'List the main query: messages in one chat, newest first.',
+        'Chat id keeps a conversation on one shard, so that query stays quick.',
+        'User id would split each chat over several shards.',
+        'Watch for giant group chats, which can become hot, and split those by time.',
+      ],
+    ],
+    [
+      'One shard is at 90% while the others are at 20%. What do you do?',
+      [
+        'Find out why: one big customer, or a poor key?',
+        'For one hot item, cache it or split it over several keys.',
+        'For a hot range, split the range or move part of it.',
+        'If the key itself is the problem, you need a new key and a careful migration.',
+      ],
+    ],
+    [
+      'How do you move to sharding without downtime?',
+      [
+        'Write to both the old database and the new shards.',
+        'Copy the old rows in the background, and compare both sides.',
+        'Move reads over bit by bit, with a quick way back.',
+        'Stop writing to the old one only when everything matches.',
+      ],
+    ],
+  ],
+  hash: [
+    [
+      'Why not just use hash(key) % N?',
+      [
+        'It works well while N never changes.',
+        'When N changes, most keys map to another server. Going from 3 to 4 moves about 75%.',
+        'In a cache, that means a flood of misses hits the database.',
+        'With consistent hashing, only about 1 in 4 keys moves.',
+      ],
+    ],
+    [
+      'What problem do virtual nodes solve?',
+      [
+        'A few servers on a ring get uneven gaps, so uneven load.',
+        'Many positions for each server average out the gaps.',
+        'When one dies, its load spreads over all the others, not one neighbour.',
+        'Stronger machines can take more positions.',
+      ],
+    ],
+    [
+      'Does consistent hashing fix a hot key?',
+      [
+        'No. One key still belongs to one server.',
+        'It balances the number of keys, not how popular they are.',
+        'Copy the hot key to several servers, or keep it in each app server’s memory.',
+        'Some systems also cap the load of each server and pass the extra to the next.',
+      ],
+    ],
+  ],
+  tx: [
+    [
+      'Two users book the last ticket at the same moment. How do you stop it?',
+      [
+        'Reading and then writing leaves a gap, so do both in one step.',
+        'UPDATE seats SET owner = me WHERE id = 12 AND owner IS NULL, then check if a row changed.',
+        'A unique constraint is a good safety net.',
+        'While the user pays, hold the seat for a few minutes with an expiry time.',
+      ],
+    ],
+    [
+      'Optimistic or pessimistic locking?',
+      [
+        'Optimistic when clashes are rare, such as editing your own profile.',
+        'Pessimistic when many want the same row, such as a flash sale.',
+        'Optimistic needs retry logic. Pessimistic needs short transactions.',
+        'Never hold a database lock while waiting for a person or another service.',
+      ],
+    ],
+    [
+      'Why should you not call a payment service inside a transaction?',
+      [
+        'It may take seconds, and your locks are held the whole time.',
+        'If your transaction rolls back, the payment does not.',
+        'Save an order as pending, commit, then call the payment service.',
+        'Update the order from the result, and use an idempotency key for retries.',
+      ],
+    ],
+  ],
+  blob: [
+    [
+      'Design photo upload for a social app.',
+      [
+        'The app asks your server for a presigned URL and uploads directly.',
+        'When it arrives, a message starts a job that makes smaller sizes.',
+        'The database stores the key and status. The CDN serves the images.',
+        'Check type and size, and scan the file before showing it to others.',
+      ],
+    ],
+    [
+      'How do you keep private files private?',
+      [
+        'Keep the bucket closed to the public.',
+        'Check permission on your server, then give a short-lived signed link.',
+        'Use keys that cannot be guessed, but never rely on that alone.',
+        'Log who opens what, for sensitive files.',
+      ],
+    ],
+    [
+      'A user deletes their account. What about their files?',
+      [
+        'Remove the database rows and put the files in a queue for deletion.',
+        'Clear CDN copies too, or wait for them to expire.',
+        'Older versions and backups may still hold them, so set a limit on how long those stay.',
+        'Run a regular job that finds files no row points to.',
+      ],
+    ],
+  ],
 };

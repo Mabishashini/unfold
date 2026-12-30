@@ -1,4 +1,9 @@
 import type { Story } from '../draw';
+import { story as objectStorage } from './object-storage';
+import { story as transactions } from './transactions';
+import { story as consistentHashing } from './consistent-hashing';
+import { story as sharding } from './sharding';
+import { story as sqlNosql } from './sql-nosql';
 import { story as apiGateway } from './api-gateway';
 import { story as rateLimiting } from './rate-limiting';
 import { story as cdn } from './cdn';
@@ -29,6 +34,11 @@ export const STORIES: Record<string, Story> = {
   cdn: cdn,
   rate: rateLimiting,
   gateway: apiGateway,
+  sql: sqlNosql,
+  shard: sharding,
+  hash: consistentHashing,
+  tx: transactions,
+  blob: objectStorage,
   'caching-deep': cachingDeep,
 };
 
