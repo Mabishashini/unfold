@@ -6,13 +6,15 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 
 ## What is in it
 
-| Story | Covers |
-| --- | --- |
-| Scaling up and out | Vertical and horizontal scaling, stateless servers, autoscaling |
-| Load balancing | Round robin, least connections, IP hash, layer 4 and 7, failover |
-| APIs | REST, GraphQL, gRPC, WebSocket, pagination, idempotency |
-| Caching | Cache-aside, eviction, TTL, invalidation, stampedes |
-| Caching, deeper | Ten eviction rules, write strategies, famous problems |
+| Story              | Covers                                                           |
+| ------------------ | ---------------------------------------------------------------- |
+| Scaling up and out | Vertical and horizontal scaling, stateless servers, autoscaling  |
+| Load balancing     | Round robin, least connections, IP hash, layer 4 and 7, failover |
+| APIs               | REST, GraphQL, gRPC, WebSocket, pagination, idempotency          |
+| Caching            | Cache-aside, eviction, TTL, invalidation, stampedes              |
+| Database indexes   | Full scans, B-trees, composite and covering indexes, EXPLAIN     |
+| Replication        | Leader and followers, lag, failover, split brain, quorum         |
+| Caching, deeper    | Ten eviction rules, write strategies, famous problems            |
 
 Every story has captions, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 
@@ -25,19 +27,19 @@ npm install
 npm run dev
 ```
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the site on your computer |
-| `npm test` | Check every story and simulation |
-| `npm run build` | Check the types and build into `dist` |
-| `npm run format` | Tidy the code |
+| Command          | What it does                          |
+| ---------------- | ------------------------------------- |
+| `npm run dev`    | Start the site on your computer       |
+| `npm test`       | Check every story and simulation      |
+| `npm run build`  | Check the types and build into `dist` |
+| `npm run format` | Tidy the code                         |
 
 ## How the animations work
 
 There is no animation library. Each scene is a function that takes the number of seconds since it started and returns the picture for that moment as SVG:
 
 ```ts
-(s) => app(s) + db(180, s) + go(s, 0.6, 1.7, A, MID, 'user:1 ?')
+(s) => app(s) + db(180, s) + go(s, 0.6, 1.7, A, MID, 'user:1 ?');
 ```
 
 Because the picture depends only on the time, pausing, slowing down and jumping around all come for free, and tests can check every moment of every story.

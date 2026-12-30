@@ -1,5 +1,53 @@
 /** Words people can tap: title, short meaning, and the topic to open next. */
 export const TERMS: Record<string, [title: string, meaning: string, topic?: string]> = {
+  scan: ['Full table scan', 'Reading every row to find the ones that match. Fine for small tables, or when you need most of the rows anyway.'],
+  index: ['Index', 'Like the index at the back of a book. The database keeps it up to date for you, and it takes extra disk space.'],
+  btree: [
+    'B-tree',
+    'A sorted tree with many keys in each node, so it stays only a few levels deep. Most databases use a variant called a B+ tree, where the entries sit in the bottom level.',
+  ],
+  composite: [
+    'Composite index',
+    'An index on several columns, sorted by the first, then the second, and so on. Put the columns you compare with = first, then the one you use for a range.',
+  ],
+  covering: [
+    'Covering index',
+    'An index that contains every column a query needs, so the table is not read. Good for hot queries, but it makes the index bigger.',
+  ],
+  explain: [
+    'EXPLAIN',
+    'Shows how the database plans to run a query. EXPLAIN ANALYZE also runs it and shows real times, so be careful with queries that change data.',
+  ],
+  repl: [
+    'Replication',
+    'Keeping the same data on several machines. It helps you survive failures and serve more reads. It is not a backup, because a bad delete is copied too.',
+  ],
+  leader: ['Leader', 'The copy that accepts writes. Also called the primary. Followers are also called replicas or secondaries.'],
+  sync: [
+    'Synchronous replication',
+    'A write counts only after a follower has it too. Often just one follower is synchronous, so one slow machine does not hold up every write.',
+  ],
+  async: ['Asynchronous replication', 'The leader does not wait for followers. This is a common default, because writes stay fast even if a follower is slow.'],
+  lag: ['Replication lag', 'How far a follower is behind the leader. Usually well under a second, but it can grow to minutes under heavy load.'],
+  ryw: ['Read your own writes', 'A promise that you always see your own changes, even if others see them a moment later.'],
+  failover: [
+    'Failover',
+    'Moving the work to a healthy copy when the leader fails. It needs three things: noticing the failure, choosing a new leader, and sending writes to it.',
+  ],
+  split: [
+    'Split brain',
+    'Two machines both believe they are the leader and accept different writes. Requiring a majority prevents it, because only one side can have more than half.',
+    'leader',
+  ],
+  multi: [
+    'Multi-leader replication',
+    'Several leaders accept writes and share them. Used across regions and in apps that work offline. Conflicts need a rule, such as last write wins or merging.',
+  ],
+  quorum: [
+    'Quorum',
+    'The number of copies that must answer. If writes plus reads is more than the number of copies, the groups overlap. For example, 2 + 2 is more than 3.',
+    'cap',
+  ],
   rr: ['Round robin', 'Each server gets the next request in turn. Works well when servers are the same size and requests take about the same time.'],
   wrr: ['Weighted round robin', 'Turns with weights. A server with weight 3 gets three requests for every one sent to a server with weight 1.'],
   least: [

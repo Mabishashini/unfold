@@ -2,7 +2,9 @@ import type { Story } from '../draw';
 import { story as api } from './api';
 import { story as caching } from './caching';
 import { story as cachingDeep } from './caching-deep';
+import { story as indexes } from './indexes';
 import { story as loadBalancing } from './load-balancing';
+import { story as replication } from './replication';
 import { story as scaling } from './scaling';
 
 /**
@@ -15,6 +17,8 @@ export const STORIES: Record<string, Story> = {
   lb: loadBalancing,
   api,
   caching,
+  index: indexes,
+  repl: replication,
   'caching-deep': cachingDeep,
 };
 

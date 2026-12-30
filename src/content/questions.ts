@@ -68,6 +68,64 @@ export const QUESTIONS: Record<string, [question: string, points: string[]][]> =
       ],
     ],
   ],
+  index: [
+    [
+      'A query that finds orders by customer is slow. What do you do?',
+      [
+        'Run EXPLAIN first, to see if it scans the whole table.',
+        'Add an index on the customer column. If it also sorts by date, use (customer_id, created_at).',
+        'Check the plan again, and measure with realistic data.',
+        'Name the cost: extra disk space and slower writes. On a busy table, build it without blocking writes.',
+      ],
+    ],
+    [
+      'Why not add an index on every column?',
+      [
+        'Every insert, and many updates and deletes, must change each index too.',
+        'Indexes take disk space, and compete for memory.',
+        'A column with few different values, such as true or false, rarely helps on its own.',
+        'Look for unused indexes and remove them.',
+      ],
+    ],
+    [
+      'You have an index on (city, age). Which queries can use it?',
+      [
+        'City alone: yes, because it is the first column.',
+        'City and age together: yes, and this is the best fit.',
+        'Age alone: usually not, because ages are scattered across all the cities.',
+        'A range on the first column limits how much the second one helps, so put equality columns first.',
+      ],
+    ],
+  ],
+  repl: [
+    [
+      'A user updates their profile, reloads, and sees the old version. Why?',
+      [
+        'The write went to the leader, but the read went to a follower that is behind. That is replication lag.',
+        'Send that user’s reads to the leader for a short time after a write.',
+        'Or remember the position of their last write, and read only from a copy that has reached it.',
+        'Watch the lag, and stop using followers that fall too far behind.',
+      ],
+    ],
+    [
+      'The leader dies. Walk me through what happens.',
+      [
+        'It is noticed through missed heartbeats. Too short a wait causes false alarms, and too long means more downtime.',
+        'The follower with the newest data is promoted, and clients are pointed to it.',
+        'With asynchronous replication, the last writes may be lost.',
+        'The old leader must not accept writes when it returns, to avoid split brain.',
+      ],
+    ],
+    [
+      'Reads are fine, but the leader cannot keep up with writes. Will more followers help?',
+      [
+        'No. Every follower has to apply every write too.',
+        'First reduce the work: batch writes, remove unused indexes, or move to a bigger machine.',
+        'Put a queue in front if writes come in bursts.',
+        'If that is not enough, shard the data so that each leader takes only part of the writes.',
+      ],
+    ],
+  ],
   scaling: [
     [
       'Your single server is at 95% CPU. What do you do?',
