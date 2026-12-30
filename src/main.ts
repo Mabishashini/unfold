@@ -1,6 +1,6 @@
 import './style.css';
 import { TERMS } from './content/terms';
-import { FULL, TOPICS, type Topic } from './content/topics';
+import { TOPICS, type Topic } from './content/topics';
 import { QUESTIONS } from './content/questions';
 import { $, all, clock, still } from './dom';
 import { pick } from './play/break';
@@ -25,7 +25,6 @@ $('cats').innerHTML = TOPICS.map(([name, color, topics]) => {
   const soon = topics.filter(([id]) => !STORIES[id]).map(([id, title]) => `<button id="t-${id}" data-topic="${id}">${title}</button>`);
   return `<section class="grp" style="--c:var(--${color})"><h2>${name}</h2>${cards.join('')}${comingSoon(soon)}</section>`;
 }).join('');
-$('cats').insertAdjacentHTML('beforeend', `<section class="grp"><h2>Full designs</h2>${comingSoon(FULL.map(([name]) => `<span>${name}</span>`))}</section>`);
 
 // ---------- pop-up for words and topics ----------
 let resume = false;

@@ -6,13 +6,14 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 
 ## What is in it
 
-| Group       | Stories                                                                                                                                            |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Basics      | Scaling, APIs, life of a request, latency and estimates                                                                                            |
-| Speed       | Caching (and a deeper one), database indexes, CDN                                                                                                  |
-| Traffic     | Load balancing, rate limiting, API gateway                                                                                                         |
-| Data        | SQL and NoSQL, replication, sharding, consistent hashing, transactions, object storage                                                             |
-| Reliability | Message queues, consistency and CAP, idempotency and retries, circuit breaker, leader election, distributed transactions, logs, metrics and traces |
+| Group        | Stories                                                                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Basics       | Scaling, APIs, life of a request, latency and estimates                                                                                            |
+| Speed        | Caching (and a deeper one), database indexes, CDN                                                                                                  |
+| Traffic      | Load balancing, rate limiting, API gateway                                                                                                         |
+| Data         | SQL and NoSQL, replication, sharding, consistent hashing, transactions, object storage                                                             |
+| Reliability  | Message queues, consistency and CAP, idempotency and retries, circuit breaker, leader election, distributed transactions, logs, metrics and traces |
+| Full designs | URL shortener, real-time chat, cab booking                                                                                                         |
 
 Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 

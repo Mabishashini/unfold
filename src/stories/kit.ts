@@ -43,3 +43,32 @@ export const store = (x: number, y: number, s: number, { v = '', label = '', moo
     (label ? (side ? `<text x="${x + 46}" y="${y + 38}" style="font-size:14px;font-weight:500">${label}</text>` : txt(x, y + 84, label, 14)) : '')
   );
 };
+
+/** Parts of a whole system: where each one sits, its name and colour. */
+export type Parts = Record<string, [x: number, y: number, label: string, c: string, w?: number]>;
+/** Draws a whole system. Parts appear one after another, and each line once both its ends are there. */
+export const plan = (s: number, parts: Parts, links: [string, string][], gap = 0.35) => {
+  const at = (id: string) => 0.2 + Object.keys(parts).indexOf(id) * gap;
+  const spot = (id: string): Point => [parts[id][0], parts[id][1]];
+  return J(
+    links.map(([a, b]) => s > Math.max(at(a), at(b)) && wire(spot(a), spot(b))),
+    Object.entries(parts).map(([id, [x, y, label, c, w = 88]]) => node(x, y, label, { c, w, h: 38, z: 13.5, o: ease(clamp((s - at(id)) / 0.4)) })),
+  );
+};
+/** Rows of question and answer, appearing one by one. */
+export const asks = (s: number, rows: [string, string][]) =>
+  J(
+    rows.map(([q, a], i) => {
+      const o = ease(clamp((s - 0.3 - i * 1.4) / 0.4)),
+        y = 58 + i * 66;
+      return `<g opacity="${o}">${bar(16, y - 26, 200, 52, 'card')}${txt(116, y + 5, q, 15)}</g>${s > 0.9 + i * 1.4 ? node(286, y, a, { c: ['mint', 'lav', 'butter', 'peach'][i % 4], w: 116, h: 52 }) : ''}`;
+    }),
+  );
+/** One line of a sum: what it is on the left, the number on the right. */
+export const sums = (s: number, rows: [string, string][]) =>
+  J(
+    rows.map(([a, b], i) => {
+      const last = i === rows.length - 1;
+      return `<g opacity="${ease(clamp((s - 0.3 - i * 1.5) / 0.5))}">${bar(16, 34 + i * 66, 328, 52, last ? 'butter' : 'card')}${left(32, 65 + i * 66, a, 15)}<text x="328" y="${66 + i * 66}" text-anchor="end" style="font-size:${last ? 21 : 18}px;font-weight:600">${b}</text></g>`;
+    }),
+  );

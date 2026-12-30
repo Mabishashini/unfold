@@ -1,4 +1,7 @@
 import type { Story } from '../draw';
+import { story as cabBooking } from './cab-booking';
+import { story as chat } from './chat';
+import { story as urlShortener } from './url-shortener';
 import { story as observability } from './observability';
 import { story as sagas } from './sagas';
 import { story as leaderElection } from './leader-election';
@@ -53,6 +56,9 @@ export const STORIES: Record<string, Story> = {
   leader: leaderElection,
   saga: sagas,
   observe: observability,
+  url: urlShortener,
+  chat: chat,
+  cab: cabBooking,
   'caching-deep': cachingDeep,
 };
 

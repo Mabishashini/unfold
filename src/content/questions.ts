@@ -677,4 +677,91 @@ export const QUESTIONS: Record<string, [question: string, points: string[]][]> =
       ],
     ],
   ],
+  url: [
+    [
+      'Two people shorten the same long link. Same code or different codes?',
+      [
+        'Different codes are simpler, and each person gets their own statistics.',
+        'The same code saves a little space, but needs a lookup by long link before each write.',
+        'Space is cheap here: 3 TB in five years.',
+        'So give each request its own code, unless the interviewer asks otherwise.',
+      ],
+    ],
+    [
+      'Codes from a counter are easy to guess. Is that a problem?',
+      [
+        'Yes, if people shorten private links. Anyone could try the next code.',
+        'Mix up the number with a secret, reversible step before writing it in base 62.',
+        'Every number still gives a different code, so there are no clashes.',
+        'A short link is not a lock. Private pages still need a login.',
+      ],
+    ],
+    [
+      'One link goes viral and gets 100,000 opens a second. What happens?',
+      [
+        'The database is safe if the link is in the cache.',
+        'But one cache machine holds that key, and it may become the limit.',
+        'Keep the hottest links in each server’s own memory for a few seconds.',
+        'A CDN can also answer redirects near the user, if you accept less exact click counts.',
+      ],
+    ],
+  ],
+  chat: [
+    [
+      'A server with 100,000 open connections crashes. What happens?',
+      [
+        'All those phones notice and reconnect to other servers.',
+        'They should wait a random moment first, or they all arrive together.',
+        'Each phone asks for messages after its last number, so nothing is lost.',
+        'Old entries in the connection table expire or are replaced.',
+      ],
+    ],
+    [
+      'How do you stop messages from appearing twice?',
+      [
+        'The phone makes an id for each message and keeps it when it retries.',
+        'The server saves the id with a unique rule, so a repeat is skipped.',
+        'The receiving phone also ignores ids it already has.',
+        'So delivery is at least once, but people see it once.',
+      ],
+    ],
+    [
+      'How would you add photos?',
+      [
+        'Do not send them through the chat servers. They are large and slow.',
+        'The phone asks for a presigned link and uploads straight to object storage.',
+        'The message carries only the address and a small preview.',
+        'Others download the photo through a CDN.',
+      ],
+    ],
+  ],
+  cab: [
+    [
+      'Why not store driver locations in the main database?',
+      [
+        '250,000 writes a second is a lot for one relational database.',
+        'Only the newest location matters, and it is out of date in seconds.',
+        'Losing a few is fine, because the next one comes in 4 seconds.',
+        'So keep them in memory, and save a copy in the background for history.',
+      ],
+    ],
+    [
+      'A concert ends and 10,000 people ask in the same cell. What do you do?',
+      [
+        'Use smaller cells there, or split the busy cell into several parts.',
+        'Match in small batches every few seconds, which also gives better pairs.',
+        'Raise the price or show a waiting time when there are too few drivers.',
+        'Limit repeated taps, so one person is one request.',
+      ],
+    ],
+    [
+      'The driver’s phone loses signal during a ride. What happens?',
+      [
+        'The ride continues. Its state is safe in the database.',
+        'The phone stores locations and sends them together when it is back.',
+        'The rider sees the last known place, marked as old.',
+        'The fare is worked out from the full route when the ride ends.',
+      ],
+    ],
+  ],
 };

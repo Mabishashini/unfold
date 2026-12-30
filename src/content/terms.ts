@@ -1,5 +1,34 @@
 /** Words people can tap: title, short meaning, and the topic to open next. */
 export const TERMS: Record<string, [title: string, meaning: string, topic?: string]> = {
+  requirements: [
+    'Requirements',
+    'Two kinds. Functional: what it does. Non-functional: how well, such as speed, uptime and never losing data. Write both down before you draw.',
+  ],
+  redirect: ['Redirect', 'An answer that says “the page is at this other address”. The browser goes there by itself. 301 is permanent, 302 is temporary.'],
+  base62: ['Base 62', 'Writing a number with 62 symbols: 0 to 9, a to z and A to Z. Bigger alphabets make shorter codes.'],
+  hashing: [
+    'Hash function',
+    'Turns any text into a fixed-size value. The same text always gives the same value. Cutting it short makes two texts sharing one more likely.',
+  ],
+  idblock: [
+    'Block of numbers',
+    'A server reserves, say, 1,000 numbers in one step and hands them out from memory. The shared counter is asked 1,000 times less often.',
+  ],
+  sessions: [
+    'Connection table',
+    'Person to server, kept in memory, for example in Redis. It is updated when a phone connects and expires if the phone goes quiet.',
+  ],
+  pushnote: ['Push notification', 'A short alert sent through Apple or Google, because they keep a connection to the phone even when your app is closed.'],
+  seqnum: ['Sequence number', 'A counter kept for each chat. It gives one clear order, and a gap tells the phone that it missed something.'],
+  fanout: ['Fan-out', 'One event becomes many deliveries. On write means pushing to everyone now. On read means each person fetches it later.'],
+  geocell: ['Map cells', 'Ways to name squares or hexagons on a map, such as Geohash, S2 and H3. Nearby search becomes a lookup by cell name.'],
+  eta: ['ETA', 'Estimated time of arrival. It is worked out from the road network and current traffic, not from a straight line.'],
+  condupdate: [
+    'Conditional update',
+    'Change a row only if it still looks the way you expect. The database checks and writes in one step, so two requests cannot both win.',
+    'tx',
+  ],
+  fsm: ['State machine', 'A fixed list of states and the allowed moves between them. Any other move is refused.'],
   mq: ['Message queue', 'A waiting line between the part that asks and the part that works. RabbitMQ, Amazon SQS and Kafka are common choices.', 'queue'],
   ack: ['Acknowledgement', 'The worker’s “done” message. Send it after the work is finished, not when the message arrives.'],
   atleast: ['At-least-once delivery', 'The usual promise: no message is lost, but some may come twice. The opposite, at-most-once, may lose some.'],

@@ -56,12 +56,16 @@ export const TOPICS: Section[] = [
       ['observe', 'Logs, metrics and traces', 'See what is wrong, and where.'],
     ],
   ],
-];
-/** Whole systems, built from the topics above. Not made yet. */
-export const FULL: [name: string, uses: string][] = [
-  ['URL shortener', 'Caching, sharding, rate limiting'],
-  ['Real-time chat', 'WebSocket, message queues, sharding'],
-  ['News feed', 'Caching, message queues, sharding'],
-  ['Video streaming', 'CDN, object storage, message queues'],
-  ['Cab booking', 'Sharding, transactions, idempotency'],
+  // Whole systems, built from the topics above.
+  [
+    'Full designs',
+    'hot',
+    [
+      ['url', 'URL shortener', 'Short codes, fast redirects and click counts.'],
+      ['chat', 'Real-time chat', 'Open connections, delivery, order and groups.'],
+      ['cab', 'Cab booking', 'Nearby drivers, matching and one booking each.'],
+      ['news', 'News feed', 'Show posts from everyone you follow, quickly.'],
+      ['video', 'Video streaming', 'Upload, convert and play without waiting.'],
+    ],
+  ],
 ];
