@@ -474,4 +474,207 @@ export const QUESTIONS: Record<string, [question: string, points: string[]][]> =
       ],
     ],
   ],
+  queue: [
+    [
+      'When would you not use a queue?',
+      [
+        'When the user needs the answer now, such as a login or a price.',
+        'When the work is quick and rarely fails, a direct call is simpler.',
+        'A queue adds a system to run, delay, and repeats to handle.',
+        'It hides trouble: requests look fine while the backlog grows, so watch it.',
+      ],
+    ],
+    [
+      'The queue keeps growing. What do you do?',
+      [
+        'Compare the arrival rate with the finish rate. Is it a spike or a steady gap?',
+        'For a steady gap, add workers or make each message quicker.',
+        'Check that workers are not stuck on a slow database or on bad messages.',
+        'If old messages no longer matter, drop them. Alert on the age of the oldest one.',
+      ],
+    ],
+    [
+      'How do you keep the messages of one user in order?',
+      [
+        'Use the user id as the key, so they go to the same partition.',
+        'One worker reads each partition, one message at a time.',
+        'A bad message can block that user, so move it aside after a few tries.',
+        'Do not ask for total order. It limits you to one worker.',
+      ],
+    ],
+  ],
+  cap: [
+    [
+      'Is your design CP or AP?',
+      [
+        'It depends on the feature, so split them.',
+        'Payments and stock should refuse if they are not sure.',
+        'Feeds, likes and carts should always answer.',
+        'Say what users see in each case, not just the letters.',
+      ],
+    ],
+    [
+      'A user adds an item to their cart on two devices during a split. What then?',
+      [
+        'Both devices were allowed to write, so there are two versions.',
+        'Taking the last write loses an item.',
+        'Merging both lists keeps everything, which is better for a cart.',
+        'The cost: a removed item may come back, which users can fix easily.',
+      ],
+    ],
+    [
+      'Your boss wants strong consistency everywhere. What do you say?',
+      [
+        'It means waiting for other copies on every write, and errors when they cannot be reached.',
+        'Across regions, that adds tens or hundreds of milliseconds.',
+        'Most screens do not need it. Offer read your own writes, which fixes what users notice.',
+        'Keep strong consistency for money, stock and permissions.',
+      ],
+    ],
+  ],
+  idem: [
+    [
+      'How would you build idempotency keys for a payment API?',
+      [
+        'The client makes a unique key for each payment and sends it with every try.',
+        'The server saves the key with a unique constraint before it starts the payment.',
+        'If the key exists, return the saved result, or say it is still in progress.',
+        'Compare the request too, refuse a reused key with a different amount, and delete keys after a day or so.',
+      ],
+    ],
+    [
+      'Your service recovers, then falls over again at once. Why?',
+      [
+        'Clients that failed are all retrying together.',
+        'Add exponential backoff with jitter in the clients.',
+        'On the server, shed extra load and let traffic back in slowly.',
+        'Limit retries to a small share of all traffic, known as a retry budget.',
+      ],
+    ],
+    [
+      'Service A calls B, and B calls C. Who should retry?',
+      [
+        'If all of them retry 3 times, C gets up to 9 tries for one request.',
+        'Retry in one place, usually closest to the failure.',
+        'The others pass the error up.',
+        'Send a deadline along, so nobody works on a request the user has given up on.',
+      ],
+    ],
+  ],
+  breaker: [
+    [
+      'What is the difference between a retry and a circuit breaker?',
+      [
+        'A retry expects the next try to work. It suits short glitches.',
+        'A breaker expects it to fail for a while, so it stops trying.',
+        'Use both: a few retries with backoff, inside a breaker.',
+        'When the breaker is open, do not retry.',
+      ],
+    ],
+    [
+      'The breaker keeps opening and closing. What is wrong?',
+      [
+        'The service recovers a little, gets all the traffic, and fails again.',
+        'Let traffic back slowly, not all at once.',
+        'Check that the limit is not too sensitive when traffic is low. 1 failure of 2 calls is 50%.',
+        'Look for the real cause: the service may be too small.',
+      ],
+    ],
+    [
+      'Your recommendation service is down. What should the home page do?',
+      [
+        'Load without it. Recommendations are nice to have.',
+        'Show best sellers or the last saved list.',
+        'Keep the timeout short, so the page stays quick.',
+        'Tell the team, not the user. Payments would need a different answer.',
+      ],
+    ],
+  ],
+  leader: [
+    [
+      'You run three copies of a service, but a job must run only once. How?',
+      [
+        'Use a lock with an expiry in etcd, ZooKeeper or your database.',
+        'The holder runs the job and keeps renewing the lock.',
+        'If it dies, the lock expires and another copy takes over.',
+        'A paused holder can wake up late, so make the job safe to run twice.',
+      ],
+    ],
+    [
+      'Why can a group of five survive two failures but not three?',
+      [
+        'Every decision needs a majority, which is three of five.',
+        'With three gone, only two are left, so nothing can be decided.',
+        'It stops working on purpose, because it is better than two groups deciding different things.',
+        'More members survive more failures, but each write needs more replies.',
+      ],
+    ],
+    [
+      'The leader pauses for 30 seconds, then continues. What could go wrong?',
+      [
+        'A new leader was elected, and the old one does not know.',
+        'Its delayed write could overwrite newer data.',
+        'Give each leader a growing number, and have storage refuse older numbers.',
+        'Checking “am I still the leader?” before writing is not enough. The pause can come right after the check.',
+      ],
+    ],
+  ],
+  saga: [
+    [
+      'Design the order flow for a food app: order, payment, restaurant.',
+      [
+        'Create the order as pending, then take the payment, then ask the restaurant.',
+        'If the restaurant says no, refund and mark the order cancelled.',
+        'Use one orchestrator, because the steps have an order and time limits.',
+        'Each step has an idempotency key, so retries are safe.',
+      ],
+    ],
+    [
+      'The refund step fails. Now what?',
+      [
+        'Undo steps must be retried until they work, with backoff.',
+        'Keep the state of the saga in a database, so a crash does not lose it.',
+        'After many tries, alert a person and show the case in a list.',
+        'Tell the user honestly that the refund is on its way.',
+      ],
+    ],
+    [
+      'Why not just use two-phase commit?',
+      [
+        'Everyone holds locks while waiting, so it is slow and limits traffic.',
+        'If the coordinator dies, the others can be stuck.',
+        'Many services and outside partners, such as banks, do not support it.',
+        'It is fine within one database system. Better still, keep the data together and avoid the problem.',
+      ],
+    ],
+  ],
+  observe: [
+    [
+      'Checkout became slow 10 minutes ago. How do you find the cause?',
+      [
+        'Check the golden signals, and what changed: a deployment, a setting, more traffic?',
+        'If a deployment matches the time, roll back first and study it later.',
+        'Open slow traces to see which step takes the time.',
+        'Read the logs for that trace id to learn why.',
+      ],
+    ],
+    [
+      'Your team gets 200 alerts a day. What do you change?',
+      [
+        'Alert only on what users feel, such as errors and slow pages.',
+        'Every alert should need action. Otherwise, delete it or put it on a dashboard.',
+        'Group alerts with the same cause into one.',
+        'Alert on how fast the error budget is being used, not on each short spike.',
+      ],
+    ],
+    [
+      'What would you measure for a URL shortener?',
+      [
+        'Redirects per second, and the p99 of a redirect.',
+        'The share of redirects that fail, without counting links that never existed.',
+        'Cache hit rate, and how full the database is.',
+        'Set a target, such as 99.9% of redirects under 100 ms, and alert on it.',
+      ],
+    ],
+  ],
 };

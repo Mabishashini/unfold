@@ -1,4 +1,11 @@
 import type { Story } from '../draw';
+import { story as observability } from './observability';
+import { story as sagas } from './sagas';
+import { story as leaderElection } from './leader-election';
+import { story as circuitBreaker } from './circuit-breaker';
+import { story as retries } from './retries';
+import { story as consistency } from './consistency';
+import { story as messageQueues } from './message-queues';
 import { story as objectStorage } from './object-storage';
 import { story as transactions } from './transactions';
 import { story as consistentHashing } from './consistent-hashing';
@@ -39,6 +46,13 @@ export const STORIES: Record<string, Story> = {
   hash: consistentHashing,
   tx: transactions,
   blob: objectStorage,
+  queue: messageQueues,
+  cap: consistency,
+  idem: retries,
+  breaker: circuitBreaker,
+  leader: leaderElection,
+  saga: sagas,
+  observe: observability,
   'caching-deep': cachingDeep,
 };
 

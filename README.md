@@ -6,15 +6,13 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 
 ## What is in it
 
-| Story              | Covers                                                           |
-| ------------------ | ---------------------------------------------------------------- |
-| Scaling up and out | Vertical and horizontal scaling, stateless servers, autoscaling  |
-| Load balancing     | Round robin, least connections, IP hash, layer 4 and 7, failover |
-| APIs               | REST, GraphQL, gRPC, WebSocket, pagination, idempotency          |
-| Caching            | Cache-aside, eviction, TTL, invalidation, stampedes              |
-| Database indexes   | Full scans, B-trees, composite and covering indexes, EXPLAIN     |
-| Replication        | Leader and followers, lag, failover, split brain, quorum         |
-| Caching, deeper    | Ten eviction rules, write strategies, famous problems            |
+| Group       | Stories                                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Basics      | Scaling, APIs, life of a request, latency and estimates                                                                                            |
+| Speed       | Caching (and a deeper one), database indexes, CDN                                                                                                  |
+| Traffic     | Load balancing, rate limiting, API gateway                                                                                                         |
+| Data        | SQL and NoSQL, replication, sharding, consistent hashing, transactions, object storage                                                             |
+| Reliability | Message queues, consistency and CAP, idempotency and retries, circuit breaker, leader election, distributed transactions, logs, metrics and traces |
 
 Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 
@@ -51,7 +49,7 @@ src/
   main.ts        home page, pages and pop-ups
   player.ts      plays a story
   draw.ts        servers, caches, databases, moving requests
-  stories/       one file for each story
+  stories/       one file for each story, plus kit.ts with shared shapes
   content/       topics, word meanings and interview questions
   play/          the optional caching simulations
 test/            checks for stories and simulations
