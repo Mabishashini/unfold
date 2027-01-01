@@ -21,7 +21,7 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 
 Each scene shows its sentence first and then plays the animation, so you never have to read and watch at once. Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 
-Unfold remembers what you have watched and where you stopped. This stays in your browser, unless a server is set up and you sign in. There is a concept of the day and a streak flower, which opens one petal for each day you finish a story. Points, levels and badges come from the same progress. You can also install it on a phone or computer, and it works offline.
+Unfold remembers what you have watched and where you stopped. This stays in your browser, unless a server is set up and you sign in. There is a concept of the day and a streak drawn as a constellation: each day you finish a story lights one star, and each full week completes a new shape. Points, levels and badges come from the same progress. You can also install it on a phone or computer, and it works offline.
 
 ## Run it
 
@@ -57,7 +57,7 @@ src/
   home.ts        the three tabs: today, the learning path, and you
   player.ts      plays a story
   game.ts        points, levels, badges and kind words
-  flower.ts      the streak flower
+  sky.ts         stars, constellations and the month
   party.ts       the celebration after a story
   progress.ts    what has been watched, kept in the browser
   days.ts        streaks and the concept of the day

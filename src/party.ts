@@ -1,14 +1,14 @@
 import { streak, today } from './days';
 import { $, still } from './dom';
-import { flower } from './flower';
-import { badges, cheer, level, petals, points } from './game';
+import { badges, cheer, drawing, level, points } from './game';
 import { AREA_STORIES, DESIGNS, following, ORDER } from './home';
 import type { Progress } from './progress';
+import { constellation, shape } from './sky';
 import { PARENT, STORIES } from './stories';
 
-const PASTELS = ['#f7a8c8', '#d5c4fb', '#ffe6a6', '#c9f0df', '#cde2ff', '#ffd9bf', '#a83a74'];
-type Bit = { x: number; y: number; vx: number; vy: number; turn: number; spin: number; size: number; color: string; petal: boolean };
-/** Falling petals and dots, for about three seconds. */
+const PASTELS = ['#f7a8c8', '#d5c4fb', '#f5c95e', '#fff3f7', '#c9f0df', '#cde2ff'];
+type Bit = { x: number; y: number; vx: number; vy: number; turn: number; spin: number; size: number; color: string; star: boolean };
+/** Stars and dots, for about three seconds. */
 function confetti(canvas: HTMLCanvasElement) {
   if (still) return;
   const ratio = Math.min(2, devicePixelRatio);
@@ -26,7 +26,7 @@ function confetti(canvas: HTMLCanvasElement) {
       spin: (Math.random() - 0.5) * 0.25,
       size: (5 + Math.random() * 7) * ratio,
       color: PASTELS[i % PASTELS.length],
-      petal: i % 3 > 0,
+      star: i % 3 > 0,
     };
   });
   const begin = performance.now();
@@ -51,8 +51,12 @@ function confetti(canvas: HTMLCanvasElement) {
       pen.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(b.turn * 2)));
       pen.fillStyle = b.color;
       pen.beginPath();
-      if (b.petal) pen.ellipse(0, 0, b.size * 0.55, b.size, 0, 0, 7);
-      else pen.arc(0, 0, b.size * 0.45, 0, 7);
+      if (b.star) {
+        for (let k = 0; k < 8; k++) {
+          const r = k % 2 ? b.size * 0.4 : b.size;
+          pen.lineTo(r * Math.sin((k * Math.PI) / 4), r * Math.cos((k * Math.PI) / 4));
+        }
+      } else pen.arc(0, 0, b.size * 0.45, 0, 7);
       pen.fill();
       pen.restore();
     }
@@ -74,8 +78,9 @@ export function celebrate(before: Progress, after: Progress, story: string) {
 
   $('pt-h').textContent = cheer(after, newDay, now, ORDER.length);
   $('pt-s').textContent = STORIES[story].title;
-  $('pt-f').innerHTML = flower(petals(days), { size: 210, label: String(days), grow: newDay });
-  $('pt-d').textContent = `${days}-day streak`;
+  const { index, stars } = drawing(after.days, now);
+  $('pt-f').innerHTML = constellation(shape(index), stars, { size: 230, grow: newDay });
+  $('pt-d').textContent = newDay && stars === 7 ? `${days}-day streak. You completed the ${shape(index).name}` : `${days}-day streak`;
   const notes = [`+${gained} points`];
   if (is.number > was.number) notes.push(`Level ${is.number}: ${is.name}`);
   notes.push(...won.map((b) => `Badge: ${b.name}`));

@@ -1,22 +1,22 @@
-import { streak } from './days';
+import { runs, streak } from './days';
 import type { Progress } from './progress';
 
 /**
  * The playful side: points, levels, badges and kind words.
  * Everything here is worked out from the progress, so there is nothing extra to save or to sync.
  */
-export const PETALS = 7;
+const WEEK = 7;
 const PER_STORY = 10;
 const PER_DAY = 5;
 export const points = (p: Progress) => p.done.length * PER_STORY + p.days.length * PER_DAY;
 
 const LEVELS: [from: number, name: string][] = [
-  [0, 'Seed'],
-  [30, 'Sprout'],
-  [80, 'Bud'],
-  [150, 'Blossom'],
-  [250, 'Bouquet'],
-  [400, 'Garden'],
+  [0, 'Spark'],
+  [30, 'Star'],
+  [80, 'Comet'],
+  [150, 'Constellation'],
+  [250, 'Galaxy'],
+  [400, 'Universe'],
 ];
 export function level(score: number) {
   const i = LEVELS.filter(([from]) => score >= from).length - 1;
@@ -30,35 +30,45 @@ export function level(score: number) {
   };
 }
 
-/** Open petals for a streak. Day 7 is a full flower, and day 8 starts a new one. */
-export const petals = (days: number) => (days ? ((days - 1) % PETALS) + 1 : 0);
+/** Stars lit this week for a streak. Day 7 completes a shape, and day 8 starts a new one. */
+export const lit = (days: number) => (days ? ((days - 1) % WEEK) + 1 : 0);
+/** How many shapes were ever completed. Losing a streak does not take them away. */
+export const shapesDone = (days: string[]) => runs(days).reduce((sum, run) => sum + Math.floor(run / WEEK), 0);
+/** The shape being drawn now: how many were finished before it, and its stars. */
+export function drawing(days: string[], today: string) {
+  const stars = lit(streak(days, today));
+  const done = shapesDone(days);
+  if (stars < WEEK) return { index: done, stars };
+  // A shape finished today stays up until tomorrow.
+  return days.includes(today) ? { index: done - 1, stars } : { index: done, stars: 0 };
+}
 /** The longest run of days ever. */
-export const best = (days: string[]) => Math.max(0, ...days.map((day) => streak(days, day)));
+export const best = (days: string[]) => Math.max(0, ...runs(days));
 
-export type Badge = { id: string; name: string; how: string; petals: number; color: string; got: boolean };
+export type Badge = { id: string; name: string; how: string; points: number; color: string; got: boolean };
 /** `areas` holds the finished stories of each subject, and `designs` the full designs. */
 export function badges(p: Progress, areas: string[][], designs: string[]): Badge[] {
   const done = new Set(p.done);
   const top = best(p.days);
   return [
-    { id: 'first', name: 'First petal', how: 'Watch one story', petals: 1, color: 'hot', got: done.size >= 1 },
-    { id: 'three', name: 'Three in a row', how: 'Keep a 3-day streak', petals: 3, color: 'peach', got: top >= 3 },
-    { id: 'five', name: 'Curious', how: 'Watch 5 stories', petals: 5, color: 'sky', got: done.size >= 5 },
-    { id: 'week', name: 'Full flower', how: 'Keep a 7-day streak', petals: 7, color: 'hot', got: top >= 7 },
+    { id: 'first', name: 'First star', how: 'Watch one story', points: 4, color: '#f7a8c8', got: done.size >= 1 },
+    { id: 'three', name: 'Three in a row', how: 'Keep a 3-day streak', points: 5, color: '#f5c95e', got: top >= 3 },
+    { id: 'five', name: 'Curious', how: 'Watch 5 stories', points: 6, color: '#a9c9f7', got: done.size >= 5 },
+    { id: 'week', name: 'Stargazer', how: 'Complete a shape', points: 8, color: '#bda6f2', got: top >= WEEK },
     {
       id: 'explorer',
       name: 'Explorer',
       how: 'One story from each subject',
-      petals: 5,
-      color: 'mint',
+      points: 5,
+      color: '#8fdcb9',
       got: areas.every((ids) => ids.some((id) => done.has(id))),
     },
     {
       id: 'architect',
       name: 'Architect',
       how: 'Watch every full design',
-      petals: 7,
-      color: 'lav',
+      points: 12,
+      color: '#ee7fae',
       got: designs.length > 0 && designs.every((id) => done.has(id)),
     },
   ];
@@ -69,20 +79,20 @@ const CHEERS = [
   'That one clicked',
   'Look at you go',
   'One more unfolded',
-  'Brain, meet petals',
+  'Written in the stars',
   'Beautifully done',
   'Interviewers, beware',
   'You make this look easy',
   'Smart and unstoppable',
   'That was a good one',
-  'Another idea in full bloom',
+  'Stellar work',
   'Future you says thanks',
 ];
 const DAYS: Record<number, string> = {
-  1: 'Your first petal is open',
+  1: 'Your first star is lit',
   3: 'Three days in a row!',
-  7: 'A full flower!',
-  14: 'Two full flowers!',
+  7: 'You drew a constellation!',
+  14: 'Two weeks of stars!',
   30: 'Thirty days. Wow.',
 };
 /** What to say after a story. Milestones come first, and the others take turns so they never repeat back to back. */

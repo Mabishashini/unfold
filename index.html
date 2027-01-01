@@ -23,18 +23,29 @@
           <h1 class="logo" aria-label="Unfold">
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <path
-                d="M13 12C33 19 41 35 41 53C41 62 44 66 50 66C56 66 59 62 59 53C59 35 67 19 87 12C92 29 90 46 87 57C83 79 69 91 50 91C31 91 17 79 13 57C10 46 8 29 13 12Z"
+                d="M10 20H33V56A15 15 0 0 0 63 56V50H86V56A38 38 0 0 1 10 56Z"
                 fill="currentColor"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linejoin="round"
               />
-              <path d="M50 57C37 44 39 24 50 7C61 24 63 44 50 57Z" fill="#f28fb8" /></svg
+              <path d="M75.0 23.0L75.0 0.0L81.5 16.5Z" fill="#f7a8c8" />
+              <path d="M75.0 23.0L81.5 16.5L98.0 23.0Z" fill="#e77fab" />
+              <path d="M75.0 23.0L98.0 23.0L81.5 29.5Z" fill="#b9a0f0" />
+              <path d="M75.0 23.0L81.5 29.5L75.0 46.0Z" fill="#a488e6" />
+              <path d="M75.0 23.0L75.0 46.0L68.5 29.5Z" fill="#c0578c" />
+              <path d="M75.0 23.0L68.5 29.5L52.0 23.0Z" fill="#a83a74" />
+              <path d="M75.0 23.0L52.0 23.0L68.5 16.5Z" fill="#f7a8c8" />
+              <path d="M75.0 23.0L68.5 16.5L75.0 0.0Z" fill="#f28fb8" /></svg
             >nfold
           </h1>
           <button class="btn" id="account" hidden>Sign in</button>
         </div>
-        <div id="streak">
+        <a id="streak" class="sky" href="#you" aria-label="Your streak">
+          <svg class="dust" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
           <div id="st-f"></div>
           <b id="st-n"></b>
-        </div>
+        </a>
         <a id="today">
           <small>Concept of the day</small>
           <b id="today-t"></b>
@@ -54,12 +65,30 @@
 
       <!-- YOU -->
       <section class="tab" id="you" hidden>
-        <h1 id="y-level"></h1>
+        <h1 class="sr">You</h1>
+        <div id="y-stats">
+          <div><b id="y-now"></b><span>day streak</span></div>
+          <div><b id="y-best"></b><span>best streak</span></div>
+          <div><b id="m-count"></b><span id="m-label"></span></div>
+        </div>
+        <div id="month" class="sky">
+          <div id="m-top">
+            <button id="m-prev" aria-label="Month before">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <b id="m-name" aria-live="polite"></b>
+            <button id="m-next" aria-label="Month after">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+          <div id="m-days" aria-hidden="true"><i>S</i><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i></div>
+          <div id="m-sky" role="img"></div>
+        </div>
+        <h2>Your sky</h2>
+        <div id="y-sky"></div>
+        <h2 id="y-level"></h2>
         <p id="y-points"></p>
         <div class="track"><i id="y-bar"></i></div>
-        <div id="y-stats"></div>
-        <h2>This week</h2>
-        <div id="y-week" aria-hidden="true"></div>
         <h2>Badges</h2>
         <ul id="y-badges"></ul>
         <div id="install" hidden>
@@ -242,10 +271,7 @@
 
     <nav id="tabs" aria-label="Main">
       <a href="#home"
-        ><svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 9c-3-2-3-5 0-7 3 2 3 5 0 7zM12 15c-3 2-3 5 0 7 3-2 3-5 0-7zM9 12c-2-3-5-3-7 0 2 3 5 3 7 0zM15 12c2-3 5-3 7 0-2 3-5 3-7 0z" /></svg
-        >Today</a
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" /></svg>Today</a
       >
       <a href="#learn"
         ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -266,10 +292,20 @@
       <div class="logo" aria-hidden="true">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <path
-            d="M13 12C33 19 41 35 41 53C41 62 44 66 50 66C56 66 59 62 59 53C59 35 67 19 87 12C92 29 90 46 87 57C83 79 69 91 50 91C31 91 17 79 13 57C10 46 8 29 13 12Z"
+            d="M10 20H33V56A15 15 0 0 0 63 56V50H86V56A38 38 0 0 1 10 56Z"
             fill="currentColor"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linejoin="round"
           />
-          <path d="M50 57C37 44 39 24 50 7C61 24 63 44 50 57Z" fill="#f28fb8" /></svg
+          <path d="M75.0 23.0L75.0 0.0L81.5 16.5Z" fill="#f7a8c8" />
+          <path d="M75.0 23.0L81.5 16.5L98.0 23.0Z" fill="#e77fab" />
+          <path d="M75.0 23.0L98.0 23.0L81.5 29.5Z" fill="#b9a0f0" />
+          <path d="M75.0 23.0L81.5 29.5L75.0 46.0Z" fill="#a488e6" />
+          <path d="M75.0 23.0L75.0 46.0L68.5 29.5Z" fill="#c0578c" />
+          <path d="M75.0 23.0L68.5 29.5L52.0 23.0Z" fill="#a83a74" />
+          <path d="M75.0 23.0L52.0 23.0L68.5 16.5Z" fill="#f7a8c8" />
+          <path d="M75.0 23.0L68.5 16.5L75.0 0.0Z" fill="#f28fb8" /></svg
         >nfold
       </div>
       <div id="areas"></div>

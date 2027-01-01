@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDay, pickFor, streak, today, week } from '../src/days';
+import { isDay, monthCells, moveMonth, pickFor, runs, streak, today } from '../src/days';
 
 describe('streak', () => {
   it('counts days in a row, across months and years', () => {
@@ -19,7 +19,6 @@ describe('streak', () => {
 it('uses the date on the visitor’s own clock', () => {
   expect(today(new Date(2027, 0, 1, 0, 5))).toBe('2027-01-01');
   expect(today(new Date(2027, 0, 1, 23, 55))).toBe('2027-01-01');
-  expect(week('2027-01-03')).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']);
   expect(isDay('2027-01-31')).toBe(true);
   for (const bad of ['2027-13-01', 'today', 5, null]) expect(isDay(bad)).toBe(false);
 });
@@ -30,4 +29,18 @@ it('the concept of the day shows every story once before repeating, for any numb
     const seen = Array.from({ length: size }, (_, i) => pickFor(today(new Date(2027, 0, 1 + i)), items));
     expect(new Set(seen).size).toBe(size);
   }
+});
+
+it('finds every run of days', () => {
+  expect(runs(['2027-01-05', '2026-12-31', '2027-01-01', '2027-01-01'])).toEqual([2, 1]);
+  expect(runs([])).toEqual([]);
+});
+
+it('lays out a month from Sunday, including leap years and the turn of the year', () => {
+  const jan = monthCells('2027-01');
+  expect(jan.slice(0, 6)).toEqual([null, null, null, null, null, '2027-01-01']);
+  expect(jan.at(-1)).toBe('2027-01-31');
+  expect(monthCells('2028-02').at(-1)).toBe('2028-02-29');
+  expect(moveMonth('2027-01', -1)).toBe('2026-12');
+  expect(moveMonth('2026-12', 1)).toBe('2027-01');
 });

@@ -1,9 +1,9 @@
 import { AREAS, type Topic } from './content/topics';
-import { letter, pickFor, streak, today, week } from './days';
+import { monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
 import { $, all, clock } from './dom';
-import { flower } from './flower';
-import { badges, best, level, petals, points } from './game';
+import { badges, best, drawing, level, points } from './game';
 import { load, next, started, type Progress } from './progress';
+import { badgeStar, constellation, dust, monthSky, shape } from './sky';
 import { length, PARENT, STORIES } from './stories';
 
 /** The three tabs: today, the learning path, and you. */
@@ -60,16 +60,15 @@ export function showAreaOf(topic: string) {
   if (area) showArea(area.id);
 }
 
-/** The streak flower, the concept of the day and the next story. */
+/** The streak, the concept of the day and the next story. */
 function refreshToday(p: Progress) {
   const now = today();
   const id = pickFor(now, ORDER);
   const done = p.days.includes(now);
   const days = streak(p.days, now);
-  // After a full flower, the next petal starts a new one.
-  const open = done ? petals(days) : petals(days) % 7;
-  $('st-f').innerHTML = flower(open, { size: 232, label: String(days), wait: !done });
-  $('st-n').textContent = done ? (open === 7 ? 'A full flower!' : `${days}-day streak`) : days || !p.days.length ? 'Open today’s petal' : 'Start a new flower';
+  const { index, stars } = drawing(p.days, now);
+  $('st-f').innerHTML = constellation(shape(index), stars, { wait: !done });
+  $('st-n').textContent = days ? `${days}-day streak` : p.days.length ? 'Start a new streak' : 'Light your first star';
 
   $('today').href = `#${id}`;
   $('today-t').textContent = STORIES[id].title;
@@ -104,29 +103,39 @@ function refreshPath(p: Progress) {
   }
 }
 
+/** The month on screen in the You tab. Empty means this month. */
+let month = '';
+function refreshMonth(days: string[]) {
+  const current = today().slice(0, 7);
+  const shown = month || current;
+  const first = [...days].sort()[0]?.slice(0, 7) ?? current;
+  const count = days.filter((day) => day.startsWith(shown)).length;
+  $('m-name').textContent = monthName(shown);
+  $('m-sky').innerHTML = monthSky(monthCells(shown), days);
+  $('m-sky').ariaLabel = `${count} ${count === 1 ? 'day' : 'days'} with a finished story`;
+  $('m-prev').disabled = shown <= first;
+  $('m-next').disabled = shown >= current;
+  $('m-count').textContent = count;
+  $('m-label').textContent = shown === current ? 'this month' : `in ${monthName(shown).split(' ')[0]}`;
+}
+
 function refreshYou(p: Progress) {
   const now = today();
+  $('y-now').textContent = streak(p.days, now);
+  $('y-best').textContent = best(p.days);
+  refreshMonth(p.days);
+
+  const { index, stars } = drawing(p.days, now);
+  const shapes = Array.from({ length: index + 1 }, (_, i) => [shape(i), i < index ? 7 : stars] as const).slice(-9);
+  $('y-sky').innerHTML = shapes.map(([s, n]) => `<div>${constellation(s, n, { size: 92, light: true })}<span>${s.name}</span></div>`).join('');
+
   const score = points(p);
   const { number, name, next: up, left, part } = level(score);
-  const watched = ORDER.filter((id) => p.done.includes(id)).length;
   $('y-level').textContent = `Level ${number}: ${name}`;
   $('y-points').textContent = up ? `${score} of ${score + left} points` : `${score} points`;
   $('y-bar').style.width = `${part * 100}%`;
-  $('y-stats').innerHTML = [
-    [streak(p.days, now), 'day streak'],
-    [best(p.days), 'best streak'],
-    [`${watched}/${ORDER.length}`, 'stories'],
-  ]
-    .map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`)
-    .join('');
-  $('y-week').innerHTML = week(now)
-    .map((day) => `<i class="${p.days.includes(day) ? 'on' : ''}${day === now ? ' now' : ''}">${letter(day)}</i>`)
-    .join('');
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
-    .map(
-      (b) =>
-        `<li class="${b.got ? 'got' : ''}">${flower(b.got ? b.petals : 0, { size: 84, color: b.color, of: b.petals })}<b>${b.name}</b>${b.got ? '' : `<span>${b.how}</span>`}</li>`,
-    )
+    .map((b) => `<li>${badgeStar(b.points, b.color, b.got)}<b>${b.name}</b>${b.got ? '' : `<span>${b.how}</span>`}</li>`)
     .join('');
 }
 
@@ -139,6 +148,13 @@ export function refreshHome() {
 }
 
 export function setupHome() {
+  for (const el of all('.dust')) el.innerHTML = dust;
+  const turn = (by: number) => () => {
+    month = moveMonth(month || today().slice(0, 7), by);
+    refreshMonth(load().days);
+  };
+  $('m-prev').onclick = turn(-1);
+  $('m-next').onclick = turn(1);
   $('areas').innerHTML = AREAS.map(({ id, name }) => `<button data-area="${id}">${name}<small></small></button>`).join('');
   $('cats').innerHTML = AREAS.map(({ id, sections }) => `<div data-area="${id}">${sections.map(sectionHtml).join('')}</div>`).join('');
   $('areas').onclick = (e: MouseEvent) => {

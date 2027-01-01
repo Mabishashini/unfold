@@ -19,9 +19,36 @@ export function streak(days: string[], now: string): number {
   return count;
 }
 
-/** The last seven days, oldest first. */
-export const week = (now: string) => Array.from({ length: 7 }, (_, i) => text(number(now) - 6 + i));
-export const letter = (day: string) => 'SMTWTFS'[new Date(number(day) * 86_400_000).getUTCDay()];
+/** The length of every run of days in a row, oldest first. */
+export function runs(days: string[]): number[] {
+  const all = [...new Set(days)].sort();
+  const out: number[] = [];
+  all.forEach((day, i) => {
+    if (i && number(day) === number(all[i - 1]) + 1) out[out.length - 1]++;
+    else out.push(1);
+  });
+  return out;
+}
+
+/** Months are written as 2027-01. */
+export const moveMonth = (month: string, by: number) => {
+  const d = new Date(`${month}-01T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + by);
+  return d.toISOString().slice(0, 7);
+};
+/** The days of a month in rows of seven from Sunday. Empty places are null. */
+export function monthCells(month: string): (string | null)[] {
+  const first = number(`${month}-01`);
+  const count = number(`${moveMonth(month, 1)}-01`) - first;
+  const before = new Date(`${month}-01T00:00:00Z`).getUTCDay();
+  return [...Array<null>(before).fill(null), ...Array.from({ length: count }, (_, i) => text(first + i))];
+}
+export const monthName = (month: string) =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en', {
+    month: 'long',
+    timeZone: 'UTC',
+    ...(month.slice(0, 4) === today().slice(0, 4) ? {} : { year: 'numeric' }),
+  });
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 /** One item for this day. Everyone gets the same one, neighbours in the list are not on neighbouring days, and each comes up once before any repeats. */
