@@ -1,7 +1,7 @@
 {
   "name": "Unfold",
   "short_name": "Unfold",
-  "description": "Tech ideas you can just watch, one short animation at a time.",
+  "description": "Tech ideas explained as short animations.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

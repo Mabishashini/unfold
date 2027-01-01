@@ -1,5 +1,5 @@
 // Keeps a copy of Unfold on the device, so it opens without internet.
-const CACHE = 'unfold-v1';
+const CACHE = 'unfold-v2';
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 /** Saves a page and the files it uses, and drops files from older versions. */

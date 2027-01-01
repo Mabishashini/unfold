@@ -721,27 +721,6 @@ dialog .btn {
   border-radius: 4px;
   background: var(--hot);
 }
-#areas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin: 18px 0 -12px -4px;
-}
-#areas button {
-  flex: none;
-  min-height: 44px;
-  padding: 8px 15px;
-  border: 0;
-  border-radius: 22px;
-  background: none;
-  color: var(--dim);
-  font-size: 16px;
-  cursor: pointer;
-}
-#areas button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--bg);
-}
 #install {
   display: flex;
   flex-wrap: wrap;
@@ -786,14 +765,9 @@ dialog .btn {
   font-size: 15px;
 }
 #today b {
-  grid-column: 1 / -1;
   font-size: 27px;
   font-weight: 600;
   line-height: 1.15;
-}
-#today span {
-  font-size: 16px;
-  line-height: 1.35;
 }
 #today u {
   text-decoration: none;
@@ -1027,10 +1001,6 @@ main {
   font-weight: 600;
   line-height: 1.2;
 }
-#streak span {
-  color: var(--dim);
-  max-width: 30ch;
-}
 #today {
   margin: 0;
 }
@@ -1046,19 +1016,7 @@ main {
 #p-next[hidden] {
   display: none;
 }
-#p-next small {
-  display: block;
-  font-size: 15px;
-}
-#p-next b {
-  font-size: 20px;
-  font-weight: 600;
-}
-
 /* the learning path */
-#areas {
-  margin-top: 10px;
-}
 .grp h2 {
   display: flex;
   justify-content: space-between;
@@ -1350,12 +1308,103 @@ main {
   outline: 0;
 }
 #pt-h,
-#pt-d,
-#streak span {
+#pt-d {
   text-wrap: balance;
 }
-#hello {
-  margin: 0;
-  color: var(--dim);
+
+/* logo: the mark is the letter U */
+.logo {
+  display: flex;
+  align-items: flex-end;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.logo svg {
+  width: 0.98em;
+  height: 0.98em;
+  margin: 0 0.02em 0.02em 0;
+}
+.top {
+  min-height: 48px;
+}
+#p-next {
   font-size: 17px;
+}
+#p-next b {
+  font-size: 18px;
+}
+
+/* the subject menu */
+#menu-b {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-left: -4px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+#menu-b svg {
+  width: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+#menu-b b {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#learn .grp {
+  margin-top: 18px;
+}
+#menu {
+  width: min(300px, 82vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: calc(24px + env(safe-area-inset-top)) 14px 24px;
+  border-radius: 0 28px 28px 0;
+}
+#menu[open] {
+  animation: slide 0.22s ease-out;
+}
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+#menu .logo {
+  margin: 0 0 26px 12px;
+  font-size: 30px;
+}
+#areas button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  font-size: 19px;
+  cursor: pointer;
+}
+#areas small {
+  color: var(--dim);
+  font-size: 15px;
+}
+#areas button[aria-pressed='true'] {
+  background: var(--hot);
+  font-weight: 600;
+}
+#areas button[aria-pressed='true'] small {
+  color: var(--ink);
 }

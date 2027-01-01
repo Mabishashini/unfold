@@ -46,6 +46,7 @@ function sectionHtml([name, color, topics]: (typeof AREAS)[number]['sections'][n
 
 export function showArea(id: string) {
   for (const b of all('#areas button')) b.setAttribute('aria-pressed', String(b.dataset.area === id));
+  $('area-name').textContent = AREAS.find((area) => area.id === id)!.name;
   for (const el of all('#cats > div')) el.hidden = el.dataset.area !== id;
   try {
     localStorage.setItem('unfold-area', id);
@@ -68,27 +69,17 @@ function refreshToday(p: Progress) {
   // After a full flower, the next petal starts a new one.
   const open = done ? petals(days) : petals(days) % 7;
   $('st-f').innerHTML = flower(open, { size: 232, label: String(days), wait: !done });
-  $('st-n').textContent = days ? `${days}-day streak` : p.days.length ? 'Start a new flower' : 'Open your first petal';
-  $('st-p').textContent = done
-    ? open === 7
-      ? 'Full flower! A new one starts tomorrow.'
-      : 'Today’s petal is open. See you tomorrow.'
-    : days
-      ? 'Finish one story to open today’s petal'
-      : 'Finish one story a day, and a petal opens each time';
+  $('st-n').textContent = done ? (open === 7 ? 'A full flower!' : `${days}-day streak`) : days || !p.days.length ? 'Open today’s petal' : 'Start a new flower';
 
-  $('hello').hidden = p.days.length > 0;
   $('today').href = `#${id}`;
   $('today-t').textContent = STORIES[id].title;
-  $('today-s').textContent = STORIES[id].summary;
   $('today-c').textContent = p.done.includes(id) ? 'Watched' : clock(length(STORIES[id]));
 
   const offer = next(p, ORDER);
   $('p-next').hidden = !offer || offer.id === id;
   if (offer) {
     $('p-next').href = `#${offer.id}`;
-    $('p-kind').textContent = offer.resume ? 'Continue where you stopped' : 'Next on your path';
-    $('p-name').textContent = STORIES[offer.id].title;
+    $('p-next').innerHTML = `${offer.resume ? 'Continue' : 'Next'}: <b>${STORIES[offer.id].title}</b>`;
   }
 }
 
@@ -101,10 +92,12 @@ function refreshPath(p: Progress) {
     el.classList.toggle('done', done);
     el.classList.toggle('now', id === current);
     el.querySelector('i').innerHTML = done ? TICK : PLAY;
+    el.ariaLabel = `${STORIES[id].title}${done ? ', watched' : ''}`;
     const time = el.querySelector('small');
-    time.textContent = done ? 'Watched' : id === current ? (begun.has(id) ? 'Continue' : 'Start here') : begun.has(id) ? 'Started' : time.dataset.time;
+    time.textContent = done ? '' : begun.has(id) ? 'Continue' : id === current ? 'Start' : time.dataset.time;
   }
   for (const line of all('.path path')) line.classList.toggle('done', p.done.includes(line.dataset.from));
+  all('#areas small').forEach((el, i) => (el.textContent = `${AREA_STORIES[i].filter((id) => p.done.includes(id)).length} of ${AREA_STORIES[i].length}`));
   for (const el of all('.grp em')) {
     const ids = el.dataset.ids.split(' ');
     el.textContent = `${ids.filter((id: string) => p.done.includes(id)).length} of ${ids.length}`;
@@ -117,7 +110,7 @@ function refreshYou(p: Progress) {
   const { number, name, next: up, left, part } = level(score);
   const watched = ORDER.filter((id) => p.done.includes(id)).length;
   $('y-level').textContent = `Level ${number}: ${name}`;
-  $('y-points').textContent = up ? `${score} points. ${left} more to ${up}` : `${score} points. That is the top level`;
+  $('y-points').textContent = up ? `${score} of ${score + left} points` : `${score} points`;
   $('y-bar').style.width = `${part * 100}%`;
   $('y-stats').innerHTML = [
     [streak(p.days, now), 'day streak'],
@@ -132,7 +125,7 @@ function refreshYou(p: Progress) {
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
     .map(
       (b) =>
-        `<li class="${b.got ? 'got' : ''}">${flower(b.got ? b.petals : 0, { size: 84, color: b.color, of: b.petals })}<b>${b.name}</b><span>${b.got ? 'You have it' : b.how}</span></li>`,
+        `<li class="${b.got ? 'got' : ''}">${flower(b.got ? b.petals : 0, { size: 84, color: b.color, of: b.petals })}<b>${b.name}</b>${b.got ? '' : `<span>${b.how}</span>`}</li>`,
     )
     .join('');
 }
@@ -146,11 +139,18 @@ export function refreshHome() {
 }
 
 export function setupHome() {
-  $('areas').innerHTML = AREAS.map(({ id, name }) => `<button data-area="${id}">${name}</button>`).join('');
+  $('areas').innerHTML = AREAS.map(({ id, name }) => `<button data-area="${id}">${name}<small></small></button>`).join('');
   $('cats').innerHTML = AREAS.map(({ id, sections }) => `<div data-area="${id}">${sections.map(sectionHtml).join('')}</div>`).join('');
   $('areas').onclick = (e: MouseEvent) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-area]');
-    if (b) showArea(b.dataset.area!);
+    if (!b) return;
+    showArea(b.dataset.area!);
+    $('menu').close();
+    scrollTo(0, 0);
+  };
+  $('menu-b').onclick = () => $('menu').showModal();
+  $('menu').onclick = (e: MouseEvent) => {
+    if (e.target === $('menu')) $('menu').close();
   };
   let saved: string | null = null;
   try {

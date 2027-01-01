@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#fff3f7" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icon-192.png" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap" />
   </head>
@@ -20,28 +20,35 @@
       <!-- TODAY -->
       <section class="tab" id="home">
         <div class="top">
-          <h1>Unfold</h1>
+          <h1 class="logo" aria-label="Unfold">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path
+                d="M13 12C33 19 41 35 41 53C41 62 44 66 50 66C56 66 59 62 59 53C59 35 67 19 87 12C92 29 90 46 87 57C83 79 69 91 50 91C31 91 17 79 13 57C10 46 8 29 13 12Z"
+                fill="currentColor"
+              />
+              <path d="M50 57C37 44 39 24 50 7C61 24 63 44 50 57Z" fill="#f28fb8" /></svg
+            >nfold
+          </h1>
           <button class="btn" id="account" hidden>Sign in</button>
         </div>
-        <p id="hello">Tech ideas you can just watch, one short animation at a time.</p>
         <div id="streak">
           <div id="st-f"></div>
           <b id="st-n"></b>
-          <span id="st-p"></span>
         </div>
         <a id="today">
           <small>Concept of the day</small>
           <b id="today-t"></b>
-          <span id="today-s"></span>
           <u id="today-c"></u>
         </a>
-        <a id="p-next"><small id="p-kind"></small><b id="p-name"></b></a>
+        <a id="p-next"></a>
       </section>
 
       <!-- LEARN -->
       <section class="tab" id="learn" hidden>
-        <h1>Learn</h1>
-        <div id="areas" role="group" aria-label="Choose a subject"></div>
+        <button id="menu-b" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+          <b id="area-name"></b>
+        </button>
         <div id="cats"></div>
       </section>
 
@@ -56,7 +63,7 @@
         <h2>Badges</h2>
         <ul id="y-badges"></ul>
         <div id="install" hidden>
-          <span id="install-how">Keep Unfold on your phone. It works without internet too.</span>
+          <span id="install-how"></span>
           <button class="btn go" id="install-b">Install the app</button>
         </div>
       </section>
@@ -80,7 +87,7 @@
             <div id="card">
               <b id="card-h"></b>
               <p id="card-p" aria-live="polite"></p>
-              <small>Tap to watch now</small>
+              <small>Tap to watch</small>
             </div>
           </div>
           <p id="cap"></p>
@@ -254,6 +261,19 @@
         >You</a
       >
     </nav>
+
+    <dialog id="menu" aria-label="Subjects">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path
+            d="M13 12C33 19 41 35 41 53C41 62 44 66 50 66C56 66 59 62 59 53C59 35 67 19 87 12C92 29 90 46 87 57C83 79 69 91 50 91C31 91 17 79 13 57C10 46 8 29 13 12Z"
+            fill="currentColor"
+          />
+          <path d="M50 57C37 44 39 24 50 7C61 24 63 44 50 57Z" fill="#f28fb8" /></svg
+        >nfold
+      </div>
+      <div id="areas"></div>
+    </dialog>
 
     <dialog id="party" aria-labelledby="pt-h">
       <canvas id="pt-c" aria-hidden="true"></canvas>
