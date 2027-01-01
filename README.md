@@ -21,7 +21,7 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 
 Each scene shows its sentence first and then plays the animation, so you never have to read and watch at once. Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 
-Unfold remembers what you have watched and where you stopped. This stays in your browser. You can also install it on a phone or computer, and it works offline.
+Unfold remembers what you have watched and where you stopped. This stays in your browser, unless a server is set up and you sign in. There is a concept of the day, and a streak for each day you finish a story. You can also install it on a phone or computer, and it works offline.
 
 ## Run it
 
@@ -57,12 +57,16 @@ src/
   home.ts        the home page: subjects, topics and progress
   player.ts      plays a story
   progress.ts    what has been watched, kept in the browser
+  days.ts        streaks and the concept of the day
+  account.ts     signing in and saving progress to the server
+  config.ts      which server to use, if any
   install.ts     installing and offline use, with public/sw.js
   draw.ts        servers, caches, databases, moving requests
   stories/       one file for each story, plus kit.ts with shared shapes
   content/       topics, word meanings and interview questions
   play/          the optional caching simulations
-test/            checks for stories and simulations
+server/          the database, and how to set it up
+test/            checks for stories, progress and simulations
 ```
 
 ## Add a story

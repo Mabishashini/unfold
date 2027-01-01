@@ -815,3 +815,91 @@ dialog .btn {
 .soon span {
   white-space: nowrap;
 }
+
+/* home: account, concept of the day and streak */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.top [hidden],
+#acc [hidden],
+#streak[hidden] {
+  display: none;
+}
+#today {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 14px;
+  align-items: end;
+  margin: 20px 0 0;
+  padding: 22px 22px 20px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+}
+#today small {
+  grid-column: 1 / -1;
+  color: var(--hot);
+  font-size: 15px;
+}
+#today b {
+  grid-column: 1 / -1;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+#today span {
+  font-size: 16px;
+  line-height: 1.35;
+}
+#today u {
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+#streak {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 20px;
+}
+#streak b {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+#streak span {
+  color: var(--dim);
+  font-size: 15px;
+}
+#st-d {
+  display: flex;
+  gap: 4px;
+}
+#st-d i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--card);
+  color: var(--dim);
+  font-size: 13px;
+  font-style: normal;
+}
+#st-d .on {
+  background: var(--hot);
+  color: var(--ink);
+}
+#st-d .now {
+  border-color: var(--hotink);
+}
+#a-say:empty {
+  display: none;
+}

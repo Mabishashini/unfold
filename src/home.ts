@@ -1,4 +1,5 @@
 import { AREAS, type Topic } from './content/topics';
+import { letter, pickFor, streak, today, week } from './days';
 import { $, all, clock } from './dom';
 import { load, next } from './progress';
 import { length, STORIES } from './stories';
@@ -36,9 +37,28 @@ export function showAreaOf(topic: string) {
   if (area) showArea(area.id);
 }
 
-/** Ticks, the progress line and the suggestion. Call it each time the home page opens. */
+/** The concept of the day, and the streak it helps to keep. */
+function refreshToday(days: string[]) {
+  const now = today();
+  const id = pickFor(now, ORDER);
+  const done = days.includes(now);
+  const count = streak(days, now);
+  $('today').href = `#${id}`;
+  $('today-t').textContent = STORIES[id].title;
+  $('today-s').textContent = STORIES[id].summary;
+  $('today-c').textContent = clock(length(STORIES[id]));
+  $('streak').hidden = !days.length;
+  $('st-n').textContent = count ? `${count}-day streak` : 'Start a new streak';
+  $('st-p').textContent = done ? 'Done for today' : count ? 'Finish any story today to keep it' : 'Finish any story today';
+  $('st-d').innerHTML = week(now)
+    .map((day) => `<i class="${days.includes(day) ? 'on' : ''}${day === now ? ' now' : ''}">${letter(day)}</i>`)
+    .join('');
+}
+
+/** The concept of the day, ticks, the progress line and the suggestion. Call it each time the home page opens. */
 export function refreshHome() {
   const progress = load();
+  refreshToday(progress.days);
   for (const id of ORDER) {
     const el = $(`t-${id}`).querySelector('u');
     const done = progress.done.includes(id);

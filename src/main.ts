@@ -1,4 +1,5 @@
 import './style.css';
+import { setupAccount } from './account';
 import { TERMS } from './content/terms';
 import { TOPICS, type Topic } from './content/topics';
 import { QUESTIONS } from './content/questions';
@@ -112,3 +113,9 @@ $('i-say').textContent = 'Pick a user above.';
 pick('stampede');
 addEventListener('hashchange', route);
 route();
+const refreshIfHome = () => {
+  if (!$('home').hidden) refreshHome();
+};
+// The app may stay open overnight, and the day changes.
+document.addEventListener('visibilitychange', refreshIfHome);
+setupAccount(refreshIfHome);

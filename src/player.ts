@@ -1,6 +1,7 @@
 import { CACHING_WORDS } from './content/caching-words';
 import { $, all, clock, still } from './dom';
 import { clamp, ease, seg, type Scene } from './draw';
+import { today } from './days';
 import { load, save, visit } from './progress';
 import { readTime, STORIES } from './stories';
 
@@ -76,7 +77,7 @@ function draw() {
     keepMarks($('card-p'));
     keepMarks($('cap'));
     markCurrent(i);
-    save(visit(load(), id, i, scenes.length));
+    save(visit(load(), id, i, scenes.length, today()));
   }
   $('bar').value = at;
   $('clock').textContent = `${clock(at)} / ${clock(total)}`;

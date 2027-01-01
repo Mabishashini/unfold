@@ -19,8 +19,21 @@
     <main>
       <!-- HOME -->
       <section id="home">
-        <h1>Unfold</h1>
+        <div class="top">
+          <h1>Unfold</h1>
+          <button class="btn" id="account" hidden>Sign in</button>
+        </div>
         <p>Tech ideas you can just watch, one short animation at a time.</p>
+        <a id="today">
+          <small>Concept of the day</small>
+          <b id="today-t"></b>
+          <span id="today-s"></span>
+          <u id="today-c"></u>
+        </a>
+        <div id="streak" hidden>
+          <div><b id="st-n"></b><span id="st-p"></span></div>
+          <div id="st-d" aria-hidden="true"></div>
+        </div>
         <div id="progress" hidden>
           <span id="p-count"></span>
           <div class="track"><i id="p-bar"></i></div>
@@ -198,6 +211,17 @@
       <h2 id="d-h"></h2>
       <p id="d-p"></p>
       <a class="btn" id="d-a"></a><button class="btn" id="d-x">Close</button>
+    </dialog>
+    <dialog id="acc" aria-labelledby="a-h">
+      <h2 id="a-h"></h2>
+      <p id="a-p"></p>
+      <div id="a-in"></div>
+      <div id="a-out" hidden>
+        <button class="btn" id="a-leave">Sign out</button>
+        <button class="btn" id="a-delete">Delete my account</button>
+      </div>
+      <p id="a-say" role="status"></p>
+      <button class="btn" id="a-x">Close</button>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
