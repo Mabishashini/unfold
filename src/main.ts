@@ -1,43 +1,35 @@
 import './style.css';
 import { askToSignIn, mayWatch, setupAccount } from './account';
 import { TERMS } from './content/terms';
-import { TOPICS, type Topic } from './content/topics';
+import { TOPICS } from './content/topics';
 import { QUESTIONS } from './content/questions';
 import { $, all, still } from './dom';
-import { refreshHome, setupHome, showAreaOf, TABS } from './home';
+import { isPrep, refreshHome, setupHome, showAreaOf, TABS } from './home';
 import { setupInstall } from './install';
 import { setupParty } from './party';
 import { pick } from './play/break';
 import { drawMem } from './play/inside';
 import { why } from './play/why';
-import { isPlaying, open, setPlay, setupPlayer } from './player';
+import { isPlaying, open, setPlay, setupPlayer, where } from './player';
 import { setupQuiz, showQuiz } from './quiz';
-import { PARENT, STORIES } from './stories';
+import { STORIES } from './stories';
+import { applySky, setupSky } from './theme';
 
-const findTopic = (id: string): Topic | undefined => TOPICS.flatMap((section) => section[2]).find((t) => t[0] === id);
+const titleOf = (id: string) => TOPICS.flatMap((section) => section[2]).find((t) => t[0] === id)?.[1];
 
 // ---------- pop-up for words and topics ----------
 let resume = false;
 function popup(title: string, text: string, topic?: string) {
   $('d-h').textContent = title;
   $('d-p').textContent = text;
-  $('d-a').hidden = !topic;
-  if (topic) {
-    $('d-a').href = STORIES[topic] ? `#${topic}` : `#t-${topic}`;
-    $('d-a').textContent = `See topic: ${findTopic(topic)![1]}`;
+  const watch = !!topic && !!STORIES[topic] && topic !== page?.story;
+  $('d-a').hidden = !watch;
+  if (watch) {
+    $('d-a').href = `#${topic}`;
+    $('d-a').textContent = `Watch: ${titleOf(topic)}`;
   }
   if (!$('dlg').open) $('dlg').showModal();
 }
-function openTopic(id: string) {
-  const topic = findTopic(id);
-  if (!topic) return;
-  resume = false;
-  popup(topic[1], `${topic[2]} This story is not made yet.`);
-}
-$('cats').addEventListener('click', (e: MouseEvent) => {
-  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-topic]');
-  if (b) openTopic(b.dataset.topic!);
-});
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-t]');
   if (!b) return;
@@ -48,6 +40,7 @@ document.addEventListener('click', (e) => {
 });
 $('d-x').onclick = () => $('dlg').close();
 $('d-a').onclick = () => {
+  branch = true;
   resume = false;
   $('dlg').close();
 };
@@ -72,6 +65,13 @@ function readPage(hash: string): Page | null {
   if (quiz && QUESTIONS[quiz[1]]) return { story: quiz[1], step: 'interview' };
   return null;
 }
+/** The stories someone branched off from, with the second they were at, so Back returns to the same moment. */
+let trail: { story: string; at: number }[] = [];
+let branch = false;
+$('s-watch').addEventListener('click', (e: MouseEvent) => {
+  if ((e.target as HTMLElement).closest('#deeper, #opt a')) branch = true;
+});
+let page: Page | null = null;
 /** The tab to go back to, and where the path was, so nobody loses their place. */
 let tab = 'home';
 let pathY = 0;
@@ -80,13 +80,22 @@ addEventListener('scroll', () => {
   if (!$('learn').hidden) pathY = scrollY;
 });
 function route() {
+  if ($('menu').open) $('menu').close();
   const hash = location.hash.slice(1);
-  let page = readPage(hash);
-  if (page && !mayWatch(PARENT[page.story] ?? page.story)) {
+  const before = page;
+  const from = before?.step === 'watch' ? { story: before.story, at: where() } : undefined;
+  page = readPage(hash);
+  if (page && !mayWatch(page.story)) {
     askToSignIn(hash, true);
     history.replaceState(null, '', `#${tab}`);
     page = null;
   }
+  let at: number | undefined;
+  if (!page) trail = [];
+  else if (page.story === trail.at(-1)?.story) at = page.step === 'watch' ? trail.pop()!.at : undefined;
+  else if (branch && from && from.story !== page.story) trail.push(from);
+  else if (page.story !== before?.story) trail = [];
+  branch = false;
   if (!page) tab = hash.startsWith('t-') ? 'learn' : TABS.includes(hash) ? hash : tab;
   for (const name of TABS) $(name).hidden = !!page || name !== tab;
   $('tabs').hidden = !!page;
@@ -98,15 +107,13 @@ function route() {
     refreshHome();
     if (hash.startsWith('t-')) showAreaOf(hash.slice(2));
     const chip = hash.startsWith('t-') && $(hash);
-    if (chip) {
-      chip.scrollIntoView({ block: 'center' });
-      if (chip.dataset.topic) openTopic(chip.dataset.topic);
-    } else scrollTo(0, tab === 'learn' ? pathY : 0);
+    if (chip) chip.scrollIntoView({ block: 'center' });
+    else scrollTo(0, tab === 'learn' ? pathY : 0);
     return;
   }
   const { story, step } = page;
   const watching = step === 'watch';
-  const parent = PARENT[story];
+  const parent = trail.at(-1)?.story;
   document.title = `${STORIES[story].title} | Unfold`;
   $('tt').textContent = STORIES[story].title;
   $('back').href = !watching ? `#${story}` : parent ? `#${parent}` : `#${tab}`;
@@ -115,14 +122,18 @@ function route() {
   $('steps').hidden = watching || story !== 'caching';
   all('.step').forEach((el) => (el.hidden = el.id !== `s-${step}`));
   all('#steps a').forEach((a) => (a.hash === `#caching-${step}` ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
-  if (step === 'interview') showQuiz(story);
+  if (step === 'interview') {
+    $('q-h').textContent = isPrep(story) ? 'Say it out loud first' : 'What do you remember?';
+    showQuiz(story);
+  }
   if (watching) {
-    open(story);
+    open(story, at);
     if (!still) setPlay(true);
   } else setPlay(false);
   scrollTo(0, 0);
 }
 
+setupSky();
 setupHome();
 setupInstall();
 setupPlayer();
@@ -138,5 +149,8 @@ const refreshIfHome = () => {
   if ($('topic').hidden) refreshHome();
 };
 // The app may stay open overnight, and the day changes.
-document.addEventListener('visibilitychange', refreshIfHome);
+document.addEventListener('visibilitychange', () => {
+  applySky();
+  refreshIfHome();
+});
 setupAccount(refreshIfHome);

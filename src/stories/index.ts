@@ -1,5 +1,6 @@
 import { still } from '../dom';
-import type { Story } from '../draw';
+import type { Scene, Story } from '../draw';
+import { PAGES } from '../topics';
 import { story as llm } from './llm';
 import { story as tcpUdp } from './tcp-udp';
 import { story as kubernetes } from './kubernetes';
@@ -33,9 +34,8 @@ import { story as replication } from './replication';
 import { story as scaling } from './scaling';
 
 /**
- * Every finished story, in the order the home page shows them.
- * To add one: write its file, then add a line here. The key must match the
- * topic id in content/topics.ts, and it becomes the page's address.
+ * Every story, by its topic id from content/topics.ts, which is also the page's address.
+ * New ones live in src/topics, one file each, and are picked up by themselves. These are the first ones, from before that.
  */
 export const STORIES: Record<string, Story> = {
   scaling,
@@ -69,9 +69,10 @@ export const STORIES: Record<string, Story> = {
   tcpudp: tcpUdp,
   llm: llm,
   'caching-deep': cachingDeep,
+  ...PAGES,
 };
 
-/** Stories that open from another story, not from the home page. */
+/** Stories that share the questions of another one. */
 export const PARENT: Record<string, string> = { 'caching-deep': 'caching' };
 
 /**
@@ -80,4 +81,4 @@ export const PARENT: Record<string, string> = { 'caching-deep': 'caching' };
  * People who asked for less motion see both together, standing still.
  */
 export const readTime = (caption: string) => (still ? 0 : 1 + caption.replace(/<[^>]+>/g, '').split(/\s+/).length * 0.27);
-export const length = (story: Story) => story.scenes.reduce((sum, [, seconds, caption]) => sum + readTime(caption) + seconds, 0);
+export const length = (story: Story) => story.scenes.reduce((sum, [, seconds, caption]: Scene) => sum + readTime(caption) + seconds, 0);

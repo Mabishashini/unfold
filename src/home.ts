@@ -1,20 +1,28 @@
-import { AREAS, type Topic } from './content/topics';
+import { TERMS } from './content/terms';
+import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
 import { monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
 import { $, all, clock } from './dom';
 import { badges, best, drawing, level, points } from './game';
 import { load, next, started, type Progress } from './progress';
+import { plain, search } from './search';
 import { badgeStar, constellation, dust, monthSky, shape } from './sky';
-import { length, PARENT, STORIES } from './stories';
+import { length, STORIES } from './stories';
 
 /** The three tabs: today, the learning path, and you. */
 export const TABS = ['home', 'learn', 'you'];
 const ready = (topics: Topic[]) => topics.map(([id]) => id).filter((id) => STORIES[id]);
-/** The finished stories of each subject. */
+/** Subjects and sections that have something to watch. */
+export const AREAS = ALL.map((area) => ({ ...area, sections: area.sections.filter((section) => ready(section[2]).length) })).filter(
+  (area) => area.sections.length,
+);
+/** The stories of each subject. */
 export const AREA_STORIES = AREAS.map((area) => area.sections.flatMap((section) => ready(section[2])));
 export const ORDER = AREA_STORIES.flat();
 export const DESIGNS = ready(AREAS[0].sections.at(-1)![2]);
 /** The story that comes after this one in the list. */
-export const following = (id: string) => ORDER[(ORDER.indexOf(PARENT[id] ?? id) + 1) % ORDER.length];
+/** Whether the questions of this topic come up in job interviews. */
+export const isPrep = (id: string) => !!AREAS.find((area) => area.sections.some((section) => section[2].some((topic) => topic[0] === id)))?.prep;
+export const following = (id: string) => ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
 
 const ROW = 96;
 /** The path swings gently from side to side. */
@@ -35,13 +43,7 @@ function sectionHtml([name, color, topics]: (typeof AREAS)[number]['sections'][n
     const story = STORIES[id];
     return `<a class="stop" id="t-${id}" href="#${id}" style="padding-left:${swing(i) - 34}px"><i></i><span><b>${story.title}</b><small data-time="${clock(length(story))}"></small></span></a>`;
   });
-  const soon = topics
-    .filter(([id]) => !STORIES[id])
-    .map(([id, title]) => `<button id="t-${id}" data-topic="${id}">${title}</button>`)
-    .map((b, i, list) => `<span>${b}${i < list.length - 1 ? ',' : ''}</span>`);
-  const line = soon.length ? `<p class="soon">Coming soon: ${soon.join(' ')}</p>` : '';
-  const path = ids.length ? `<div class="path"><svg width="160" height="${ids.length * ROW}" aria-hidden="true">${trail}</svg>${stops.join('')}</div>` : '';
-  return `<section class="grp" style="--c:var(--${color})"><h2>${name}${ids.length ? `<em data-ids="${ids.join(' ')}"></em>` : ''}</h2>${path}${line}</section>`;
+  return `<section class="grp" style="--c:var(--${color})"><h2>${name}<em data-ids="${ids.join(' ')}"></em></h2><div class="path"><svg width="160" height="${ids.length * ROW}" aria-hidden="true">${trail}</svg>${stops.join('')}</div></section>`;
 }
 
 export function showArea(id: string) {
@@ -127,7 +129,7 @@ function refreshYou(p: Progress) {
 
   const { index, stars } = drawing(p.days, now);
   const shapes = Array.from({ length: index + 1 }, (_, i) => [shape(i), i < index ? 7 : stars] as const).slice(-9);
-  $('y-sky').innerHTML = shapes.map(([s, n]) => `<div>${constellation(s, n, { size: 92, light: true })}<span>${s.name}</span></div>`).join('');
+  $('y-sky').innerHTML = shapes.map(([s, n]) => `<div>${constellation(s, n, { size: 92 })}<span>${s.name}</span></div>`).join('');
 
   const score = points(p);
   const { number, name, next: up, left, part } = level(score);
@@ -147,6 +149,25 @@ export function refreshHome() {
   refreshYou(p);
 }
 
+/** Every topic that can be watched, and the words its story uses, for the search. */
+const READY = TOPICS.flatMap((section) => section[2]).filter(([id]) => STORIES[id]);
+let said: Record<string, string> | undefined;
+function showFound() {
+  const text = $('find').value.trim();
+  said ??= Object.fromEntries(
+    READY.map(([id]) => {
+      const words = STORIES[id].scenes.flatMap(([name, , caption]) => [name, ...[...caption.matchAll(/data-t="([^"]+)"/g)].map((m) => TERMS[m[1]]?.[0] ?? '')]);
+      return [id, plain(words.join(' '))];
+    }),
+  );
+  const list = search(text, READY, said).slice(0, 30);
+  $('areas').hidden = !!text;
+  $('found').hidden = !text;
+  $('found').innerHTML = list.length
+    ? list.map(([id, title, summary]) => `<a href="#${id}"><b>${title}</b><small>${summary}</small></a>`).join('')
+    : text && `<p>Nothing for “${text.replace(/[<&]/g, '')}” yet.</p>`;
+}
+
 export function setupHome() {
   for (const el of all('.dust')) el.innerHTML = dust;
   const turn = (by: number) => () => {
@@ -164,7 +185,13 @@ export function setupHome() {
     $('menu').close();
     scrollTo(0, 0);
   };
-  $('menu-b').onclick = () => $('menu').showModal();
+  $('menu-b').onclick = () => {
+    $('find').value = '';
+    showFound();
+    $('menu').showModal();
+  };
+  $('find').oninput = showFound;
+  $('found').onclick = () => $('menu').close();
   $('menu').onclick = (e: MouseEvent) => {
     if (e.target === $('menu')) $('menu').close();
   };

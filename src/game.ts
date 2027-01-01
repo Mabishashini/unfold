@@ -17,6 +17,9 @@ const LEVELS: [from: number, name: string][] = [
   [150, 'Constellation'],
   [250, 'Galaxy'],
   [400, 'Universe'],
+  [700, 'Supernova'],
+  [1100, 'Milky Way'],
+  [1600, 'Infinity'],
 ];
 export function level(score: number) {
   const i = LEVELS.filter(([from]) => score >= from).length - 1;

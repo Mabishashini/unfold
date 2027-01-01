@@ -63,9 +63,12 @@ src/
   days.ts        streaks and the concept of the day
   account.ts     signing in and saving progress to the server
   config.ts      which server to use, if any
+  theme.ts       light sky and night sky
+  search.ts      finding a topic
   install.ts     installing and offline use, with public/sw.js
   draw.ts        servers, caches, databases, moving requests
-  stories/       one file for each story, plus kit.ts with shared shapes
+  topics/        one file for each topic: its story, words and questions
+  stories/       the first stories, plus kit.ts and shapes.ts with shared shapes
   content/       topics, word meanings and interview questions
   play/          the optional caching simulations
 server/          the database, and how to set it up
@@ -74,11 +77,7 @@ test/            checks for stories, progress and simulations
 
 ## Add a story
 
-1. Copy a short file such as `src/stories/load-balancing.ts` and write your scenes.
-2. Add it to `src/stories/index.ts`, using the topic's id from `src/content/topics.ts`.
-3. Add its new words to `src/content/terms.ts` and its questions to `src/content/questions.ts`. The transcript is made from your captions.
+1. Add the topic to `src/content/topics.ts`.
+2. Copy a short file such as `src/topics/algo/binary-search.ts` to `src/topics/<subject>/<id>.ts`. It holds the scenes, the words to tap and the questions, and is picked up by itself. The transcript is made from your captions.
+3. To let people branch off, put the id of another topic at the end of a scene.
 4. Run `npm test`.
-
-## License
-
-MIT

@@ -10,8 +10,8 @@ export type Row = { t: string; v?: string; hot?: unknown; ttl?: number; dx?: num
 
 /** `lines` is the text of a recap. `hold` means: wait here for a tap. */
 export type Draw = ((s: number) => string) & { lines?: [string, string][]; hold?: boolean };
-/** One scene: chapter title (or ''), length in seconds, caption, and how to draw it. */
-export type Scene = [chapter: string, seconds: number, caption: string, draw: Draw];
+/** One scene: chapter title (or ''), length in seconds, caption, how to draw it, and the id of a story that goes deeper into this part. */
+export type Scene = [chapter: string, seconds: number, caption: string, draw: Draw, deeper?: string];
 export type Story = {
   title: string;
   summary: string;

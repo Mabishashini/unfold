@@ -1,3 +1,4 @@
+/* the light sky */
 :root {
   color-scheme: light;
   --on: #4b2340;
@@ -14,10 +15,57 @@
   --butter: #ffe6a6;
   --mint: #c9f0df;
   --peach: #ffd9bf;
+  --sky-bg: #e6dbff;
+  --s1: #e77fab;
+  --s2: #9a7be0;
+  --s3: #eeb02f;
+  --s-line: #a83a74;
+  --s-off: #bfa3e0;
+  --s-dust: #8d6cd0;
+  --s-none: #ecd3de;
 }
-#film {
+/* the night sky: the same names, deeper colours, so text can stay light */
+:root[data-sky='night'] {
+  color-scheme: dark;
+  --bg: #2b1530;
+  --card: #45233f;
+  --ink: #fff3f7;
+  --dim: #d9bccd;
+  --line: #6d4566;
+  --hotink: #ff9fc8;
+  --lav: #6a539b;
+  --sky: #3f6191;
+  --butter: #80622b;
+  --mint: #33705a;
+  --peach: #8d5540;
+  --sky-bg: #45233f;
+  --s-none: #6d4566;
+}
+:root[data-sky='night'],
+#party {
+  --s1: #f7a8c8;
+  --s2: #d5c4fb;
+  --s3: #f5c95e;
+  --s-line: #ffdcea;
+  --s-off: #8f6583;
+  --s-dust: #fff;
+}
+/* stories always play on a light screen */
+#film,
+#card,
+#cap {
   --bg: #fff;
+  --card: #fff;
+  --ink: #4b2340;
+  --dim: #7d4f6d;
   --line: #8d76c4;
+  --hotink: #a83a74;
+  --lav: #d5c4fb;
+  --sky: #cde2ff;
+  --butter: #ffe6a6;
+  --mint: #c9f0df;
+  --peach: #ffd9bf;
+  color: var(--ink);
 }
 * {
   box-sizing: border-box;
@@ -89,7 +137,7 @@ select {
 .btn.go {
   background: var(--hot);
   border-color: var(--hot);
-  color: var(--ink);
+  color: var(--on);
 }
 .btn:disabled {
   opacity: 0.45;
@@ -188,23 +236,6 @@ svg text {
 .grp h2 {
   margin: 0 0 12px;
 }
-.soon {
-  margin: 4px 0 0;
-  color: var(--dim);
-  font-size: 15px;
-  line-height: 1.9;
-}
-.soon button {
-  all: unset;
-  cursor: pointer;
-}
-.soon button:hover {
-  color: var(--ink);
-}
-.soon button:focus-visible {
-  outline: 3px solid var(--hotink);
-}
-
 .back {
   color: var(--dim);
   display: inline-block;
@@ -434,7 +465,7 @@ summary::after {
   border-radius: 12px;
 }
 #script p.now {
-  background: #f3ebff;
+  background: color-mix(in srgb, var(--lav) 35%, transparent);
 }
 #script ul {
   margin: 8px 0 0;
@@ -959,8 +990,8 @@ main {
   position: relative;
   overflow: hidden;
   border-radius: 30px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--sky-bg);
+  color: var(--ink);
 }
 .dust {
   position: absolute;
@@ -1052,7 +1083,7 @@ main {
   left: 0;
   top: 0;
   fill: none;
-  stroke: #e6c6d6;
+  stroke: var(--line);
   stroke-width: 7;
   stroke-linecap: round;
   stroke-dasharray: 0.1 14;
@@ -1095,12 +1126,12 @@ main {
   stroke-width: 1.5;
 }
 .stop.done i {
-  background: var(--hotink);
+  background: #a83a74;
   color: #fff;
 }
 .stop.now i {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   outline: 4px solid var(--hot);
   outline-offset: 4px;
   animation: nudge 1.8s ease-in-out infinite;
@@ -1178,7 +1209,7 @@ main {
   height: 44px;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--ink);
   cursor: pointer;
 }
 #m-top button:disabled {
@@ -1199,7 +1230,7 @@ main {
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
   font-size: 13px;
-  color: #d9bccd;
+  color: var(--dim);
 }
 #m-days i {
   font-style: normal;
@@ -1210,7 +1241,7 @@ main {
 }
 #m-sky text {
   font-size: 14px;
-  fill: #d9bccd;
+  fill: var(--dim);
 }
 #y-sky {
   display: flex;
@@ -1265,7 +1296,7 @@ main {
   margin: 0;
   padding: 0;
   border-radius: 0;
-  background: var(--ink);
+  background: #4b2340;
   color: #fff;
 }
 #party[open] {
@@ -1404,6 +1435,7 @@ main {
 
 /* the subject menu */
 #menu-b {
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1432,6 +1464,7 @@ main {
 #menu {
   width: min(300px, 82vw);
   height: 100dvh;
+  overflow-y: auto;
   max-height: none;
   margin: 0;
   padding: calc(24px + env(safe-area-inset-top)) 14px 24px;
@@ -1450,6 +1483,7 @@ main {
   font-size: 30px;
 }
 #areas button {
+  color: var(--ink);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1468,8 +1502,110 @@ main {
 }
 #areas button[aria-pressed='true'] {
   background: var(--hot);
+  color: var(--on);
   font-weight: 600;
 }
 #areas button[aria-pressed='true'] small {
+  color: var(--on);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* light sky or night sky */
+#sky-b {
+  flex: none;
+  width: 64px;
+  height: 44px;
+  padding: 5px 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+#sky-b i {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 34px;
+  border-radius: 17px;
+  background: var(--sky-bg);
+}
+#sky-b svg {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+  color: #eeb02f;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: transform 0.2s;
+}
+[data-sky='night'] #sky-b svg {
+  transform: translateX(26px);
+  color: #4b2340;
+}
+/* a branch to a story about one part of this one */
+#deeper {
+  display: block;
+  margin-top: 10px;
+  padding: 13px 20px;
+  border-radius: 24px;
+  background: var(--lav);
   color: var(--ink);
+  text-decoration: none;
+}
+#deeper b {
+  font-weight: 600;
+}
+#deeper[hidden] {
+  display: none;
+}
+#find {
+  width: 100%;
+  min-height: 50px;
+  margin: 0 0 12px;
+  padding: 0 18px;
+  border: 2px solid var(--line);
+  border-radius: 25px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+}
+#find::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+#found a {
+  display: block;
+  padding: 10px 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+#found b {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+#found small {
+  color: var(--dim);
+  font-size: 15px;
+}
+#found p {
+  padding: 0 16px;
+  color: var(--dim);
+}
+#tabs a[aria-current] svg {
+  color: var(--on);
+}
+#menu .logo:focus {
+  outline: none;
 }

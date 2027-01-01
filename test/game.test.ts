@@ -38,7 +38,7 @@ describe('points and levels', () => {
   it('always has a level, and ends at the top', () => {
     expect(level(0)).toMatchObject({ number: 1, name: 'Spark', next: 'Star', left: 30, part: 0 });
     expect(level(30).number).toBe(2);
-    expect(level(99999)).toMatchObject({ name: 'Universe', next: undefined, left: 0, part: 1 });
+    expect(level(99999)).toMatchObject({ name: 'Infinity', next: undefined, left: 0, part: 1 });
   });
 });
 

@@ -3,7 +3,7 @@ import { $, all, clock, still } from './dom';
 import { clamp, ease, seg, type Scene } from './draw';
 import { askToSignIn, canSignIn } from './account';
 import { streak, today } from './days';
-import { following } from './home';
+import { following, isPrep } from './home';
 import { celebrate } from './party';
 import { load, played, save, visit } from './progress';
 import { PARENT, readTime, STORIES } from './stories';
@@ -23,8 +23,13 @@ let rate = 1;
 let playing = false;
 let shown = -1;
 let lastTick = 0;
+let deeper: string[] = [];
+
+/** What the questions are called. */
+export const questionsName = (story: string) => (isPrep(story) ? 'Interview questions' : 'Test yourself');
 
 export const isPlaying = () => playing;
+export const where = () => at;
 
 const sceneAt = (t: number) => {
   let i = scenes.length - 1;
@@ -38,7 +43,8 @@ const holdAt = (t: number) => {
 };
 const atEnd = () => at >= total - 0.05;
 
-export function open(story: string) {
+/** Opens a story where they stopped, or at second `from`. */
+export function open(story: string, from?: number) {
   if (story === id) return;
   id = story;
   const { scenes: list, more } = STORIES[story];
@@ -51,7 +57,10 @@ export function open(story: string) {
     return start;
   });
   // Come back to the scene where they stopped.
-  at = starts[load().part[story] ?? 0] ?? 0;
+  at = from ?? starts[load().part[story] ?? 0] ?? 0;
+  // Scenes that have a story of their own, as far as it exists.
+  deeper = scenes.map((scene) => (scene[4] && scene[4] !== story && STORIES[scene[4]] ? scene[4] : ''));
+  $('deeper').hidden = !deeper.some(Boolean);
   shown = -1;
   $('bar').max = total;
   const chapters = scenes.map((scene, i) => [scene[0], i] as const).filter(([name]) => name);
@@ -60,11 +69,15 @@ export function open(story: string) {
   $('script').innerHTML = chapters.map(([name, first], k) => chapterText(name, first, chapters[k + 1]?.[1] ?? scenes.length)).join('');
   const quiz = `#${PARENT[story] ?? story}-interview`;
   const next = following(story);
-  const both = `<a class="btn go" href="${quiz}">Interview questions</a><a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
-  const extras = more.filter(([href]) => href !== quiz && href !== `#${next}`);
+  const both = `<a class="btn go" href="${quiz}">${questionsName(story)}</a><a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
+  const links = [...deeper.filter(Boolean).map((to) => [`#${to}`, STORIES[to].title] as const), ...more];
+  const extras = links.filter(
+    ([href], i) =>
+      !/-interview$/.test(href) && href !== `#${next}` && (/^#caching-/.test(href) || STORIES[href.slice(1)]) && links.findIndex((l) => l[0] === href) === i,
+  );
   $('end-b').innerHTML = $('onward').innerHTML = both;
   $('more').hidden = !extras.length;
-  $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${label}</a>`).join('');
+  $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${STORIES[href.slice(1)]?.title ?? label}</a>`).join('');
   $('words').hidden = story !== 'caching-deep';
   draw();
 }
@@ -94,6 +107,16 @@ function draw() {
     keepMarks($('card-p'));
     keepMarks($('cap'));
     markCurrent(i);
+    // The link stays after its scene, so there is time to tap it.
+    const to = deeper
+      .slice(0, i + 1)
+      .filter(Boolean)
+      .pop();
+    $('deeper').style.visibility = to ? '' : 'hidden';
+    if (to) {
+      $('deeper').href = `#${to}`;
+      $('deeper').innerHTML = `Go deeper: <b>${STORIES[to].title}</b>`;
+    }
     save(visit(load(), id, i, scenes.length));
   }
   if (atEnd() && $('end').hidden) offerAccount();

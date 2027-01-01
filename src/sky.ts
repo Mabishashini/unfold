@@ -1,9 +1,10 @@
 import { today } from './days';
 
 /** Stars and constellations: the streak, the month, the badges and the celebration all use these. */
-const COLORS = ['#f7a8c8', '#d5c4fb', '#f5c95e'];
-const LINE = '#ffdcea';
-const OFF = '#8f6583';
+/** The colours are in style.css, one set for the light sky and one for the night. */
+const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+const LINE = 'var(--s-line)';
+const OFF = 'var(--s-off)';
 type Point = [x: number, y: number];
 type Shape = { name: string; stars: Point[]; lines: [number, number][] };
 const loop = (n: number): [number, number][] => Array.from({ length: n }, (_, i) => [i, (i + 1) % n]);
@@ -30,20 +31,21 @@ export function star(x: number, y: number, r: number, fill: string, { points = 4
   return `<path ${more} d="M${tips.join('L')}Z" fill="${fill}" stroke="${fill}" stroke-width="${(r * 0.22).toFixed(1)}" stroke-linejoin="round"/>`;
 }
 
-type Look = { size?: number; /** Today's star is still waiting. */ wait?: boolean; /** The newest star lights up now. */ grow?: boolean; light?: boolean };
+type Look = { size?: number; /** Today's star is still waiting. */ wait?: boolean; /** The newest star lights up now. */ grow?: boolean };
 /** A constellation with the first `lit` stars on. */
-export function constellation({ stars, lines }: Shape, lit: number, { size = 240, wait = false, grow = false, light = false }: Look = {}) {
-  const off = light ? '#dcb9ca' : OFF;
+export function constellation({ stars, lines }: Shape, lit: number, { size = 240, wait = false, grow = false }: Look = {}) {
   const newest = grow ? lit - 1 : -1;
   const edges = lines.map(([a, b]) => {
     const on = Math.max(a, b) < lit;
     const fresh = on && Math.max(a, b) === newest ? ' class="draw" pathLength="1"' : '';
-    return `<path${fresh} d="M${stars[a]}L${stars[b]}" stroke="${on ? (light ? '#a83a74' : LINE) : off}" stroke-width="1.3" stroke-linecap="round"${on ? '' : ' stroke-dasharray=".1 3.6"'}/>`;
+    return `<path${fresh} d="M${stars[a]}L${stars[b]}" stroke="${on ? LINE : OFF}" stroke-width="1.3" stroke-linecap="round"${on ? '' : ' stroke-dasharray=".1 3.6"'}/>`;
   });
   const dots = stars.map(([x, y], i) => {
     if (i < lit) return star(x, y, 8, COLORS[i % 3], { more: i === newest ? 'class="light"' : '' });
     const next = wait && i === lit;
-    return (next ? `<circle class="next" cx="${x}" cy="${y}" r="8" stroke="#f5c95e" stroke-width="1.1" stroke-dasharray="2.5 2"/>` : '') + star(x, y, 4.4, off);
+    return (
+      (next ? `<circle class="next" cx="${x}" cy="${y}" r="8" stroke="var(--s3)" stroke-width="1.1" stroke-dasharray="2.5 2"/>` : '') + star(x, y, 4.4, OFF)
+    );
   });
   return `<svg class="stars" viewBox="-4 0 108 104" width="${size}" height="${Math.round((size * 104) / 108)}" fill="none" aria-hidden="true">${edges.join('')}${dots.join('')}</svg>`;
 }
@@ -51,7 +53,7 @@ export function constellation({ stars, lines }: Shape, lit: number, { size = 240
 /** Tiny stars for the background, always in the same places. */
 export const dust = Array.from({ length: 46 }, (_, i) => {
   const at = (k: number) => ((Math.sin((i + 1) * k) * 43758.5453) % 1) + 1;
-  return `<circle cx="${((at(12.9898) % 1) * 300).toFixed(0)}" cy="${((at(78.233) % 1) * 300).toFixed(0)}" r="${(0.6 + (i % 4) * 0.3).toFixed(1)}" fill="#fff" opacity="${0.2 + (i % 5) * 0.1}"/>`;
+  return `<circle cx="${((at(12.9898) % 1) * 300).toFixed(0)}" cy="${((at(78.233) % 1) * 300).toFixed(0)}" r="${(0.6 + (i % 4) * 0.3).toFixed(1)}" fill="var(--s-dust)" opacity="${0.2 + (i % 5) * 0.1}"/>`;
 }).join('');
 
 /** A month as a sky: each day with a finished story is a star, and days in a row are joined. */
@@ -65,7 +67,7 @@ export function monthSky(cells: (string | null)[], days: string[]) {
   const parts = cells.map((day, i) => {
     if (!day) return '';
     const [x, y] = spot(i);
-    const ring = day === now ? `<circle cx="${x}" cy="${y}" r="18" stroke="#f5c95e" stroke-width="2"/>` : '';
+    const ring = day === now ? `<circle cx="${x}" cy="${y}" r="18" stroke="var(--s3)" stroke-width="2"/>` : '';
     if (have.has(day)) return ring + star(x, y, 12, COLORS[i % 3]);
     return `${ring}<text x="${x}" y="${y + 5}" text-anchor="middle" opacity="${day > now ? 0.5 : 1}">${+day.slice(8)}</text>`;
   });
@@ -78,7 +80,7 @@ export function monthSky(cells: (string | null)[], days: string[]) {
 
 /** A badge: a folded star. Badges still to earn are pale. */
 export function badgeStar(points: number, color: string, got: boolean) {
-  const fill = got ? color : '#ecd3de';
+  const fill = got ? color : 'var(--s-none)';
   const shade = Array.from({ length: points }, (_, k) => {
     const turn = (k * 2 * Math.PI) / points;
     const half = turn + Math.PI / points;

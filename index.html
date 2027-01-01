@@ -39,7 +39,10 @@
               <path d="M75.0 23.0L68.5 16.5L75.0 0.0Z" fill="#f28fb8" /></svg
             >nfold
           </h1>
-          <button class="btn" id="account" hidden>Sign in</button>
+          <div class="side">
+            <button class="btn" id="account" hidden>Sign in</button>
+            <button id="sky-b" role="switch" aria-label="Night sky"></button>
+          </div>
         </div>
         <a id="streak" class="sky" href="#you" aria-label="Your streak">
           <svg class="dust" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
@@ -120,6 +123,7 @@
             </div>
           </div>
           <p id="cap"></p>
+          <a id="deeper" hidden></a>
           <div id="end" hidden>
             <div id="end-b" class="both"></div>
             <button id="keep" hidden></button>
@@ -261,7 +265,7 @@
 
         <!-- 4 INTERVIEW -->
         <div class="step" id="s-interview" hidden>
-          <h2>Say it out loud first</h2>
+          <h2 id="q-h">Say it out loud first</h2>
           <p>Answer each question as if someone is listening. Then open the points and tick the ones you covered.</p>
           <div id="qs"></div>
           <a class="btn next" id="qback" href="#caching">Back to the animation</a>
@@ -289,7 +293,7 @@
     </nav>
 
     <dialog id="menu" aria-label="Subjects">
-      <div class="logo" aria-hidden="true">
+      <div class="logo" tabindex="-1" autofocus>
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <path
             d="M10 20H33V56A15 15 0 0 0 63 56V50H86V56A38 38 0 0 1 10 56Z"
@@ -308,7 +312,9 @@
           <path d="M75.0 23.0L68.5 16.5L75.0 0.0Z" fill="#f28fb8" /></svg
         >nfold
       </div>
+      <input type="search" id="find" placeholder="Search topics" aria-label="Search topics" autocomplete="off" />
       <div id="areas"></div>
+      <div id="found" aria-live="polite" hidden></div>
     </dialog>
 
     <dialog id="party" aria-labelledby="pt-h">

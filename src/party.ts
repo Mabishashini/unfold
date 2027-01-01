@@ -2,6 +2,7 @@ import { streak, today } from './days';
 import { $, still } from './dom';
 import { badges, cheer, drawing, level, points } from './game';
 import { AREA_STORIES, DESIGNS, following, ORDER } from './home';
+import { questionsName } from './player';
 import type { Progress } from './progress';
 import { constellation, shape } from './sky';
 import { PARENT, STORIES } from './stories';
@@ -88,6 +89,7 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   const next = following(story);
   $('pt-next').href = `#${next}`;
   $('pt-next').textContent = `Next: ${STORIES[next].title}`;
+  $('pt-quiz').textContent = questionsName(story);
   $('pt-quiz').href = `#${PARENT[story] ?? story}-interview`;
   $('party').showModal();
   confetti($('pt-c'));

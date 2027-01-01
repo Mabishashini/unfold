@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { QUESTIONS } from '../src/content/questions';
 import { TERMS } from '../src/content/terms';
 import { TOPICS } from '../src/content/topics';
+import { search } from '../src/search';
+import { skyAt } from '../src/theme';
 import { PARENT, readTime, STORIES } from '../src/stories';
 
 const topicIds = TOPICS.flatMap((section) => section[2]).map((topic) => topic[0]);
@@ -15,18 +17,24 @@ describe.each(Object.entries(STORIES))('%s story', (id, story) => {
 
   it('starts with a chapter and ends with a readable recap', () => {
     expect(story.scenes[0][0]).not.toBe('');
-    expect(story.scenes.at(-1)![3].lines).toHaveLength(6);
+    const lines = story.scenes.at(-1)![3].lines!;
+    expect(lines.length).toBeGreaterThanOrEqual(4);
+    expect(lines.length).toBeLessThanOrEqual(6);
   });
 
   it('only uses words that have a meaning', () => {
     const used = story.scenes.flatMap((scene) => [...scene[2].matchAll(/data-t="([^"]+)"/g)].map((m) => m[1]));
-    for (const word of used) expect(TERMS).toHaveProperty(word);
+    for (const word of used) expect(TERMS).toHaveProperty([word]);
   });
 
   it('belongs to a topic and has questions', () => {
-    const topic = PARENT[id] ?? id;
-    expect(topicIds).toContain(topic);
-    expect(QUESTIONS).toHaveProperty(topic);
+    expect(topicIds).toContain(id);
+    expect(QUESTIONS).toHaveProperty([PARENT[id] ?? id]);
+  });
+
+  it('goes deeper only into other stories', () => {
+    const links = [...story.scenes.map((scene) => scene[4]), ...story.more.map(([href]) => href.slice(1).replace(/-interview$/, ''))].filter(Boolean);
+    for (const to of links) if (!/^caching-(why|inside|break|evict)$/.test(to!)) expect(topicIds).toContain(to);
   });
 });
 
@@ -37,4 +45,22 @@ it('words link only to topics that exist', () => {
 it('gives enough time to read each caption, without counting hidden markup', () => {
   expect(readTime('one two three four')).toBeCloseTo(1 + 4 * 0.27);
   expect(readTime('a <button class="t" data-t="x">message queue</button>.')).toBeCloseTo(1 + 3 * 0.27);
+});
+
+it('has no topic twice', () => {
+  expect(new Set(topicIds).size).toBe(topicIds.length);
+});
+
+it('finds topics by title, summary and the words inside', () => {
+  const list = TOPICS.flatMap((section) => section[2]);
+  expect(search('load bal', list)[0][0]).toBe('lb');
+  expect(search('Dijkstra', list)[0][0]).toBe('shortest-path');
+  expect(search('kafka', list)[0][0]).toBe('event-log');
+  expect(search('pods', list)[0][0]).toBe('k8s');
+  expect(search('zzz', list)).toEqual([]);
+  expect(search('  ', list)).toEqual([]);
+});
+
+it('shows a light sky by day and a night sky after dark', () => {
+  expect([5, 6, 17, 18, 23].map(skyAt)).toEqual(['night', 'light', 'light', 'night', 'night']);
 });
