@@ -2,12 +2,14 @@ import { AREAS, type Topic } from './content/topics';
 import { letter, pickFor, streak, today, week } from './days';
 import { $, all, clock } from './dom';
 import { load, next } from './progress';
-import { length, STORIES } from './stories';
+import { length, PARENT, STORIES } from './stories';
 
 /** The home page: areas to choose from, a list of topics, and how far you are. */
 const ready = (topics: Topic[]) => topics.map(([id]) => id).filter((id) => STORIES[id]);
 const inArea = (area: (typeof AREAS)[number]) => area.sections.flatMap((section) => ready(section[2]));
 const ORDER = AREAS.flatMap(inArea);
+/** The story that comes after this one in the list. */
+export const following = (id: string) => ORDER[(ORDER.indexOf(PARENT[id] ?? id) + 1) % ORDER.length];
 
 function sectionHtml([name, color, topics]: (typeof AREAS)[number]['sections'][number]) {
   const cards = ready(topics).map((id) => {

@@ -61,12 +61,22 @@ $('dlg').onclick = (e: MouseEvent) => {
 type Page = { story: string; step: 'watch' | 'why' | 'inside' | 'break' | 'interview' };
 function readPage(hash: string): Page | null {
   if (STORIES[hash]) return { story: hash, step: 'watch' };
+  if (hash === 'caching-evict') {
+    pick('memory');
+    return { story: 'caching', step: 'break' };
+  }
   const play = hash.match(/^caching-(why|inside|break)$/);
   if (play) return { story: 'caching', step: play[1] as Page['step'] };
   const quiz = hash.match(/^(.+)-interview$/);
   if (quiz && QUESTIONS[quiz[1]]) return { story: quiz[1], step: 'interview' };
   return null;
 }
+/** Where the list was, so going back does not lose the place. */
+let homeY = 0;
+history.scrollRestoration = 'manual';
+addEventListener('scroll', () => {
+  if (!$('home').hidden) homeY = scrollY;
+});
 function route() {
   const hash = location.hash.slice(1);
   const page = readPage(hash);
@@ -81,7 +91,7 @@ function route() {
     if (chip) {
       chip.scrollIntoView({ block: 'center' });
       if (chip.dataset.topic) openTopic(chip.dataset.topic);
-    } else scrollTo(0, 0);
+    } else scrollTo(0, homeY);
     return;
   }
   const { story, step } = page;

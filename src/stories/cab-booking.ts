@@ -1,6 +1,6 @@
 import { term } from '../content/terms';
 import { card, recap, show, tag, txt, type Point, type Scene, type Story } from '../draw';
-import { ALERT, asks, bar, dot, fade, grow, J, node, plan, range, store, sums, trip, wire, type Parts } from './kit';
+import { ALERT, asks, bar, dot, fade, grow, J, node, path, pathTime, range, store, sums, trip, wire, whole, type Link, type Parts, type Step } from './kit';
 
 // ---------- the city map ----------
 const X0 = 50,
@@ -33,19 +33,19 @@ const rider = (s: number) => {
 };
 
 const PARTS: Parts = {
-  rider: [62, 34, 'Rider', 'mint', 84],
-  driver: [298, 34, 'Driver', 'mint', 84],
-  gate: [180, 34, 'Gateway', 'card', 92],
-  rides: [62, 116, 'Rides', 'peach', 84],
-  match: [180, 116, 'Matching', 'hot', 96],
-  loc: [298, 116, 'Locations', 'sky', 96],
-  db: [62, 200, 'Ride data', 'butter', 84],
-  map: [298, 200, 'Cells', 'lav', 84],
-  eta: [180, 200, 'Travel time', 'lav', 100],
-  queue: [62, 278, 'Queue', 'lav', 84],
-  pay: [180, 278, 'Payments', 'mint', 96],
+  rider: [56, 34, 'Rider', 'mint', 80],
+  gate: [180, 34, 'API gateway', 'card', 104],
+  driver: [306, 34, 'Driver', 'mint', 80],
+  rides: [62, 124, 'Ride service', 'peach', 104],
+  match: [180, 124, 'Matching', 'hot', 84],
+  loc: [294, 124, 'Location service', 'sky', 122],
+  db: [62, 212, 'Ride database', 'butter', 110],
+  eta: [182, 212, 'ETA service', 'lav', 96],
+  map: [300, 212, 'Geo index', 'lav', 92],
+  queue: [62, 290, 'Queue', 'lav', 84],
+  pay: [200, 290, 'Payment service', 'mint', 124],
 };
-const LINKS: [string, string][] = [
+const LINKS: Link[] = [
   ['rider', 'gate'],
   ['driver', 'gate'],
   ['gate', 'rides'],
@@ -58,7 +58,23 @@ const LINKS: [string, string][] = [
   ['db', 'queue'],
   ['queue', 'pay'],
 ];
-const at = (id: string): Point => [PARTS[id][0], PARTS[id][1]];
+const LOCATIONS: Step[] = [
+  ['driver', 'gate', '“I am here”, every 4 seconds'],
+  ['gate', 'loc', 'Keep only the newest place'],
+  ['loc', 'map', 'Put the driver in the right cell'],
+];
+const RIDE: Step[] = [
+  ['rider', 'gate', 'A rider asks for a cab'],
+  ['gate', 'rides', 'Create the ride'],
+  ['rides', 'match', 'Find a driver for it'],
+  ['match', 'map', 'Who is in the cells nearby?'],
+  ['match', 'eta', 'Who can get there first?'],
+  ['rides', 'db', 'Save the driver, only if still free'],
+];
+const PAY: Step[] = [
+  ['db', 'queue', 'The ride has finished'],
+  ['queue', 'pay', 'Charge once, using the ride id'],
+];
 
 const SCENES: Scene[] = [
   [
@@ -383,16 +399,13 @@ const SCENES: Scene[] = [
   ],
   [
     'The whole design',
-    12.5,
-    'All together. Locations are fast and may be lost. Rides are slower and must be right. So they live apart.',
-    (s) =>
-      J(
-        plan(s, PARTS, LINKS, 0.3),
-        trip(s, 4, [at('driver'), at('gate'), at('loc'), at('map')], 'here', 0, 0.6),
-        trip(s, 6.3, [at('rider'), at('gate'), at('rides'), at('match'), at('map'), at('match'), at('eta')], 'ride', 1, 0.6),
-        trip(s, 10.4, [at('db'), at('queue'), at('pay')], 'pay', 1, 0.6),
-      ),
+    pathTime(LOCATIONS),
+    `Now put it together, one path at a time. First, drivers report where they are. It is the busiest ${term('writepath', 'write path')}.`,
+    path(PARTS, LINKS, LOCATIONS),
   ],
+  ['', pathTime(RIDE), 'Next, booking a ride. This path is slower, but it must be right.', path(PARTS, LINKS, RIDE)],
+  ['', pathTime(PAY), `Last, the ${term('asyncpath', 'async path')}: payment. Nobody has to stand there and wait for it.`, path(PARTS, LINKS, PAY)],
+  ['', 4, 'Here is all of it. Can you follow a location, a booking and a payment yourself?', whole(PARTS, LINKS, 4)],
   [
     'Recap',
     10,

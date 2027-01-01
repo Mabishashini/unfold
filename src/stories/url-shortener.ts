@@ -1,30 +1,66 @@
 import { term } from '../content/terms';
-import { card, recap, show, tag, txt, type Point, type Scene, type Story } from '../draw';
-import { ALERT, asks, bar, dot, fade, grow, J, left, node, plan, range, store, sums, trip, wire, type Parts } from './kit';
+import { card, recap, show, tag, txt, type Scene, type Story } from '../draw';
+import {
+  ALERT,
+  asks,
+  bar,
+  dot,
+  fade,
+  grow,
+  J,
+  left,
+  node,
+  path,
+  pathTime,
+  range,
+  store,
+  sums,
+  trip,
+  wire,
+  whole,
+  type Link,
+  type Parts,
+  type Step,
+} from './kit';
 
 const PARTS: Parts = {
   user: [180, 30, 'Browser', 'mint'],
-  lb: [180, 88, 'Load balancer', 'card', 116],
-  make: [76, 150, 'Create links', 'peach', 104],
-  open: [270, 150, 'Open links', 'sky', 104],
-  ids: [58, 226, 'Counter', 'lav', 84],
-  db: [160, 226, 'Links', 'butter', 76],
-  cache: [310, 226, 'Cache', 'lav', 76],
-  queue: [240, 290, 'Clicks', 'peach', 84],
-  stats: [108, 290, 'Statistics', 'mint', 92],
+  lb: [180, 96, 'Load balancer', 'card', 116],
+  make: [78, 166, 'Create service', 'peach', 118],
+  open: [268, 166, 'Redirect service', 'sky', 130],
+  ids: [56, 244, 'Counter', 'lav', 80],
+  db: [172, 244, 'Key-value store', 'butter', 120],
+  cache: [308, 244, 'Cache', 'lav', 76],
+  queue: [252, 300, 'Queue', 'peach', 76],
+  stats: [110, 300, 'Analytics database', 'mint', 148],
 };
-const LINKS: [string, string][] = [
+const LINKS: Link[] = [
   ['user', 'lb'],
   ['lb', 'make'],
   ['lb', 'open'],
   ['make', 'ids'],
   ['make', 'db'],
-  ['open', 'db'],
   ['open', 'cache'],
+  ['open', 'db'],
   ['open', 'queue'],
   ['queue', 'stats'],
 ];
-const at = (id: string): Point => [PARTS[id][0], PARTS[id][1]];
+const WRITE: Step[] = [
+  ['user', 'lb', 'Someone pastes a long link'],
+  ['lb', 'make', 'Any free server can take it'],
+  ['make', 'ids', 'Take the next number, make the code'],
+  ['make', 'db', 'Save the code with its long link'],
+];
+const READ: Step[] = [
+  ['user', 'lb', 'Someone opens a short link'],
+  ['lb', 'open', 'Reads have their own service'],
+  ['open', 'cache', 'Look in the cache first'],
+  ['open', 'db', 'Not there? Ask the store'],
+];
+const ASYNC: Step[] = [
+  ['open', 'queue', 'Leave a note: one click'],
+  ['queue', 'stats', 'Count the notes later'],
+];
 
 const SCENES: Scene[] = [
   [
@@ -325,15 +361,23 @@ const SCENES: Scene[] = [
   ],
   [
     'The whole design',
-    12.5,
-    'Now put it together. Making and opening are separate, because one is rare and the other must always work.',
-    (s) =>
-      J(
-        plan(s, PARTS, LINKS),
-        trip(s, 4, [at('user'), at('lb'), at('make'), at('ids'), at('make'), at('db')], 'new', 0, 0.6),
-        trip(s, 7.8, [at('user'), at('lb'), at('open'), at('cache'), at('open'), at('queue'), at('stats')], 'open', 1, 0.7),
-      ),
+    pathTime(WRITE),
+    `Now put it together, one path at a time. First the ${term('writepath', 'write path')}: making a short link.`,
+    path(PARTS, LINKS, WRITE),
   ],
+  [
+    '',
+    pathTime(READ),
+    `The ${term('readpath', 'read path')}: opening a link. This happens 100 times more often, so it has its own service and a cache.`,
+    path(PARTS, LINKS, READ),
+  ],
+  [
+    '',
+    pathTime(ASYNC),
+    `The ${term('asyncpath', 'async path')}: counting clicks. The person has already left, so this can take its time.`,
+    path(PARTS, LINKS, ASYNC),
+  ],
+  ['', 4, 'Here is all of it. Can you find the write path, the read path and the async path yourself?', whole(PARTS, LINKS, 4)],
   [
     'What can break?',
     9.5,

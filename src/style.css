@@ -17,7 +17,7 @@
 }
 #film {
   --bg: #fff;
-  --line: #c9b5ec;
+  --line: #8d76c4;
 }
 * {
   box-sizing: border-box;
@@ -731,7 +731,9 @@ dialog .btn {
   flex-wrap: nowrap;
 }
 .ctl select {
-  width: 76px;
+  width: 78px;
+  padding: 8px 2px 8px 9px;
+  font-size: 14.5px;
 }
 .ctl span {
   font-size: 15px;
@@ -800,7 +802,7 @@ dialog .btn {
   color: var(--bg);
 }
 .card u.done {
-  color: var(--hotink);
+  color: var(--ink);
   font-weight: 600;
 }
 #install {
@@ -902,4 +904,71 @@ dialog .btn {
 }
 #a-say:empty {
   display: none;
+}
+
+/* the two ways on from a story */
+.both {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.both[hidden],
+#cap[hidden],
+#more[hidden] {
+  display: none;
+}
+.both a {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+#end {
+  align-content: center;
+  min-height: 118px;
+  padding: 12px 20px;
+  border-radius: 0 0 28px 28px;
+  background: #fff;
+}
+/* a phone on its side: picture on the left, words and buttons on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  main {
+    max-width: none;
+    padding-top: 8px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  #s-watch:not([hidden]) {
+    display: grid;
+    grid-template-columns: min(calc(100dvh - 16px), 50vw) 1fr;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 16px;
+  }
+  #s-watch > * {
+    grid-column: 1 / -1;
+  }
+  #s-watch > #stage {
+    grid-column: 1;
+    grid-row: 1 / 5;
+  }
+  #s-watch > #cap,
+  #s-watch > #end,
+  #s-watch > #bar,
+  #s-watch > .ctl {
+    grid-column: 2;
+  }
+  #cap,
+  #cap.wait,
+  #end {
+    min-height: 0;
+    border-radius: 20px;
+  }
+  #cap.wait {
+    background: none;
+  }
+  #film {
+    border-radius: 28px;
+  }
 }

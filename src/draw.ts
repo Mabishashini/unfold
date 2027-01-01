@@ -8,7 +8,8 @@ export type Mood = 'ok' | 'stress' | 'sleep' | 'dead';
 /** One entry inside the cache. `hot` paints it pink, `ttl` (0 to 1) draws its timer. */
 export type Row = { t: string; v?: string; hot?: unknown; ttl?: number; dx?: number; dy?: number; o?: number };
 
-export type Draw = ((s: number) => string) & { lines?: [string, string][] };
+/** `lines` is the text of a recap. `hold` means: wait here for a tap. */
+export type Draw = ((s: number) => string) & { lines?: [string, string][]; hold?: boolean };
 /** One scene: chapter title (or ''), length in seconds, caption, and how to draw it. */
 export type Scene = [chapter: string, seconds: number, caption: string, draw: Draw];
 export type Story = {
@@ -40,41 +41,49 @@ export const face = (x: number, y: number, m: Mood, s: number) =>
           return `<rect x="${x - 17 + i * 8}" y="${y + 4 - h / 2}" width="4" height="${h}" rx="2" fill="var(--ink)"/>`;
         }).join('');
 export const app = (s: number) =>
-  `<g transform="translate(0 ${bob(s, 180).toFixed(2)})" style="color:var(--ink)"><rect x="130" y="16" width="100" height="70" rx="18" fill="var(--mint)" stroke="none"/>${txt(180, 57, 'App', 16)}</g>`;
+  `<g class="box" transform="translate(0 ${bob(s, 180).toFixed(2)})" style="color:var(--ink)"><rect x="130" y="16" width="100" height="70" rx="18" fill="var(--mint)" stroke="none"/>${txt(180, 57, 'App', 16)}</g>`;
 export const db = (x: number, s: number, m: Mood = 'ok', note = '') => {
   const j = m === 'stress' ? Math.sin(s * 50) * 2.5 : 0,
     y = 190;
-  return `<g transform="translate(${x + j} ${m === 'stress' ? 0 : bob(s, x).toFixed(2)})" style="color:var(--ink)"><path d="M-46 ${y + 12}v76a46 13 0 0 0 92 0v-76" fill="${m === 'stress' ? 'var(--alarm)' : 'var(--butter)'}" stroke="none"/><ellipse cy="${y + 12}" rx="46" ry="13" fill="${m === 'stress' ? '#fab3cc' : '#fff1c9'}" stroke="none"/>${face(0, y + 48, m, s)}${m === 'sleep' ? txt(0, y + 72, 'idle', 12, 'fill:var(--dim)') : ''}</g>${txt(x, y + 122, 'Database', 14)}${note ? txt(x, y + 144, note, 15, 'fill:var(--hotink)') : ''}`;
+  return `<g class="box" transform="translate(${x + j} ${m === 'stress' ? 0 : bob(s, x).toFixed(2)})" style="color:var(--ink)"><path d="M-46 ${y + 12}v76a46 13 0 0 0 92 0v-76" fill="${m === 'stress' ? 'var(--alarm)' : 'var(--butter)'}" stroke="none"/><ellipse cy="${y + 12}" rx="46" ry="13" fill="${m === 'stress' ? '#fab3cc' : '#fff1c9'}" stroke="none"/>${face(0, y + 48, m, s)}${m === 'sleep' ? txt(0, y + 72, 'idle', 12, 'fill:var(--dim)') : ''}</g>${txt(x, y + 122, 'Database', 14)}${note ? txt(x, y + 144, note, 15, 'fill:var(--hotink)') : ''}`;
 };
 export const row = (i: number, r?: Row | null) =>
   r
     ? `<g transform="translate(${r.dx || 0} ${i * 25 + (r.dy || 0)})" opacity="${r.o ?? 1}"><rect x="-61" y="222" width="122" height="22" rx="8" fill="${r.hot ? 'var(--hot)' : 'var(--card)'}" stroke="none"/>${r.ttl != null ? `<rect x="-61" y="240" width="${122 * r.ttl}" height="4" fill="var(--hot)"/>` : ''}<text x="-55" y="237" style="font-size:12.5px;${r.hot ? 'fill:var(--on)' : ''}">${r.t}</text><text x="55" y="237" text-anchor="end" style="font-size:12px;${r.hot ? 'fill:var(--on)' : ''}">${r.v || ''}</text></g>`
     : `<rect x="-61" y="${222 + i * 25}" width="122" height="22" rx="8" fill="none" stroke="var(--line)" stroke-dasharray="4 3"/>`;
 export const box = (x: number, s: number, rows: (Row | null)[] = [], m: Mood = 'ok', name = 'Cache') =>
-  `<g transform="translate(${x} ${m === 'dead' ? 0 : (bob(s, x) * 0.8).toFixed(2)})" style="color:var(--ink)" ${m === 'dead' ? 'opacity=".45"' : ''}><rect x="-70" y="182" width="140" height="120" rx="20" fill="var(--lav)" stroke="none"/>${name ? txt(0, 209, name, 15) : face(0, 197, m, s)}${[0, 1, 2].map((i) => row(i, rows[i])).join('')}</g>`;
+  `<g class="box" transform="translate(${x} ${m === 'dead' ? 0 : (bob(s, x) * 0.8).toFixed(2)})" style="color:var(--ink)" ${m === 'dead' ? 'opacity=".45"' : ''}><rect x="-70" y="182" width="140" height="120" rx="20" fill="var(--lav)" stroke="none"/>${name ? txt(0, 209, name, 15) : face(0, 197, m, s)}${[0, 1, 2].map((i) => row(i, rows[i])).join('')}</g>`;
 export const lines = (db = 1, ca = 1) => `<path d="${ca ? `M${A}L${C}` : ''}${db ? `M${A}L${B}` : ''}" stroke="var(--line)" stroke-width="1.4"/>`;
 export const pill = (x: number, y: number, t: string, hot?: unknown, o = 1) => {
   const w = t.length * 8 + 16;
-  return `<g opacity="${o}"><rect x="${x - w / 2}" y="${y - 13}" width="${w}" height="26" rx="13" fill="${hot ? 'var(--hot)' : 'var(--ink)'}"/>${txt(x, y + 5, t, 13, `fill:${hot ? 'var(--on)' : '#fff'}`)}</g>`;
+  return `<g class="pill" opacity="${o}"><rect x="${x - w / 2}" y="${y - 13}" width="${w}" height="26" rx="13" fill="${hot ? 'var(--hot)' : 'var(--ink)'}"/>${txt(x, y + 5, t, 13, `fill:${hot ? 'var(--on)' : '#fff'}`)}</g>`;
 };
 export const burst = (x: number, y: number, k: number) =>
   k <= 0 || k >= 1 ? '' : `<circle cx="${x}" cy="${y}" r="${6 + k * 26}" fill="none" stroke="var(--hot)" stroke-width="${2.5 * (1 - k)}" opacity="${1 - k}"/>`;
 export const go = (s: number, a: number, b: number, P: Point, Q: Point, t: string, hot?: unknown) => {
   if (s < a) return '';
   if (s > b) return burst(Q[0], Q[1], (s - b) / 0.5);
+  // Stop a little early at both ends, so the label does not cover the boxes there.
+  const dx = Q[0] - P[0],
+    dy = Q[1] - P[1],
+    long = Math.hypot(dx, dy) || 1,
+    half = Math.min((Math.abs(dx) / long) * (t.length * 4 + 10) + (Math.abs(dy) / long) * 15, long * 0.42) / long;
   const at = (q: number): Point => {
-      const k = ease(clamp(q));
+      const k = mix(half, 1 - half, ease(clamp(q)));
       return [mix(P[0], Q[0], k), mix(P[1], Q[1], k)];
     },
     k = seg(s, a, b),
     [x, y] = at(k);
   return (
+    '<g class="move">' +
     [0.24, 0.18, 0.12, 0.06]
       .map((d, i) => {
         const [u, v] = at(k - d);
         return k - d <= 0 ? '' : `<circle cx="${u}" cy="${v}" r="${3 + i * 1.5}" fill="${hot ? 'var(--hot)' : '#b59be8'}" opacity="${0.15 + i * 0.13}"/>`;
       })
-      .join('') + pill(x, y, t, hot)
+      .join('') +
+    pill(x, y, t, hot) +
+    '</g>'
   );
 };
 export const tag = (s: number, a: number, x: number, y: number, t: string, z = 24) => {
@@ -114,7 +123,7 @@ export const recap = (items: [string, string][]): Draw =>
   );
 
 export const srv = (x: number, y: number, s: number, m: Mood = 'ok', label = '', z = 1, col = 'sky') =>
-  `<g transform="translate(${x + (m === 'stress' ? Math.sin(s * 50 + x) * 2 : 0)} ${y + (m === 'dead' || m === 'stress' ? 0 : bob(s, x) * 0.8)}) scale(${z})" style="color:var(--ink)" ${m === 'dead' ? 'opacity=".45"' : ''}><rect x="-34" width="68" height="84" rx="16" fill="${m === 'stress' ? 'var(--alarm)' : `var(--${col})`}" stroke="none"/><path d="M-22 12h20" stroke="var(--ink)" stroke-width="1.5"/><circle cx="20" cy="12" r="2.6" fill="${m === 'dead' ? 'none' : 'var(--hot)'}" stroke="none"/>${face(0, 38, m, s)}</g>${label ? txt(x, y + 84 * z + 18, label, 14) : ''}`;
+  `<g class="box" transform="translate(${x + (m === 'stress' ? Math.sin(s * 50 + x) * 2 : 0)} ${y + (m === 'dead' || m === 'stress' ? 0 : bob(s, x) * 0.8)}) scale(${z})" style="color:var(--ink)" ${m === 'dead' ? 'opacity=".45"' : ''}><rect x="-34" width="68" height="84" rx="16" fill="${m === 'stress' ? 'var(--alarm)' : `var(--${col})`}" stroke="none"/><path d="M-22 12h20" stroke="var(--ink)" stroke-width="1.5"/><circle cx="20" cy="12" r="2.6" fill="${m === 'dead' ? 'none' : 'var(--hot)'}" stroke="none"/>${face(0, 38, m, s)}</g>${label ? txt(x, y + 84 * z + 18, label, 14) : ''}`;
 export const people = (s: number) =>
   (
     [
@@ -129,9 +138,9 @@ export const people = (s: number) =>
     })
     .join('');
 export const balancer = (y = 112) =>
-  `<rect x="112" y="${y}" width="136" height="34" rx="17" fill="var(--lav)" stroke="none"/>${txt(180, y + 22, 'Load balancer', 14)}`;
+  `<g class="box"><rect x="112" y="${y}" width="136" height="34" rx="17" fill="var(--lav)" stroke="none"/>${txt(180, y + 22, 'Load balancer', 14)}</g>`;
 export const phone = (x: number, y: number, s: number, m: Mood = 'ok') =>
-  `<g style="color:var(--ink)"><rect x="${x - 34}" y="${y}" width="68" height="104" rx="18" fill="var(--mint)" stroke="none"/><path d="M${x - 9} ${y + 11}h18M${x - 7} ${y + 93}h14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>${face(x, y + 48, m, s)}</g>${txt(x, y + 124, 'App', 14)}`;
+  `<g class="box" style="color:var(--ink)"><rect x="${x - 34}" y="${y}" width="68" height="104" rx="18" fill="var(--mint)" stroke="none"/><path d="M${x - 9} ${y + 11}h18M${x - 7} ${y + 93}h14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>${face(x, y + 48, m, s)}</g>${txt(x, y + 124, 'App', 14)}`;
 export const card = (x: number, y: number, w: number, rows: string[], o = 1, col = 'card') =>
-  `<g opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="${rows.length * 20 + 14}" rx="12" fill="var(--${col})" stroke="none"/>${rows.map((t, i) => `<text x="${x + 12}" y="${y + 22 + i * 20}" xml:space="preserve" style="font:500 13px 'Geist Mono',monospace">${t}</text>`).join('')}</g>`;
+  `<g class="box" opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="${rows.length * 20 + 14}" rx="12" fill="var(--${col})" stroke="none"/>${rows.map((t, i) => `<text x="${x + 12}" y="${y + 22 + i * 20}" xml:space="preserve" style="font:500 13px 'Geist Mono',monospace">${t}</text>`).join('')}</g>`;
 export const show = (s: number, a: number) => ease(seg(s, a, a + 0.4));

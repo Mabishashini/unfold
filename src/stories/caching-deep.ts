@@ -289,7 +289,7 @@ export const story: Story = {
   summary: 'Eviction rules and more',
   scenes: SCENES,
   more: [
-    ['#caching-break', 'Compare LRU, LFU and FIFO yourself'],
+    ['#caching-evict', 'Compare LRU, LFU and FIFO yourself'],
     ['#caching-interview', 'Interview questions'],
   ],
 };

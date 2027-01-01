@@ -2,8 +2,9 @@ import { CACHING_WORDS } from './content/caching-words';
 import { $, all, clock, still } from './dom';
 import { clamp, ease, seg, type Scene } from './draw';
 import { today } from './days';
-import { load, save, visit } from './progress';
-import { readTime, STORIES } from './stories';
+import { following } from './home';
+import { load, played, save, visit } from './progress';
+import { PARENT, readTime, STORIES } from './stories';
 
 /**
  * Plays a story. The picture is always drawn from the current time, so
@@ -28,6 +29,11 @@ const sceneAt = (t: number) => {
   while (i > 0 && starts[i] > t + 1e-6) i--;
   return i;
 };
+/** The end of a scene that waits for a tap, if `t` is in one. */
+const holdAt = (t: number) => {
+  const i = sceneAt(t);
+  return scenes[i][3].hold ? starts[i] + reads[i] + scenes[i][1] - 0.02 : Infinity;
+};
 const atEnd = () => at >= total - 0.05;
 
 export function open(story: string) {
@@ -50,7 +56,13 @@ export function open(story: string) {
   $('chaps').innerHTML = chapters.map(([name, i]) => `<button data-c="${i}">${name}</button>`).join('');
   $('chaps').scrollLeft = 0;
   $('script').innerHTML = chapters.map(([name, first], k) => chapterText(name, first, chapters[k + 1]?.[1] ?? scenes.length)).join('');
-  $('opt').innerHTML = more.map(([href, label]) => `<a class="btn" href="${href}">${label}</a>`).join('');
+  const quiz = `#${PARENT[story] ?? story}-interview`;
+  const next = following(story);
+  const both = `<a class="btn go" href="${quiz}">Interview questions</a><a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
+  const extras = more.filter(([href]) => href !== quiz && href !== `#${next}`);
+  $('end').innerHTML = $('onward').innerHTML = both;
+  $('more').hidden = !extras.length;
+  $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${label}</a>`).join('');
   $('words').hidden = story !== 'caching-deep';
   draw();
 }
@@ -63,6 +75,9 @@ function draw() {
   // The words leave before the picture arrives, so they never compete.
   const words = still ? 0 : 1 - seg(s, -0.3, 0);
   $('film').innerHTML = reading ? '' : `<g opacity="${still ? 1 : ease(clamp(s / 0.45))}">${picture(s)}</g>`;
+  // Lines are at the back. Moving labels come next, and go behind the boxes, as if they enter on one side and leave on the other.
+  const box = $('film').querySelector('.box');
+  for (const el of [...all('#film .wire'), ...all('#film .move')]) if (box && el.parentNode === box.parentNode) box.before(el);
   $('card').hidden = !reading;
   $('card').style.opacity = String(words);
   $('cap').classList.toggle('wait', reading);
@@ -77,8 +92,10 @@ function draw() {
     keepMarks($('card-p'));
     keepMarks($('cap'));
     markCurrent(i);
-    save(visit(load(), id, i, scenes.length, today()));
+    save(visit(load(), id, i, scenes.length));
   }
+  $('end').hidden = !atEnd();
+  $('cap').hidden = atEnd();
   $('bar').value = at;
   $('clock').textContent = `${clock(at)} / ${clock(total)}`;
 }
@@ -119,22 +136,39 @@ function keepMarks(el: HTMLElement) {
   }
 }
 
+/** Counts scene `i` as watched, because it has just played to its end. */
+const finish = (i: number) => save(played(load(), id, i, scenes.length, today()));
+const label = () => (atEnd() ? 'Replay' : at >= holdAt(at) ? 'Go on' : 'Play');
+
 export function setPlay(on: boolean) {
   if (on && atEnd()) at = 0;
+  // A tap on the finished diagram moves on to the next scene.
+  if (on && at >= holdAt(at)) at = starts[sceneAt(at) + 1];
   if (on && !playing) {
     lastTick = performance.now();
     requestAnimationFrame(tick);
   }
   playing = on;
-  $('playb').textContent = on ? 'Pause' : atEnd() ? 'Replay' : 'Play';
+  $('playb').textContent = on ? 'Pause' : label();
 }
 
 function tick(now: number) {
   if (!playing) return;
+  const before = sceneAt(at);
+  const hold = holdAt(at);
   at += Math.min(0.1, Math.max(0, (now - lastTick) / 1000)) * rate;
   lastTick = now;
+  if (at >= hold) {
+    at = hold;
+    finish(before);
+    draw();
+    setPlay(false);
+    return;
+  }
+  if (at < total && sceneAt(at) !== before) finish(before);
   if (at >= total) {
     at = total - 0.01;
+    finish(before);
     draw();
     setPlay(false);
     return;
@@ -146,7 +180,7 @@ function tick(now: number) {
 function seek(t: number) {
   at = Math.max(0, Math.min(total - 0.01, t));
   draw();
-  if (!playing) $('playb').textContent = 'Play';
+  if (!playing) $('playb').textContent = label();
 }
 
 function setRate(value: number) {

@@ -1,6 +1,27 @@
 import { term } from '../content/terms';
-import { card, recap, show, tag, txt, type Point, type Scene, type Story } from '../draw';
-import { ALERT, asks, bar, dot, fade, grow, J, left, node, plan, range, store, sums, trip, wire, type Parts } from './kit';
+import { card, recap, show, tag, txt, type Scene, type Story } from '../draw';
+import {
+  ALERT,
+  asks,
+  bar,
+  dot,
+  fade,
+  grow,
+  J,
+  left,
+  node,
+  path,
+  pathTime,
+  range,
+  store,
+  sums,
+  trip,
+  wire,
+  whole,
+  type Link,
+  type Parts,
+  type Step,
+} from './kit';
 
 type Bubble = [text: string, mine: boolean, from?: number];
 /** A phone with chat bubbles. Each bubble appears at its own second. */
@@ -15,28 +36,53 @@ const screen = (s: number, x: number, y: number, name: string, bubbles: Bubble[]
     .join('')}</g>`;
 
 const PARTS: Parts = {
-  asha: [58, 34, 'Asha', 'mint', 80],
+  asha: [62, 34, 'Asha', 'mint', 80],
   ravi: [302, 34, 'Ravi', 'mint', 80],
-  one: [58, 112, 'Server 1', 'sky', 84],
-  seven: [302, 112, 'Server 7', 'sky', 84],
-  chat: [180, 112, 'Chat service', 'peach', 108],
-  who: [180, 48, 'Who is where', 'lav', 108],
-  db: [106, 200, 'Messages', 'butter', 96],
-  queue: [248, 200, 'Queue', 'lav', 88],
-  push: [248, 276, 'Push alerts', 'mint', 100],
-  photo: [106, 276, 'Photos', 'butter', 96],
+  one: [62, 124, 'Chat server 1', 'sky', 104],
+  seven: [302, 124, 'Chat server 7', 'sky', 104],
+  chat: [182, 124, 'Messages', 'peach', 84],
+  who: [182, 50, 'Session store', 'lav', 108],
+  db: [122, 212, 'Message database', 'butter', 134],
+  queue: [254, 212, 'Queue', 'lav', 84],
+  push: [254, 290, 'Push service', 'mint', 108],
+  photo: [110, 290, 'Object storage', 'butter', 120],
 };
-const LINKS: [string, string][] = [
+const LINKS: Link[] = [
   ['asha', 'one'],
-  ['ravi', 'seven'],
   ['one', 'chat'],
-  ['chat', 'seven'],
-  ['chat', 'who'],
   ['chat', 'db'],
+  ['chat', 'who'],
+  ['chat', 'seven'],
+  ['seven', 'ravi'],
   ['chat', 'queue'],
   ['queue', 'push'],
+  // around chat server 1, along the left side
+  [
+    'asha',
+    'photo',
+    [
+      [5, 34],
+      [5, 290],
+    ],
+  ],
 ];
-const at = (id: string): Point => [PARTS[id][0], PARTS[id][1]];
+const SEND: Step[] = [
+  ['asha', 'one', 'Over her open connection'],
+  ['one', 'chat', 'Hand it to the message service'],
+  ['chat', 'db', 'Save it first'],
+  ['chat', 'who', 'Which server has Ravi?'],
+  ['chat', 'seven', 'Server 7 has him'],
+  ['seven', 'ravi', 'Delivered'],
+];
+const OFFLINE: Step[] = [
+  ['chat', 'db', 'The message waits here'],
+  ['chat', 'queue', 'Ask for an alert'],
+  ['queue', 'push', 'Wake up his phone'],
+];
+const PHOTO: Step[] = [
+  ['asha', 'photo', 'Upload the photo directly'],
+  ['asha', 'one', 'Send only its link, as a message'],
+];
 
 const SCENES: Scene[] = [
   [
@@ -454,18 +500,15 @@ const SCENES: Scene[] = [
       );
     },
   ],
+  ['The whole design', pathTime(SEND), 'Now put it together, one path at a time. First, Ravi is online.', path(PARTS, LINKS, SEND)],
   [
-    'The whole design',
-    12.5,
-    `All together. Photos skip the chat servers: the phone uploads them to ${term('objstore', 'object storage')} and sends only the link.`,
-    (s) =>
-      J(
-        s > 3.6 && `<path d="M18 34H8V276H60" fill="none" stroke="var(--line)" stroke-width="1.4"/>`,
-        plan(s, PARTS, LINKS),
-        trip(s, 4.4, [at('asha'), at('one'), at('chat'), at('db'), at('chat'), at('who'), at('chat'), at('seven'), at('ravi')], 'hi', 1, 0.6),
-        trip(s, 10, [at('chat'), at('queue'), at('push')], 'alert', 0, 0.7),
-      ),
+    '',
+    pathTime(OFFLINE),
+    `Now Ravi is offline. An ${term('asyncpath', 'async path')} sends the alert, so Asha never waits for it.`,
+    path(PARTS, LINKS, OFFLINE),
   ],
+  ['', pathTime(PHOTO), `Photos are large, so they skip the chat servers and go straight to ${term('objstore', 'object storage')}.`, path(PARTS, LINKS, PHOTO)],
+  ['', 4, 'Here is all of it. Can you follow a message, an alert and a photo yourself?', whole(PARTS, LINKS, 4)],
   [
     'Recap',
     10,

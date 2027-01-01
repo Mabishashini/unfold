@@ -6,6 +6,13 @@ export const TERMS: Record<string, [title: string, meaning: string, topic?: stri
   ],
   jwtdef: ['JWT', 'JSON Web Token, often said “jot”. A small signed message that says who you are and until when.', 'jwt'],
   base64: ['Base64', 'A way to write any data with plain letters and digits, so it travels safely in a web address or header. Anyone can turn it back.'],
+  writepath: ['Write path', 'Everything that happens when data is created or changed. Interviewers often ask you to walk through it step by step.'],
+  readpath: ['Read path', 'Everything that happens when data is fetched. In most products it is much busier than the write path, so this is where caches go.'],
+  asyncpath: ['Async path', 'Work done in the background, after the answer has been sent. Asynchronous means “not at the same time”.'],
+  keypair: [
+    'Key pair',
+    'Two keys made together. The private key signs and stays with one service. The public key only checks, so it is safe to share. In JWT this is RS256 or ES256.',
+  ],
   signature: [
     'Signature',
     'With a shared secret (HS256), everyone who checks could also create passes. With a key pair (RS256), one service signs with a private key and others check with the public one.',

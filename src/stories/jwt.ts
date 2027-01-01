@@ -138,7 +138,7 @@ const SCENES: Scene[] = [
   [
     'Proof that it is real',
     9.5,
-    `The server mixes the first two parts with a secret only it knows. The result is the ${term('signature', 'signature')}.`,
+    `The server mixes the first two parts with a secret key. The result is the ${term('signature', 'signature')}.`,
     (s) =>
       J(
         node(74, 64, 'Header', { c: 'hot', w: 108 }),
@@ -173,7 +173,7 @@ const SCENES: Scene[] = [
   [
     'Why people like it',
     9,
-    'Any service with the key can check the pass alone. No shared list, no extra trip, and more servers are easy to add.',
+    `Many services? Use a ${term('keypair', 'key pair')}. Only the login service can sign. Everyone else gets a key that can only check.`,
     (s) =>
       J(
         node(180, 50, 'Asha + pass', { c: 'hot', w: 140, h: 48 }),
@@ -196,7 +196,7 @@ const SCENES: Scene[] = [
             node(x, 184, t, { c: s > a + 1.1 ? 'mint' : 'sky', w: 104, h: 54, sub: s > a + 1.1 ? 'checked' : '' }),
           );
         }),
-        fade(s, 4, 180, 272, 'Nobody asked a database', 17),
+        fade(s, 4, 180, 272, 'No shared secret, no extra trip', 17),
       ),
   ],
   [

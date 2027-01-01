@@ -69,7 +69,7 @@ const SCENES: Scene[] = [
   [
     '',
     7.5,
-    `${term('hash', 'IP hash')} always sends the same user to the same server. Useful when that server remembers something about them.`,
+    `${term('hash', 'IP hash')} picks by the IP address, so one address keeps its server. But a whole office can share one address, and a phone’s can change.`,
     (s) => setup(s, '') + [0, 1, 2].map((i) => send(s, 0.4 + i * 2, 'Asha', SX[2])).join('') + (s > 2 ? tag(s, 2, SX[2] - 6, 332, 'Always here', 13) : ''),
   ],
   [
@@ -187,7 +187,7 @@ const SCENES: Scene[] = [
     recap([
       ['Round robin', 'take turns'],
       ['Least connections', 'fewest open wins'],
-      ['IP hash', 'same user, same server'],
+      ['IP hash', 'same address, same server'],
       ['Layer 4', 'fast, sees addresses'],
       ['Layer 7', 'reads the request'],
       ['Standby', 'takes over if it fails'],
