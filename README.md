@@ -15,7 +15,7 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 | Reliability  | Message queues, consistency and CAP, idempotency and retries, circuit breaker, leader election, distributed transactions, logs, metrics and traces |
 | Full designs | URL shortener, real-time chat, cab booking                                                                                                         |
 
-Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
+Each scene shows its sentence first and then plays the animation, so you never have to read and watch at once. Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 
 ## Run it
 

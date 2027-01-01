@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { QUESTIONS } from '../src/content/questions';
 import { TERMS } from '../src/content/terms';
 import { TOPICS } from '../src/content/topics';
-import { PARENT, STORIES } from '../src/stories';
+import { PARENT, readTime, STORIES } from '../src/stories';
 
 const topicIds = TOPICS.flatMap((section) => section[2]).map((topic) => topic[0]);
 
@@ -32,4 +32,9 @@ describe.each(Object.entries(STORIES))('%s story', (id, story) => {
 
 it('words link only to topics that exist', () => {
   for (const [, , topic] of Object.values(TERMS)) if (topic) expect(topicIds).toContain(topic);
+});
+
+it('gives enough time to read each caption, without counting hidden markup', () => {
+  expect(readTime('one two three four')).toBeCloseTo(1 + 4 * 0.27);
+  expect(readTime('a <button class="t" data-t="x">message queue</button>.')).toBeCloseTo(1 + 3 * 0.27);
 });

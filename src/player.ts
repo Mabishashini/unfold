@@ -1,7 +1,7 @@
 import { CACHING_WORDS } from './content/caching-words';
 import { $, all, clock, still } from './dom';
-import { clamp, ease, mix, txt, type Scene } from './draw';
-import { STORIES } from './stories';
+import { clamp, ease, seg, type Scene } from './draw';
+import { readTime, STORIES } from './stories';
 
 /**
  * Plays a story. The picture is always drawn from the current time, so
@@ -9,7 +9,9 @@ import { STORIES } from './stories';
  */
 let id = '';
 let scenes: Scene[] = [];
+/** When each scene starts, and how long its caption stands alone before the picture plays. */
 let starts: number[] = [];
+let reads: number[] = [];
 let total = 0;
 let at = 0;
 let rate = 1;
@@ -32,9 +34,10 @@ export function open(story: string) {
   const { scenes: list, more } = STORIES[story];
   scenes = list;
   total = 0;
-  starts = scenes.map((scene) => {
+  reads = scenes.map((scene) => readTime(scene[2]));
+  starts = scenes.map((scene, i) => {
     const start = total;
-    total += scene[1];
+    total += reads[i] + scene[1];
     return start;
   });
   at = 0;
@@ -51,19 +54,25 @@ export function open(story: string) {
 
 function draw() {
   const i = sceneAt(at);
-  const [chapter, seconds, caption, picture] = scenes[i];
-  const s = still ? seconds * 0.62 : at - starts[i];
-  const last = i === scenes.length - 1;
-  const enter = still ? 1 : ease(clamp(s / 0.45));
-  const opacity = mix(chapter ? 0 : 0.55, 1, enter);
-  const scale = mix(chapter ? 0.8 : 0.96, 1, enter);
-  $('film').innerHTML =
-    `<g opacity="${opacity}" transform="translate(180 180) scale(${scale}) translate(-180 -180)">${picture(s)}</g>` +
-    (chapter && !last && !still && s < 1.9 ? ribbon(chapter, s) : '');
+  const [, seconds, caption, picture] = scenes[i];
+  const s = still ? seconds * 0.62 : at - starts[i] - reads[i];
+  const reading = s < 0;
+  // The words leave before the picture arrives, so they never compete.
+  const words = still ? 0 : 1 - seg(s, -0.3, 0);
+  $('film').innerHTML = reading ? '' : `<g opacity="${still ? 1 : ease(clamp(s / 0.45))}">${picture(s)}</g>`;
+  $('card').hidden = !reading;
+  $('card').style.opacity = String(words);
+  $('cap').classList.toggle('wait', reading);
   if (i !== shown) {
     shown = i;
-    $('cap').innerHTML = caption;
-    revealWords($('cap'));
+    const chapter = scenes
+      .slice(0, i + 1)
+      .filter(([name]) => name)
+      .pop()![0];
+    $('card-h').textContent = chapter;
+    $('card-p').innerHTML = $('cap').innerHTML = caption;
+    keepMarks($('card-p'));
+    keepMarks($('cap'));
     markCurrent(i);
   }
   $('bar').value = at;
@@ -92,43 +101,17 @@ function markCurrent(i: number) {
   for (const p of all('#script p')) p.classList.toggle('now', +p.dataset.line === i);
 }
 
-/** The chapter name slides across the bottom of the picture. */
-function ribbon(text: string, s: number) {
-  const x = s < 0.4 ? mix(-360, 0, ease(s / 0.4)) : s > 1.5 ? mix(0, 360, ease((s - 1.5) / 0.4)) : 0;
-  return `<g transform="translate(${x} 0)"><path d="M-10 318h380v36h-380z" fill="var(--hot)"/>${txt(180, 342, text, 18, 'font-weight:600;fill:var(--on)')}</g>`;
-}
-
-/** Captions appear word by word, more slowly at slow speeds. */
-function revealWords(el: HTMLElement) {
-  if (still) return;
-  let n = 0;
-  const delay = () => `${Math.round((n++ * 70) / rate)}ms`;
-  for (const node of [...el.childNodes]) {
-    if (node instanceof Text) {
-      node.replaceWith(
-        ...node.data.split(/(\s+)/).map((word) => {
-          if (!word.trim()) return word;
-          const span = document.createElement('span');
-          span.className = 'w';
-          span.style.animationDelay = delay();
-          span.textContent = word;
-          return span;
-        }),
-      );
-    } else if (node instanceof HTMLElement) {
-      node.classList.add('w');
-      node.style.animationDelay = delay();
-      // Keep a full stop or comma on the same line as the word before it.
-      const next = node.nextSibling;
-      const mark = next instanceof Text && next.data.match(/^[.,?]+/)?.[0];
-      if (mark) {
-        const pair = document.createElement('span');
-        pair.style.whiteSpace = 'nowrap';
-        node.replaceWith(pair);
-        pair.append(node, mark);
-        (next as Text).data = (next as Text).data.slice(mark.length);
-      }
-    }
+/** Keeps a full stop or comma on the same line as the tappable word before it. */
+function keepMarks(el: HTMLElement) {
+  for (const word of el.querySelectorAll('.t')) {
+    const next = word.nextSibling;
+    const mark = next instanceof Text && next.data.match(/^[.,?:]+/)?.[0];
+    if (!mark) continue;
+    const pair = document.createElement('span');
+    pair.style.whiteSpace = 'nowrap';
+    word.replaceWith(pair);
+    pair.append(word, mark);
+    (next as Text).data = (next as Text).data.slice(mark.length);
   }
 }
 
@@ -175,6 +158,13 @@ function setRate(value: number) {
 export function setupPlayer() {
   $('bar').oninput = () => seek(+$('bar').value);
   $('playb').onclick = $('film').onclick = () => setPlay(!playing);
+  // Fast readers can tap the words to start the picture straight away.
+  $('card').onclick = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest('.t')) return;
+    const i = sceneAt(at);
+    seek(starts[i] + reads[i]);
+    setPlay(true);
+  };
   $('nextb').onclick = () => seek(starts[Math.min(scenes.length - 1, sceneAt(at) + 1)]);
   $('prevb').onclick = () => {
     const i = sceneAt(at);
@@ -186,7 +176,7 @@ export function setupPlayer() {
     if (!b) return;
     seek(starts[+b.dataset.c!]);
     setPlay(true);
-    if ($('film').getBoundingClientRect().top < 0) $('film').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    if ($('stage').getBoundingClientRect().top < 0) $('stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   };
   $('words').innerHTML =
     '<h2>More caching words</h2><p>Dip in when you want to go deeper.</p>' +

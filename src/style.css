@@ -281,33 +281,63 @@ svg text {
   margin-top: 10px;
   cursor: pointer;
 }
+#stage {
+  position: relative;
+}
+/* the sentence, alone, before its animation plays */
+#card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 26px;
+  cursor: pointer;
+}
+#card[hidden] {
+  display: none;
+}
+#card b {
+  color: var(--hotink);
+  font-size: 16px;
+  font-weight: 600;
+}
+#card p {
+  margin: 8px 0 0;
+  max-width: 26em;
+  font-size: clamp(18px, 5.9vw, 27px);
+  line-height: 1.38;
+  color: var(--ink);
+}
+#card small {
+  position: absolute;
+  bottom: 16px;
+  color: var(--dim);
+  font-size: 14px;
+}
+/* the same sentence stays below the animation, small and quiet */
 #cap {
   border-radius: 0 0 28px 28px;
-  font-weight: 400;
   background: #fff;
-  color: var(--ink);
-  padding: 18px 20px;
+  color: var(--dim);
+  padding: 14px 20px;
   margin: 0;
   max-width: none;
-  font-size: 20px;
-  line-height: 1.35;
-  min-height: 148px;
+  font-size: 16px;
+  line-height: 1.4;
+  min-height: 118px;
 }
+#cap.wait {
+  background: #f3ebff;
+  color: transparent;
+}
+#cap.wait .t {
+  visibility: hidden;
+}
+#card .t,
 #cap .t {
   font-weight: 600;
   color: var(--hotink);
-}
-#cap .w {
-  animation: word 0.4s both ease-out;
-}
-span.w {
-  display: inline-block;
-}
-@keyframes word {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
 }
 #bar {
   height: 44px;
@@ -706,4 +736,9 @@ dialog .btn {
 .ctl span {
   font-size: 15px;
   white-space: nowrap;
+}
+@media (max-width: 350px) {
+  .ctl {
+    flex-wrap: wrap;
+  }
 }

@@ -1,3 +1,4 @@
+import { still } from '../dom';
 import type { Story } from '../draw';
 import { story as cabBooking } from './cab-booking';
 import { story as chat } from './chat';
@@ -65,4 +66,10 @@ export const STORIES: Record<string, Story> = {
 /** Stories that open from another story, not from the home page. */
 export const PARENT: Record<string, string> = { 'caching-deep': 'caching' };
 
-export const length = (story: Story) => story.scenes.reduce((sum, scene) => sum + scene[1], 0);
+/**
+ * Each scene has two halves, so nobody has to read and watch at the same time.
+ * First its caption stands alone for this many seconds, then the picture plays.
+ * People who asked for less motion see both together, standing still.
+ */
+export const readTime = (caption: string) => (still ? 0 : 1 + caption.replace(/<[^>]+>/g, '').split(/\s+/).length * 0.27);
+export const length = (story: Story) => story.scenes.reduce((sum, [, seconds, caption]) => sum + readTime(caption) + seconds, 0);
