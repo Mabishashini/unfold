@@ -1,5 +1,9 @@
 import { still } from '../dom';
 import type { Story } from '../draw';
+import { story as llm } from './llm';
+import { story as tcpUdp } from './tcp-udp';
+import { story as kubernetes } from './kubernetes';
+import { story as jwt } from './jwt';
 import { story as cabBooking } from './cab-booking';
 import { story as chat } from './chat';
 import { story as urlShortener } from './url-shortener';
@@ -60,6 +64,10 @@ export const STORIES: Record<string, Story> = {
   url: urlShortener,
   chat: chat,
   cab: cabBooking,
+  jwt: jwt,
+  k8s: kubernetes,
+  tcpudp: tcpUdp,
+  llm: llm,
   'caching-deep': cachingDeep,
 };
 

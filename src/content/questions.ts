@@ -764,4 +764,120 @@ export const QUESTIONS: Record<string, [question: string, points: string[]][]> =
       ],
     ],
   ],
+  jwt: [
+    [
+      'JWT or server sessions: how do you choose?',
+      [
+        'Sessions are simple and can be ended at once. They need a shared store.',
+        'JWTs need no lookup, which helps with many services.',
+        'For one ordinary web app, sessions are often the better choice.',
+        'If you choose JWT, explain how you log someone out.',
+      ],
+    ],
+    [
+      'A user changes their password. What about their existing tokens?',
+      [
+        'Cancel all their refresh tokens, so no new passes are made.',
+        'Access tokens still work until they expire, which is why they are short.',
+        'If that is not acceptable, keep a small list of blocked token ids in memory.',
+        'That brings back a lookup, so use it only where it matters.',
+      ],
+    ],
+    [
+      'What should a server check on a JWT?',
+      [
+        'The signature, using the algorithm you chose and not the one the token names.',
+        'That it has not expired.',
+        'Who made it and who it is for.',
+        'Then, separately, whether this person may do this action.',
+      ],
+    ],
+  ],
+  k8s: [
+    [
+      'A pod keeps crashing and restarting. What do you do?',
+      [
+        'Look at its events and at the logs of the previous run.',
+        'Check the usual causes: a bad setting, a missing secret, too little memory.',
+        'See if it started with a new version. If so, roll back first.',
+        'Kubernetes waits longer between restarts each time, shown as CrashLoopBackOff.',
+      ],
+    ],
+    [
+      'What is the difference between liveness and readiness checks?',
+      [
+        'Liveness asks: is it stuck? If it fails, the container is restarted.',
+        'Readiness asks: can it take traffic? If it fails, the Service stops sending requests.',
+        'A slow start needs readiness or a startup check, not a restart.',
+        'Do not make liveness depend on the database, or one outage restarts everything.',
+      ],
+    ],
+    [
+      'How do you release a new version without downtime?',
+      [
+        'Use a rolling update with a proper readiness check.',
+        'Let old pods finish their current requests before they stop.',
+        'Make database changes that both versions can live with.',
+        'Watch errors during the release, and roll back quickly.',
+      ],
+    ],
+  ],
+  tcpudp: [
+    [
+      'Why does a video call use UDP?',
+      [
+        'A late piece is useless, so waiting for it only adds delay.',
+        'Small losses can be hidden or repaired by the app.',
+        'The app controls quality, for example by sending a smaller picture.',
+        'Some networks block UDP, so there should be a way to fall back to TCP.',
+      ],
+    ],
+    [
+      'What happens in the TCP handshake, and what does it cost?',
+      [
+        'SYN, SYN-ACK, ACK.',
+        'It takes one round trip before any data can be sent.',
+        'Encryption with TLS 1.3 adds one more.',
+        'Reuse connections, and put servers close to users, to pay less often.',
+      ],
+    ],
+    [
+      'Why did HTTP/3 move to UDP?',
+      [
+        'HTTP/2 sends many files over one TCP connection, so one loss stops all of them.',
+        'TCP is built into operating systems, so changing it is very slow.',
+        'QUIC runs over UDP, in the app, and keeps each stream separate.',
+        'It also joins connecting and encryption into one step.',
+      ],
+    ],
+  ],
+  llm: [
+    [
+      'Your AI assistant gives wrong answers about company policy. How do you improve it?',
+      [
+        'Find the right policy pages first, and give them to the model with the question.',
+        'Ask it to answer only from those pages, to name them, and to say when it does not know.',
+        'Build a set of test questions, so you can measure each change.',
+        'Check whether the search or the model failed. They need different fixes.',
+      ],
+    ],
+    [
+      'Why are long prompts slow and expensive?',
+      [
+        'You pay for each token, both in and out.',
+        'The model must process the whole prompt before the first word appears.',
+        'Then it writes one token at a time, so long answers take longer.',
+        'Send less text, reuse repeated parts with caching, and show words as they arrive.',
+      ],
+    ],
+    [
+      'When would you fine-tune instead of writing a better prompt?',
+      [
+        'Start with the prompt and examples. It is quick and cheap to change.',
+        'For new facts, use search. Training is a poor way to store facts.',
+        'Fine-tune for a steady style or format, or a narrow task done many times.',
+        'You need good examples, and a way to measure if it helped.',
+      ],
+    ],
+  ],
 };

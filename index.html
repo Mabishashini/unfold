@@ -7,8 +7,12 @@
       name="claude:search"
       content="Tech concepts explained as short animations that play by themselves, starting with system design. Stories on scaling, load balancing, APIs and caching have captions, chapters, slow and fast speeds and tap-to-explain terms, with optional simulations and interview questions. Soft pastel look. Also: animated system design explainer, interview prep, load balancer and cache visualizer."
     />
-    <meta name="description" content="Tech ideas explained as short animations you can just watch. Starting with system design." />
+    <meta name="description" content="Tech ideas explained as short animations you can just watch. System design, cloud, networking, security and AI." />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fff3f7" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap" />
   </head>
   <body>
@@ -17,7 +21,17 @@
       <section id="home">
         <h1>Unfold</h1>
         <p>Tech ideas you can just watch, one short animation at a time.</p>
+        <div id="progress" hidden>
+          <span id="p-count"></span>
+          <div class="track"><i id="p-bar"></i></div>
+          <a id="p-next"></a>
+        </div>
+        <div id="areas" role="group" aria-label="Choose a subject"></div>
         <div id="cats"></div>
+        <div id="install" hidden>
+          <span id="install-how">Keep Unfold on your phone. It works without internet too.</span>
+          <button class="btn go" id="install-b">Install the app</button>
+        </div>
       </section>
 
       <!-- CACHING -->

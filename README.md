@@ -2,7 +2,7 @@
 
 Tech ideas you can just watch, one short animation at a time.
 
-Most explanations ask you to read a long post or sit through a long video. Unfold plays a short animated story instead: watch it once, see how the thing works, and pick up the real terms on the way. It starts with **system design**, for people preparing for interviews. More subjects will follow.
+Most explanations ask you to read a long post or sit through a long video. Unfold plays a short animated story instead: watch it once, see how the thing works, and pick up the real terms on the way. It started with **system design**, for people preparing for interviews, and is growing into other subjects.
 
 ## What is in it
 
@@ -14,8 +14,14 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 | Data         | SQL and NoSQL, replication, sharding, consistent hashing, transactions, object storage                                                             |
 | Reliability  | Message queues, consistency and CAP, idempotency and retries, circuit breaker, leader election, distributed transactions, logs, metrics and traces |
 | Full designs | URL shortener, real-time chat, cab booking                                                                                                         |
+| Cloud        | How Kubernetes works                                                                                                                               |
+| Networking   | TCP and UDP                                                                                                                                        |
+| Security     | How JWT works                                                                                                                                      |
+| AI           | How AI chat models work                                                                                                                            |
 
 Each scene shows its sentence first and then plays the animation, so you never have to read and watch at once. Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
+
+Unfold remembers what you have watched and where you stopped. This stays in your browser. You can also install it on a phone or computer, and it works offline.
 
 ## Run it
 
@@ -47,8 +53,11 @@ Because the picture depends only on the time, pausing, slowing down and jumping 
 
 ```
 src/
-  main.ts        home page, pages and pop-ups
+  main.ts        pages and pop-ups
+  home.ts        the home page: subjects, topics and progress
   player.ts      plays a story
+  progress.ts    what has been watched, kept in the browser
+  install.ts     installing and offline use, with public/sw.js
   draw.ts        servers, caches, databases, moving requests
   stories/       one file for each story, plus kit.ts with shared shapes
   content/       topics, word meanings and interview questions

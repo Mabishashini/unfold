@@ -1,5 +1,71 @@
 /** Words people can tap: title, short meaning, and the topic to open next. */
 export const TERMS: Record<string, [title: string, meaning: string, topic?: string]> = {
+  session: [
+    'Session',
+    'A record on the server that says who is logged in. The browser holds only its id, usually in a cookie. Deleting the record logs the person out at once.',
+  ],
+  jwtdef: ['JWT', 'JSON Web Token, often said “jot”. A small signed message that says who you are and until when.', 'jwt'],
+  base64: ['Base64', 'A way to write any data with plain letters and digits, so it travels safely in a web address or header. Anyone can turn it back.'],
+  signature: [
+    'Signature',
+    'With a shared secret (HS256), everyone who checks could also create passes. With a key pair (RS256), one service signs with a private key and others check with the public one.',
+  ],
+  refresh: ['Refresh token', 'A long-lived secret, used only to ask for new access tokens. Good systems replace it on every use, so a stolen copy is noticed.'],
+  httponly: [
+    'HttpOnly cookie',
+    'A cookie that page scripts cannot read. The browser sends it by itself, so you also need SameSite or another defence against forged requests (CSRF).',
+  ],
+  container: [
+    'Container',
+    'A packed app with its libraries and settings. It shares the machine’s operating system core, so it starts faster than a virtual machine. Docker made it popular.',
+  ],
+  k8s: [
+    'Kubernetes',
+    'An open-source system for running containers, first made at Google. Often written K8s, because there are 8 letters between K and s.',
+    'k8s',
+  ],
+  pod: ['Pod', 'One or more containers that always run together on the same node and share a network address. Most pods have one main container.'],
+  deployment: [
+    'Deployment',
+    'A Kubernetes object that says which image to run and how many copies. It also handles updates and going back to an older version.',
+  ],
+  reconcile: ['Reconciliation', 'Compare the wanted state with the real one, fix the difference, repeat. Many modern tools work this way.'],
+  scheduler: ['Scheduler', 'Looks at what the pod asks for, removes nodes that cannot run it, scores the rest and picks the best.'],
+  kservice: ['Service', 'A stable name and address inside the cluster. To let in traffic from outside, you usually add an Ingress or a load balancer.'],
+  rolling: ['Rolling update', 'Old and new versions run side by side for a while, so both must work with the same database.'],
+  hpa: ['Horizontal Pod Autoscaler', 'Changes the number of pods based on CPU or another measure. If the nodes are full, a second tool has to add machines.'],
+  packet: ['Packet', 'A small piece of data with an address on it. On most networks it holds up to about 1,500 bytes.'],
+  tcpdef: ['TCP', 'Transmission Control Protocol. It makes an unreliable network look like a reliable stream of bytes.', 'tcpudp'],
+  tcpack: ['ACK', 'Short for acknowledgement. It usually says “I have everything up to here”. The sender repeats what is missing.'],
+  hol: ['Head-of-line blocking', 'One missing item at the front holds back everything behind it, like one slow person at the front of a line.'],
+  congestion: [
+    'Congestion control',
+    'Lost or late packets are a sign that the network is full, so the sender slows down. Newer methods such as BBR also measure the delay.',
+  ],
+  udp: ['UDP', 'User Datagram Protocol. It adds little more than port numbers and an error check. Anything else is up to the app.', 'tcpudp'],
+  quic: [
+    'QUIC',
+    'A transport started at Google and now a standard. It includes encryption, so connecting takes fewer trips, and it can move from Wi-Fi to mobile data without starting over.',
+  ],
+  llmdef: ['Large language model', 'A program with billions of adjustable numbers, called parameters, trained to predict text.', 'llm'],
+  tokendef: ['Token', 'A piece of text. In English, one token is about three quarters of a word. Other languages often need more tokens for the same meaning.'],
+  embedding: ['Embedding', 'Meaning written as a list of numbers. Search by meaning works by finding lists that are close to each other.'],
+  attention: [
+    'Attention',
+    'For each token, the model gives every earlier token a weight, then mixes in information from the important ones. It does this many times side by side.',
+  ],
+  transformer: [
+    'Transformer',
+    'The design behind most language models, published by Google researchers in 2017. GPT stands for generative pre-trained transformer.',
+  ],
+  training: [
+    'Training',
+    'Finding good values for the parameters by making many guesses and small corrections. It is done before you use the model. Chatting does not change them.',
+  ],
+  finetune: ['Fine-tuning', 'More training on a smaller, chosen set of examples. Learning from people’s ratings is one kind, called RLHF.'],
+  temperature: ['Temperature', 'Zero means nearly always the most likely token. Higher values spread the choice. It changes variety, not knowledge.'],
+  contextwin: ['Context window', 'The most tokens a model can handle at once: your instructions, the chat, any documents and its own answer.'],
+  hallucination: ['Hallucination', 'A confident answer that is false or made up. Giving the model the right documents helps, but does not remove it.'],
   requirements: [
     'Requirements',
     'Two kinds. Functional: what it does. Non-functional: how well, such as speed, uptime and never losing data. Write both down before you draw.',

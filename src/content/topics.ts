@@ -2,7 +2,7 @@
 export type Topic = [id: string, title: string, summary: string];
 export type Section = [name: string, color: string, topics: Topic[]];
 
-export const TOPICS: Section[] = [
+const SYSTEM_DESIGN: Section[] = [
   [
     'Basics',
     'peach',
@@ -69,3 +69,85 @@ export const TOPICS: Section[] = [
     ],
   ],
 ];
+
+/** A subject, such as networking. The home page shows one at a time. */
+export type Area = { id: string; name: string; sections: Section[] };
+export const AREAS: Area[] = [
+  { id: 'design', name: 'System design', sections: SYSTEM_DESIGN },
+  {
+    id: 'cloud',
+    name: 'Cloud',
+    sections: [
+      [
+        'Cloud and DevOps',
+        'sky',
+        [
+          ['k8s', 'How Kubernetes works', 'Pods, nodes, and the loop that keeps them running.'],
+          ['docker', 'How Docker works', 'Images, layers and containers.'],
+          ['cicd', 'CI/CD', 'From a commit to live, by machine.'],
+          ['serverless', 'Serverless', 'Code that runs only when it is called.'],
+        ],
+      ],
+    ],
+  },
+  {
+    id: 'net',
+    name: 'Networking',
+    sections: [
+      [
+        'Networking',
+        'butter',
+        [
+          ['tcpudp', 'TCP and UDP', 'Reliable or quick, and how to choose.'],
+          ['ip', 'IP addresses', 'Addresses, subnets and NAT.'],
+          ['dnsdeep', 'DNS in depth', 'From a name to an address, step by step.'],
+          ['vpn', 'VPNs and firewalls', 'Private roads and guarded doors.'],
+        ],
+      ],
+    ],
+  },
+  {
+    id: 'sec',
+    name: 'Security',
+    sections: [
+      [
+        'Logins and security',
+        'mint',
+        [
+          ['jwt', 'How JWT works', 'A signed pass, and how to check it.'],
+          ['oauth', 'Sign in with Google (OAuth)', 'Let an app in without giving it your password.'],
+          ['https', 'HTTPS', 'How two strangers agree on a secret.'],
+          ['passwords', 'Storing passwords', 'Hashing, salt and why never to keep the real one.'],
+        ],
+      ],
+    ],
+  },
+  {
+    id: 'ai',
+    name: 'AI',
+    sections: [
+      [
+        'AI concepts',
+        'lav',
+        [
+          ['llm', 'How AI chat models work', 'Tokens, attention and predicting what comes next.'],
+          ['rag', 'RAG', 'Look it up first, then answer.'],
+          ['agents', 'AI agents', 'Models that use tools and take steps.'],
+          ['vectordb', 'Vector databases', 'Search by meaning.'],
+        ],
+      ],
+      [
+        'AI system design',
+        'hot',
+        [
+          ['aichat', 'AI chat app', 'Streaming, history, cost and limits.'],
+          ['aisearch', 'Ask your documents', 'RAG for a whole company.'],
+          ['recs', 'Recommendations', 'Choose ten things out of millions.'],
+        ],
+      ],
+    ],
+  },
+];
+
+/** Every section of every area. */
+export const TOPICS: Section[] = AREAS.flatMap((area) => area.sections);

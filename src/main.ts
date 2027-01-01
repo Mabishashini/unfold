@@ -2,29 +2,17 @@ import './style.css';
 import { TERMS } from './content/terms';
 import { TOPICS, type Topic } from './content/topics';
 import { QUESTIONS } from './content/questions';
-import { $, all, clock, still } from './dom';
+import { $, all, still } from './dom';
+import { refreshHome, setupHome, showAreaOf } from './home';
+import { setupInstall } from './install';
 import { pick } from './play/break';
 import { drawMem } from './play/inside';
 import { why } from './play/why';
 import { isPlaying, open, setPlay, setupPlayer } from './player';
 import { setupQuiz, showQuiz } from './quiz';
-import { length, PARENT, STORIES } from './stories';
+import { PARENT, STORIES } from './stories';
 
 const findTopic = (id: string): Topic | undefined => TOPICS.flatMap((section) => section[2]).find((t) => t[0] === id);
-
-// ---------- home ----------
-const comingSoon = (items: string[]) => (items.length ? `<p class="soon">Coming soon: ${items.join(', ')}</p>` : '');
-/** Finished topics are cards. The rest wait in one quiet line until their story exists. */
-$('cats').innerHTML = TOPICS.map(([name, color, topics]) => {
-  const cards = topics
-    .filter(([id]) => STORIES[id])
-    .map(([id]) => {
-      const story = STORIES[id];
-      return `<a class="card" id="t-${id}" href="#${id}"><b>${story.title}</b><span>${story.summary}</span><u>${clock(length(story))}</u></a>`;
-    });
-  const soon = topics.filter(([id]) => !STORIES[id]).map(([id, title]) => `<button id="t-${id}" data-topic="${id}">${title}</button>`);
-  return `<section class="grp" style="--c:var(--${color})"><h2>${name}</h2>${cards.join('')}${comingSoon(soon)}</section>`;
-}).join('');
 
 // ---------- pop-up for words and topics ----------
 let resume = false;
@@ -86,6 +74,8 @@ function route() {
   if (!page) {
     setPlay(false);
     document.title = 'Unfold';
+    refreshHome();
+    if (hash.startsWith('t-')) showAreaOf(hash.slice(2));
     const chip = hash.startsWith('t-') && $(hash);
     if (chip) {
       chip.scrollIntoView({ block: 'center' });
@@ -112,6 +102,8 @@ function route() {
   scrollTo(0, 0);
 }
 
+setupHome();
+setupInstall();
 setupPlayer();
 setupQuiz();
 why();

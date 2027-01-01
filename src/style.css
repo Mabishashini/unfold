@@ -742,3 +742,76 @@ dialog .btn {
     flex-wrap: wrap;
   }
 }
+
+/* home: progress, subjects and installing */
+#progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 18px 0 4px;
+  color: var(--dim);
+}
+#progress[hidden],
+#install[hidden],
+#install [hidden],
+#progress [hidden] {
+  display: none;
+}
+#p-next {
+  color: var(--hotink);
+  font-weight: 600;
+  text-align: right;
+  padding: 10px 0;
+}
+.track {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--hot);
+}
+#areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 18px 0 -12px -4px;
+}
+#areas button {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--dim);
+  font-size: 16px;
+  cursor: pointer;
+}
+#areas button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.card u.done {
+  color: var(--hotink);
+  font-weight: 600;
+}
+#install {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 36px;
+  color: var(--dim);
+}
+.soon span {
+  white-space: nowrap;
+}

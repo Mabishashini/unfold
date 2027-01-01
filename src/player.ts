@@ -1,6 +1,7 @@
 import { CACHING_WORDS } from './content/caching-words';
 import { $, all, clock, still } from './dom';
 import { clamp, ease, seg, type Scene } from './draw';
+import { load, save, visit } from './progress';
 import { readTime, STORIES } from './stories';
 
 /**
@@ -40,7 +41,8 @@ export function open(story: string) {
     total += reads[i] + scene[1];
     return start;
   });
-  at = 0;
+  // Come back to the scene where they stopped.
+  at = starts[load().part[story] ?? 0] ?? 0;
   shown = -1;
   $('bar').max = total;
   const chapters = scenes.map((scene, i) => [scene[0], i] as const).filter(([name]) => name);
@@ -74,6 +76,7 @@ function draw() {
     keepMarks($('card-p'));
     keepMarks($('cap'));
     markCurrent(i);
+    save(visit(load(), id, i, scenes.length));
   }
   $('bar').value = at;
   $('clock').textContent = `${clock(at)} / ${clock(total)}`;
