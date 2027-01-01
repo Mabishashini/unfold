@@ -177,6 +177,7 @@ const SCENES: Scene[] = [
         rider(s),
         fade(s, 3.6, 180, 308, 'Nobody in this cell', 16, ALERT),
       ),
+    'geo',
   ],
   [
     '',
@@ -296,6 +297,7 @@ const SCENES: Scene[] = [
         s > 4 && node(92, 288, '1 row changed', { c: 'mint', w: 148, h: 44, o: show(s, 4) }),
         s > 5 && node(268, 288, '0 rows, find another', { c: 'peach', w: 166, h: 44, o: show(s, 5), z: 14 }),
       ),
+    'dist-locks',
   ],
   [
     'One ride, step by step',
@@ -334,6 +336,7 @@ const SCENES: Scene[] = [
         fade(s, 2, 180, 296, 'A dot every 4 seconds, joined up', 15),
       );
     },
+    'realtime',
   ],
   [
     'Paying once',

@@ -105,6 +105,7 @@ const SCENES: Scene[] = [
         node(180, 196, 'Ravi  + ₹500', { c: s > 2.6 ? 'hot' : 'butter', w: 200, h: 42 }),
         s > 4 && tag(s, 4, 180, 288, 'Both happened', 18),
       ),
+    'tx',
   ],
   [
     'NoSQL: four families',
@@ -121,6 +122,7 @@ const SCENES: Scene[] = [
         ),
         fade(s, 3.4, 180, 304, 'Redis, DynamoDB', 16),
       ),
+    'hash-tables',
   ],
   [
     '',
@@ -172,6 +174,7 @@ const SCENES: Scene[] = [
         fade(s, 4, 180, 306, 'Neo4j', 16),
       );
     },
+    'graphs',
   ],
   [
     'How to choose',
@@ -223,12 +226,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, describe the data and the questions you will ask of it. Then the choice explains itself.',
     recap([
-      ['SQL', 'tables, joins, strict'],
-      ['Key-value', 'one key, one answer'],
-      ['Document', 'the whole thing together'],
-      ['Wide-column', 'huge writes'],
-      ['Graph', 'who is linked to whom'],
-      ['Default', 'SQL, until it hurts'],
+      ['Not sure?', 'start with SQL'],
+      ['Start from', 'the questions you ask'],
+      ['Copies of data', 'quick reads, harder edits'],
+      ['Huge writes', 'wide-column, by key'],
+      ['Links matter', 'graph'],
+      ['To switch', 'name the exact reason'],
     ]),
   ],
 ];

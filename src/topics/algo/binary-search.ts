@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
 import { recap, tag, txt, type Scene } from '../../draw';
-import { fade, J, node } from '../../stories/kit';
+import { bar, fade, J, range } from '../../stories/kit';
 import { axes, cells, during, mark, plot, spotX } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -29,7 +29,7 @@ const SCENES: Scene[] = [
   ],
   [
     'Use the order',
-    9,
+    7.3,
     `But this list is ${term('bs-sorted', 'sorted')}. So look at the middle first. Is 40 bigger or smaller than 19?`,
     (s) =>
       J(
@@ -41,14 +41,16 @@ const SCENES: Scene[] = [
   ],
   [
     'Again, and again',
-    11,
-    'Each look throws away half of what is left. Three looks, and we have it.',
+    9.6,
+    'Two markers, low and high, hold what is left. Each look throws away half of it. Three looks, and we have 40.',
     (s) => {
       const step = Math.min(2, Math.max(0, Math.floor((s - 0.4) / 2.6)));
       const { from, to, mid } = STEPS[step];
       const found = s > 7;
       return J(
         cells(130, LIST, (i) => ({ w: 38, c: i === mid ? (found ? 'mint' : 'hot') : 'card', o: i < from || i > to ? 0.25 : 1 }), 42),
+        mark(x(from), 102, 'low', true),
+        mark(x(to), 102, 'high', true),
         mark(x(mid), 158, `look ${step + 1}`),
         !found && txt(180, 238, `${to - from + 1} left`, 20),
         found && tag(s, 7, 180, 290, 'Found it', 22),
@@ -57,33 +59,32 @@ const SCENES: Scene[] = [
   ],
   [
     'Why it is so quick',
-    11,
-    'Twice as many numbers costs only one more look. A million numbers needs about 20.',
-    (s) =>
-      J(
-        [
-          ['8 numbers', '4 looks at most'],
-          ['16 numbers', '5'],
-          ['1,000 numbers', '10'],
-          ['1,000,000 numbers', '20'],
-        ].map(
-          ([a, b], i) =>
-            s > 0.4 + i * 1.5 &&
-            during(
-              s,
-              0.4 + i * 1.5,
-              99,
-              J(
-                node(106, 66 + i * 70, a, { c: 'card', w: 180, h: 50, z: 16 }),
-                node(280, 66 + i * 70, b, { c: i === 3 ? 'butter' : 'lav', w: 136, h: 50, z: 16 }),
-              ),
+    9.4,
+    'Twice as many numbers costs only one more look. A million numbers needs 20 at most.',
+    (s) => {
+      // Each row is what is still in play before a look. The row of 16 joins last, on top.
+      const from = [4.2, 0.3, 1, 1.7, 2.4];
+      return J(
+        [16, 8, 4, 2, 1].map((n, r) =>
+          during(
+            s,
+            from[r],
+            99,
+            J(
+              range(n).map((i) => bar(16 + i * 16.5, 30 + r * 44, 14.5, 30, r === 0 ? 'hot' : n === 1 ? 'mint' : 'lav')),
+              txt(314, 51 + r * 44, `${n} left`, 16),
             ),
+          ),
         ),
-      ),
+        during(s, 2.8, 4.9, txt(180, 282, '8 numbers: 4 looks at most', 18)),
+        fade(s, 5.3, 180, 282, '16 numbers: one more, 5', 18),
+        s > 7 && tag(s, 7, 180, 326, '1,000,000 numbers: 20', 19),
+      );
+    },
   ],
   [
     'In big O',
-    10,
+    8.2,
     `One by one grows with the list: ${term('bs-on', 'O(n)')}. Halving grows very slowly: ${term('bs-olog', 'O(log n)')}.`,
     (s) =>
       J(
@@ -97,7 +98,7 @@ const SCENES: Scene[] = [
   ],
   [
     'The trap',
-    10,
+    8,
     'It only works on sorted data. Here the middle says “go right”, but 40 was on the left.',
     (s) =>
       J(
@@ -131,7 +132,10 @@ export const page: Page = {
     title: 'Binary search',
     summary: 'Throw away half, every time',
     scenes: SCENES,
-    more: [['#big-o', 'Big O']],
+    more: [
+      ['#big-o', 'Big O'],
+      ['#trees', 'Binary search trees'],
+    ],
   },
   words: {
     'bs-sorted': ['Sorted', 'In order, such as from small to large. Binary search depends on it.'],

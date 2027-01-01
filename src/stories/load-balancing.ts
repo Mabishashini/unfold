@@ -71,6 +71,7 @@ const SCENES: Scene[] = [
     7.5,
     `${term('hash', 'IP hash')} picks by the IP address, so one address keeps its server. But a whole office can share one address, and a phone’s can change.`,
     (s) => setup(s, '') + [0, 1, 2].map((i) => send(s, 0.4 + i * 2, 'Asha', SX[2])).join('') + (s > 2 ? tag(s, 2, SX[2] - 6, 332, 'Always here', 13) : ''),
+    'hash',
   ],
   [
     '',
@@ -124,6 +125,7 @@ const SCENES: Scene[] = [
           return go(s, a, a + 0.8, U, [180, 112], p, 1) + go(s, a + 0.9, a + 1.8, [180, 146], [x, SY], p, 1);
         })
         .join(''),
+    'gateway',
   ],
   [
     'When things go wrong',
@@ -153,6 +155,7 @@ const SCENES: Scene[] = [
         (left ? load(SX[1], left) : tag(s, 4.2, SX[1], 316, 'Safe to update', 13))
       );
     },
+    'deploys',
   ],
   [
     '',
@@ -185,12 +188,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, name the rule you would use and why, and say what happens if the balancer itself fails.',
     recap([
-      ['Round robin', 'take turns'],
-      ['Least connections', 'fewest open wins'],
-      ['IP hash', 'same address, same server'],
-      ['Layer 4', 'fast, sees addresses'],
-      ['Layer 7', 'reads the request'],
-      ['Standby', 'takes over if it fails'],
+      ['Start with', 'round robin'],
+      ['Uneven work', 'least connections'],
+      ['Same server', 'IP hash, but not exact'],
+      ['Route by path', 'needs layer 7'],
+      ['Dead server', 'health checks skip it'],
+      ['The balancer', 'needs a standby too'],
     ]),
   ],
 ];

@@ -31,12 +31,13 @@ const SCENES: Scene[] = [
           const order = [0, 2, 1, 4][i] ?? 3;
           const a = 0.5 + i * 0.3,
             k = grow(s, a, a + 2.4 + [0, 0.9, 0, 0.6, 0][i]);
-          const y = 90 + Math.sin(k * Math.PI) * (i % 2 ? -50 : 60);
+          const y = 90 + Math.sin(k * Math.PI) * [60, 18, 44, -50, 84][i];
           if (i === 3) return s > a && k < 0.55 ? sq(88 + 184 * k, y, 4) : s > a && k < 1 ? sq(190, 46, 4, 'peach', 0.5) : '';
           return s > a && (k < 1 ? sq(88 + 184 * k, y, i + 1) : sq(111 + order * 46, 210, i + 1, 'lav'));
         }),
         fade(s, 4.4, 180, 276, '1, 3, 2, 5. And 4 never came.', 18, ALERT),
       ),
+    'ip',
   ],
   [
     'TCP: make sure',
@@ -83,7 +84,7 @@ const SCENES: Scene[] = [
   ],
   [
     'Nothing is lost',
-    10,
+    10.5,
     `The other side confirms what it got, with an ${term('tcpack', 'ACK')}. No confirmation for piece 2? Send it again.`,
     (s) =>
       J(
@@ -230,18 +231,19 @@ const SCENES: Scene[] = [
         }),
         fade(s, 4.4, 180, 300, s < 6.4 ? 'Only the photo waits' : 'Done', 17),
       ),
+    'https',
   ],
   [
     'Recap',
     10,
     'In an interview, do not just say UDP is faster. Say what it leaves out, and why that is fine for your case.',
     recap([
-      ['Packets', 'small, can be lost'],
-      ['TCP', 'complete and in order'],
-      ['The price', 'hello first, then waiting'],
-      ['UDP', 'send and move on'],
-      ['Live things', 'late is worse than lost'],
-      ['QUIC', 'UDP plus the useful parts'],
+      ['Ask', 'is late worse than lost?'],
+      ['Lost is worse', 'TCP: pages, files, mail'],
+      ['Late is worse', 'UDP: calls, live games'],
+      ['TCP costs', 'a hello, and waiting'],
+      ['UDP costs', 'you handle what is lost'],
+      ['HTTP/3', 'QUIC, built on UDP'],
     ]),
   ],
 ];

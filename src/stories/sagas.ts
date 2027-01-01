@@ -1,6 +1,7 @@
 import { term } from '../content/terms';
 import { card, recap, show, tag, txt, type Point, type Scene, type Story } from '../draw';
-import { ALERT, fade, J, node, range, store, trip, wire } from './kit';
+import { ALERT, bar, dot, fade, J, node, range, store, trip, wire } from './kit';
+import { during, follow, shape } from './shapes';
 
 const X = [66, 180, 294],
   N = ['Bus', 'Hotel', 'Payment'];
@@ -43,6 +44,7 @@ const SCENES: Scene[] = [
         ),
         fade(s, 3.4, 180, 304, 'No single transaction covers all three', 16, ALERT),
       ),
+    'microservices',
   ],
   [
     '',
@@ -167,6 +169,7 @@ const SCENES: Scene[] = [
             `<g opacity="${show(s, 0.4 + i * 1.5)}">${node(110, 74 + i * 84, a, { c, w: 166, h: 54 })}${txt(272, 80 + i * 84, b, 16, i === 2 ? ALERT : '')}</g>`,
         ),
       ),
+    'payments',
   ],
   [
     'Who runs it?',
@@ -189,34 +192,83 @@ const SCENES: Scene[] = [
       ),
   ],
   [
-    '',
-    9.5,
-    `Saving data and sending an event are two steps. With an ${term('outbox', 'outbox')}, you save both in one database transaction.`,
-    (s) =>
-      J(
-        node(120, 140, '', { c: 'card', w: 200, h: 190 }),
-        txt(120, 70, 'One transaction', 15),
-        card(34, 86, 172, ['booking: seat 12'], show(s, 0.6), 'mint'),
-        card(34, 146, 172, ['outbox:', '  bus booked'], show(s, 1.4), 'butter'),
-        wire([222, 170], [262, 170]),
-        node(306, 170, 'Queue', { w: 88, h: 60 }),
-        trip(
-          s,
-          3.4,
-          [
-            [210, 170],
-            [264, 170],
-          ],
-          'bus booked',
-          1,
-          1.4,
-        ),
-        fade(s, 3, 180, 270, 'A small job sends what is waiting', 16),
-        fade(s, 5.4, 180, 300, 'It may send twice, never zero times', 15),
-      ),
+    'A crash in between',
+    10,
+    'The bus service saves its booking, then must tell the next service. If it crashes in between, nobody ever hears.',
+    (s) => {
+      const crashed = s > 2.8;
+      return J(
+        wire([74, 112], [74, 190]),
+        wire([132, 82], [238, 82]),
+        wire([288, 110], [288, 196]),
+        node(74, 82, 'Bus', { c: crashed ? 'peach' : 'sky', w: 112, h: 58, z: 17, sub: crashed ? 'crashed' : '' }),
+        store(74, 190, s, { v: s > 1.6 ? 'seat 12' : '', label: '1. Saved' }),
+        node(288, 82, 'Queue', { w: 100, h: 58, z: 17 }),
+        node(288, 224, 'Hotel', { c: s > 5.4 ? 'peach' : 'card', w: 112, h: 58, z: 17, sub: s > 5.4 ? 'hears nothing' : 'waiting' }),
+        (() => {
+          const [x, y] = follow(
+            s,
+            [0.5, 1.5],
+            [
+              [74, 112],
+              [74, 196],
+            ],
+          );
+          return s > 0.5 && s < 1.6 && dot(x, y, 8);
+        })(),
+        s > 2.8 && s < 4.2 && tag(s, 2.8, 184, 160, 'Crash', 20),
+        s > 4 && shape('M176 72l20 20m0 -20l-20 20', 'none', { line: '#a83a74', w: 4, o: show(s, 4) }),
+        fade(s, 4, 186, 120, '2. Never sent', 15, ALERT),
+        s > 6.4 && tag(s, 6.4, 180, 322, 'The trip is stuck halfway', 17),
+      );
+    },
   ],
   [
     '',
+    11.5,
+    `So save the booking and the message in one transaction. This is an ${term('outbox', 'outbox')}. After a crash, the message is still there to send.`,
+    (s) => {
+      const crashed = s > 2.8;
+      const row = (y: number, t: string, c: string, a: number) => node(102, y, t, { c, w: 148, h: 42, z: 14, o: show(s, a) });
+      return J(
+        wire([102, 74], [102, 112]),
+        wire([190, 222], [236, 222]),
+        wire([288, 196], [288, 156]),
+        wire([288, 104], [288, 72]),
+        node(102, 48, 'Bus', { c: crashed ? 'peach' : 'sky', w: 120, h: 50, z: 17, sub: crashed ? 'crashed' : '' }),
+        bar(16, 112, 172, 160, 'card'),
+        txt(102, 136, 'One transaction', 15),
+        row(168, 'booking: seat 12', 'mint', 0.6),
+        row(222, 'send: bus booked', 'butter', 0.6),
+        node(288, 222, 'Sender', { c: s > 3.8 ? 'sky' : 'card', w: 100, h: 50, z: 16 }),
+        node(288, 130, 'Queue', { w: 100, h: 50, z: 16 }),
+        node(288, 48, 'Hotel', { c: s > 7.4 ? 'mint' : 'card', w: 100, h: 48, z: 16, sub: s > 7.4 ? 'my turn' : 'waiting' }),
+        s > 4.6 &&
+          s < 7.4 &&
+          dot(
+            ...follow(
+              s,
+              [4.6, 5.4, 5.7, 6.4, 6.7, 7.4],
+              [
+                [186, 222],
+                [240, 222],
+                [288, 198],
+                [288, 154],
+                [288, 106],
+                [288, 72],
+              ],
+            ),
+            8,
+          ),
+        during(s, 3, 5.2, txt(180, 306, 'The bus service is down, but the note is saved', 15)),
+        during(s, 5.4, 8.1, txt(180, 306, 'A separate job sends what is waiting', 15)),
+        fade(s, 8.4, 180, 306, 'It may send twice, never zero times', 16),
+      );
+    },
+    'event-log',
+  ],
+  [
+    'What people see',
     8,
     'In the middle, others can see a half-done trip. So show it honestly, as pending, until the saga ends.',
     (s) =>
@@ -231,12 +283,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, first try to keep it in one database. If you cannot, use a saga and name each undo step.',
     recap([
-      ['Two-phase', 'all agree, may get stuck'],
-      ['Saga', 'one step at a time'],
-      ['Undo steps', 'go back if it fails'],
-      ['Orchestrator', 'one place in charge'],
-      ['Outbox', 'save and send together'],
-      ['Pending', 'be honest meanwhile'],
+      ['First choice', 'keep it in one database'],
+      ['Two-phase', 'can leave everyone stuck'],
+      ['Saga', 'small steps, each undoable'],
+      ['Cannot undo?', 'do that step last'],
+      ['Events', 'save with data, then send'],
+      ['Meanwhile', 'show “pending”, honestly'],
     ]),
   ],
 ];

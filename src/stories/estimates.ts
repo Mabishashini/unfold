@@ -53,6 +53,7 @@ const SCENES: Scene[] = [
         }),
         fade(s, 6.4, 180, 332, 'Bars are not to scale', 13, 'fill:var(--dim)'),
       ),
+    'memory-disk',
   ],
   [
     '',
@@ -137,6 +138,7 @@ const SCENES: Scene[] = [
         line(s, 2, 'Times 365 days', '730 TB a year'),
         line(s, 3, 'Times 3 copies', '2.2 PB a year', true),
       ),
+    'blob',
   ],
   [
     '',
@@ -172,18 +174,19 @@ const SCENES: Scene[] = [
           );
         }),
       ),
+    'observe',
   ],
   [
     'Recap',
     10,
     'Round hard, say your guesses out loud, and use the answer to decide something. Nobody checks the decimals.',
     recap([
-      ['Latency', 'time for one request'],
-      ['Throughput', 'requests each second'],
-      ['p99', 'what slow users feel'],
       ['A day', 'about 100,000 seconds'],
-      ['Peak', 'around 3 times average'],
-      ['Four nines', '4 minutes a month'],
+      ['1 million a day', 'about 10 a second'],
+      ['Peak', 'plan for 3 times average'],
+      ['Averages', 'hide the slow ones'],
+      ['Far away', 'no code fixes distance'],
+      ['Four nines', '4 minutes down a month'],
     ]),
   ],
 ];

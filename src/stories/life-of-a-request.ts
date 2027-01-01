@@ -31,6 +31,7 @@ const SCENES: Scene[] = [
         trip(s, 2.6, [R, L], '203.0.113.10', 1, 1.4),
         s > 4.4 && tag(s, 4.4, 180, 260, 'Now it has an address', 17),
       ),
+    'dnsdeep',
   ],
   [
     '',
@@ -69,7 +70,7 @@ const SCENES: Scene[] = [
     (s) =>
       J(
         node(180, 80, 'Saved on your device', { c: 'mint', w: 210, h: 50 }),
-        card(66, 130, 228, ['example.com', '203.0.113.10', `valid for ${Math.max(1, 300 - Math.floor(s * 20))} s`]),
+        card(66, 130, 228, ['example.com', '203.0.113.10', `valid for ${Math.max(200, 300 - Math.floor(s * 20))} s`]),
         s > 2.6 && tag(s, 2.6, 180, 260, 'No DNS trip needed', 17),
       ),
   ],
@@ -98,6 +99,7 @@ const SCENES: Scene[] = [
         s > 3.6 && node(180, 150, 'Locked', { c: 'hot', w: 96, h: 34, o: show(s, 3.6) }),
         fade(s, 4.4, 180, 260, 'Nobody in between can read it', 17),
       ),
+    'https',
   ],
   [
     '',
@@ -157,6 +159,7 @@ const SCENES: Scene[] = [
         ),
         s > 4 && node(180, 262, 'Page drawn', { c: 'hot', w: 200 * grow(s, 4, 4.8), h: 54, z: 18, o: show(s, 4) }),
       ),
+    'browser',
   ],
   [
     '',
@@ -174,12 +177,12 @@ const SCENES: Scene[] = [
     10,
     'Asked what happens when you type a URL? Walk through these six in order, then go deeper where they ask.',
     recap([
-      ['DNS', 'name to IP address'],
-      ['TCP', 'both sides can hear'],
-      ['TLS', 'proves who, hides what'],
-      ['HTTP', 'ask, and get an answer'],
-      ['Render', 'fetch the rest, draw'],
-      ['Keep-alive', 'reuse the connection'],
+      ['First', 'DNS gives the address'],
+      ['Then', 'TCP connects, TLS locks'],
+      ['Distance', 'each round trip costs'],
+      ['Then', 'GET, and the HTML comes'],
+      ['Last', 'fetch the rest, and draw'],
+      ['Next click', 'skips most of this'],
     ]),
   ],
 ];

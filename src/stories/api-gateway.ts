@@ -1,6 +1,7 @@
 import { term } from '../content/terms';
-import { card, phone, rain, recap, show, srv, tag, txt, type Point, type Scene, type Story } from '../draw';
-import { ALERT, fade, J, node, range, trip, wire } from './kit';
+import { card, phone, rain, recap, show, tag, txt, type Point, type Scene, type Story } from '../draw';
+import { ALERT, bar, dot, fade, J, node, range, trip, wire } from './kit';
+import { follow } from './shapes';
 
 const Y = [70, 164, 258],
   NAMES = ['Users', 'Orders', 'Payments'];
@@ -42,6 +43,7 @@ const SCENES: Scene[] = [
         ),
         fade(s, 5, 160, 320, 'Change one, and the app breaks', 15, ALERT),
       ),
+    'microservices',
   ],
   [
     '',
@@ -80,6 +82,7 @@ const SCENES: Scene[] = [
         s > 4.9 && tag(s, 4.9, 170, 260, '401', 18),
         fade(s, 5.8, 140, 310, 'Not allowed in', 15),
       ),
+    'jwt',
   ],
   [
     '',
@@ -138,32 +141,66 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    8.5,
-    'Is it a load balancer? Not quite. A load balancer picks a copy of one service. A gateway picks which service.',
-    (s) =>
-      J(
-        txt(96, 40, 'Load balancer', 16),
-        node(96, 82, 'Orders ?', { c: 'mint', w: 110 }),
-        [40, 96, 152].map((x, i) => J(wire([96, 106], [x, 180]), srv(x, 180, s, 'ok', '', 0.62), fade(s, 0.8, x, 252, String(i + 1), 15))),
-        txt(270, 40, 'Gateway', 16),
-        node(270, 82, '/orders', { w: 110 }),
-        ['Users', 'Orders', 'Pay'].map((t, i) =>
-          J(wire([270, 106], [270, 150]), node(270, 168 + i * 48, t, { c: i === 1 && s > 2.4 ? 'hot' : 'sky', w: 104, h: 40 })),
-        ),
-        fade(s, 4.4, 180, 330, 'Big systems use both', 16),
-      ),
+    11.5,
+    `A ${term('l7', 'layer 7')} load balancer can route by path too. A gateway also does work on each call: check the login, count it, maybe refuse it.`,
+    (s) => {
+      const call = (a: number, stops: number[], points: Point[], bad: boolean) => {
+        const t = s - a;
+        const end = stops[stops.length - 1];
+        return t > 0 && t < end && dot(...follow(t, stops, points), 8, bad ? '#4b2340' : '#ec7fae');
+      };
+      const boxes = (x: number, lit: boolean) =>
+        [
+          [x - 42, 'Users'],
+          [x + 42, 'Orders'],
+        ].map(([v, t], i) => J(wire([x, 228], [Number(v), 264]), node(Number(v), 284, String(t), { c: i && lit ? 'hot' : 'sky', w: 76, h: 40, z: 14 })));
+      const left: Point[] = [
+        [92, 46],
+        [92, 110],
+        [92, 226],
+        [134, 262],
+      ];
+      const right: Point[] = [
+        [268, 46],
+        [268, 104],
+        [268, 146],
+        [268, 190],
+        [268, 228],
+        [310, 262],
+      ];
+      return J(
+        txt(92, 32, 'Layer 7 balancer', 16),
+        txt(268, 32, 'API gateway', 16),
+        wire([92, 42], [92, 76]),
+        wire([268, 42], [268, 76]),
+        bar(30, 76, 124, 152, 'lav'),
+        node(92, 152, 'Route', { c: 'card', w: 96, h: 36 }),
+        bar(206, 76, 124, 152, 'lav'),
+        ['Login', 'Limit', 'Route'].map((t, i) => node(268, 104 + i * 46, t, { c: i === 0 && s > 6 ? 'peach' : 'card', w: 96, h: 36 })),
+        boxes(92, (s > 2.2 && s < 3.4) || s > 6.6),
+        boxes(268, s > 3.4 && s < 4.6),
+        call(0.4, [0, 0.5, 1.3, 1.8], left, false),
+        call(0.4, [0, 0.6, 1.2, 1.8, 2.3, 2.9], right, false),
+        call(4.8, [0, 0.5, 1.3, 1.8], left, true),
+        call(4.8, [0, 0.9], right.slice(0, 2), true),
+        fade(s, 4.5, 180, 64, 'no login', 14),
+        s > 6 && tag(s, 6, 180, 110, '401', 13),
+        fade(s, 7.6, 180, 338, 'Many products can do both jobs', 16),
+      );
+    },
+    'lb',
   ],
   [
     'Recap',
     10,
     'In an interview, add a gateway when you have several services, and say what it does and does not do.',
     recap([
-      ['Routing', 'path to service'],
-      ['Login check', 'once, at the door'],
-      ['Rate limits', 'before the services'],
-      ['Combine', 'one call, many answers'],
-      ['Several copies', 'no single failure'],
-      ['Keep it thin', 'no business rules'],
+      ['Add one when', 'you have several services'],
+      ['Put here', 'login, limits, routing'],
+      ['Keep out', 'discounts, business rules'],
+      ['Slow phones', 'one call, many answers'],
+      ['If it fails', 'all stops, so run copies'],
+      ['Or a balancer?', 'often one tool does both'],
     ]),
   ],
 ];

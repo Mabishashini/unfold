@@ -1,6 +1,7 @@
 import { term } from '../content/terms';
 import { card, recap, show, tag, txt, type Point, type Scene, type Story } from '../draw';
-import { ALERT, bar, fade, grow, J, left, node, range, store, trip, wire } from './kit';
+import { ALERT, bar, dot, fade, grow, J, left, node, range, store, trip, wire } from './kit';
+import { shape } from './shapes';
 
 const PARTS: [name: string, text: string, color: string][] = [
   ['Header', 'eyJhbGciOi', 'hot'],
@@ -104,6 +105,7 @@ const SCENES: Scene[] = [
         ),
         card(40, 222, 280, ['GET /orders', 'Authorization: Bearer eyJhb...'], show(s, 4)),
       ),
+    'oauth',
   ],
   [
     'What is inside?',
@@ -131,7 +133,7 @@ const SCENES: Scene[] = [
         node(180, 54, 'eyJuYW1lIjoiQXNoYSIs...', { w: 280, h: 52 }),
         wire([180, 82], [180, 128], s > 1),
         s > 1.2 && txt(260, 110, 'decode', 15),
-        card(60, 138, 240, ['{', '  "name": "Asha",', '  "role": "user",', '  "exp": 1800000000', '}'], show(s, 1.8), 'mint'),
+        card(60, 138, 240, ['{', '  "name": "Asha",', '  "role": "user",', '  "exp": 1900000000', '}'], show(s, 1.8), 'mint'),
         s > 4 && tag(s, 4, 180, 292, 'No key needed', 18),
       ),
   ],
@@ -198,6 +200,7 @@ const SCENES: Scene[] = [
         }),
         fade(s, 4, 180, 272, 'No shared secret, no extra trip', 17),
       ),
+    'public-key',
   ],
   [
     'The catch',
@@ -267,52 +270,46 @@ const SCENES: Scene[] = [
   ],
   [
     'Where to keep it',
-    9,
-    `A script hidden in the page can read local storage. An ${term('httponly', 'HttpOnly cookie')} is out of its reach.`,
-    (s) =>
-      J(
-        node(180, 50, 'Bad script', { c: 'peach', w: 140 }),
-        wire([150, 74], [96, 142], s > 1),
-        wire([210, 74], [264, 142]),
-        trip(
-          s,
-          0.6,
-          [
-            [150, 74],
-            [96, 142],
-          ],
-          'read',
-          0,
-          1,
-        ),
-        trip(
-          s,
-          3,
-          [
-            [210, 74],
-            [240, 112],
-          ],
-          'read',
-          0,
-          0.9,
-        ),
-        node(90, 172, 'Local storage', { c: 'card', w: 144, h: 60, sub: s > 1.8 ? 'pass stolen' : '' }),
-        node(270, 172, 'HttpOnly cookie', { c: 'mint', w: 150, h: 60, sub: s > 4 ? 'cannot see it' : '' }),
-        fade(s, 5, 180, 266, 'Cookies need their own care:', 15.5),
-        fade(s, 5.4, 180, 292, 'use Secure and SameSite', 15.5),
-      ),
+    11,
+    `Any script on the page can read local storage and steal the pass. It cannot read an ${term('httponly', 'HttpOnly cookie')}, which only the browser sends.`,
+    (s) => {
+      const pass = (x: number, y: number) => node(x, y, 'pass', { c: 'hot', w: 58, h: 28, z: 14 });
+      return J(
+        `<rect x="14" y="14" width="332" height="216" rx="18" fill="var(--card)"/><path d="M14 46H346" stroke="var(--line)" stroke-width="1.6"/>`,
+        [0, 1, 2].map((i) => dot(34 + i * 16, 30, 4.5, ['#f7a8c8', '#ffe6a6', '#c9f0df'][i])),
+        txt(180, 35, 'The page', 14),
+        node(180, 82, 'Bad script', { c: 'peach', w: 120, h: 44 }),
+        wire([146, 106], [100, 142], s > 0.5),
+        s < 4.2 && wire([214, 106], [260, 142]),
+        s >= 4.2 && J(wire([214, 106], [236, 123], true), shape('M232 122l18 18m0 -18l-18 18', 'none', { line: '#a83a74', w: 4 })),
+        bar(28, 144, 138, 74, 'butter'),
+        txt(97, 164, 'Local storage', 14),
+        bar(194, 144, 138, 74, 'mint'),
+        txt(263, 164, 'HttpOnly cookie', 14),
+        pass(97, 194),
+        pass(263, 194),
+        wire([97, 218], [97, 284], s > 1.6),
+        wire([263, 218], [263, 284], s > 7),
+        node(97, 308, 'Thief', { c: s > 2.8 ? 'hot' : 'card', w: 130, h: 48, sub: s > 2.8 ? 'has the pass' : '' }),
+        node(263, 308, 'Your server', { c: 'sky', w: 130, h: 48, sub: s > 8.2 ? 'knows Asha' : '' }),
+        s > 1.6 && s < 2.8 && pass(97, 232 + 46 * grow(s, 1.6, 2.7)),
+        fade(s, 4.6, 180, 252, 'Cannot read it', 14, ALERT),
+        s > 7 && s < 8.2 && pass(263, 232 + 46 * grow(s, 7, 8.1)),
+      );
+    },
+    'xss',
   ],
   [
     'Recap',
     10,
     'In an interview, give both sides: easy to check anywhere, hard to take back. Then say how you handle that.',
     recap([
-      ['JWT', 'a signed pass'],
-      ['Payload', 'readable, so no secrets'],
-      ['Signature', 'shows if it was changed'],
-      ['Good at', 'many services, no lookup'],
-      ['Bad at', 'cancelling early'],
-      ['So use', 'short pass, refresh token'],
+      ['Anyone can', 'read it, so no secrets'],
+      ['Nobody can', 'change it unnoticed'],
+      ['Good for', 'many services, no lookup'],
+      ['Hard part', 'taking a pass back'],
+      ['So give', '15 minutes, then refresh'],
+      ['Keep it in', 'an HttpOnly cookie'],
     ]),
   ],
 ];

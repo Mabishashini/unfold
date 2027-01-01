@@ -46,6 +46,7 @@ const SCENES: Scene[] = [
           J(s > 2.8 + i * 0.6 && wire([180, 200], [X[i], 252], true), node(X[i], 276, t, { c: s > 2.8 + i * 0.6 ? 'sky' : 'card', w: 92, h: 48 })),
         ),
       ),
+    'docker',
   ],
   [
     'Then, someone in charge',
@@ -69,7 +70,8 @@ const SCENES: Scene[] = [
         txt(180, 92, 'Pod', 20),
         node(180, 140, 'Container', { c: 'card', w: 150, h: 56, z: 17, o: show(s, 0.8) }),
         fade(s, 2, 180, 206, '10.0.3.17', 17),
-        fade(s, 3.4, 180, 272, 'Pods are replaced, never repaired', 16),
+        fade(s, 3.4, 180, 268, 'A broken pod is replaced', 16),
+        fade(s, 3.4, 180, 292, 'with a new one, never repaired', 16),
       ),
   ],
   [
@@ -100,7 +102,7 @@ const SCENES: Scene[] = [
         node(268, 64, 'Running', { c: run === 3 ? 'mint' : 'peach', w: 130, h: 62, sub: `${run} pods`, z: 17 }),
         txt(180, 72, run === 3 ? '=' : '≠', 28, run === 3 ? '' : ALERT),
         range(3).map((i) =>
-          node(X[i], 180, i === 1 && run === 2 ? 'crashed' : 'Pod', {
+          node(X[i], 180, i === 1 && run === 2 ? 'gone' : 'Pod', {
             c: i === 1 && run === 2 ? 'peach' : 'mint',
             w: 92,
             h: 50,
@@ -191,26 +193,49 @@ const SCENES: Scene[] = [
         ),
         fade(s, 4.6, 180, 320, 'The name never changed', 16),
       ),
+    'lb',
   ],
   [
     'A new version',
-    10,
-    `A ${term('rolling', 'rolling update')} swaps pods one at a time. Each new one must say it is ready before an old one leaves.`,
-    (s) =>
-      J(
-        txt(180, 46, 'shop:v1 to shop:v2', 18),
-        range(3).map((i) => {
-          const a = 1 + i * 2;
-          const now = s > a + 1;
-          return J(
-            node(X[i], 130, now ? 'v2' : 'v1', { c: now ? 'hot' : 'mint', w: 96, h: 60, z: 19, o: s > a && s < a + 1 ? 0.45 : 1 }),
-            s > a && s < a + 1 && txt(X[i], 184, 'starting', 14),
-            s > a + 1 && txt(X[i], 184, 'ready', 14),
-          );
-        }),
-        s > 7.2 && tag(s, 7.2, 180, 250, 'Nobody noticed', 20),
-        fade(s, 8, 180, 306, 'Bad version? Roll back the same way.', 15.5),
-      ),
+    11.5,
+    `A ${term('rolling', 'rolling update')} adds one new pod first. Only when it says it is ready does an old one leave. Then the next.`,
+    (s) => {
+      const at = [51, 137, 223, 309];
+      // Which place each new pod takes, and which old pod leaves after it.
+      const round = (r: number) => 0.8 + r * 2.7;
+      const slot = (i: number) => {
+        // Old pods sit in places 0 to 2. New pod r goes to place 3, then 0, then 1.
+        const r = [1, 2, -1, 0][i];
+        const start = r < 0 ? Infinity : round(r);
+        if (s >= start) {
+          const ready = s >= start + 1.3;
+          return { t: 'v2', c: ready ? 'hot' : 'card', o: show(s, start), note: ready ? 'ready' : 'starting', ready };
+        }
+        const leave = i < 3 ? round(i) + 1.7 : 0;
+        if (s >= leave + 0.5) return null;
+        return { t: 'v1', c: 'mint', o: s > leave ? 1 - show(s, leave) : 1, note: s > leave ? 'leaving' : '', ready: s <= leave };
+      };
+      const pods = at.map((_, i) => slot(i));
+      const ready = pods.filter((p) => p?.ready).length;
+      return J(
+        node(180, 46, 'Service', { c: 'butter', w: 150, h: 48, z: 17 }),
+        pods.map((p, i) => (p?.ready ? wire([180, 70], [at[i], 148]) : '')),
+        pods.flatMap((p, i) =>
+          (p?.ready ? range(8) : []).map((n) => {
+            const k = (s - n * 1.4 - i * 0.3) / 0.7;
+            return k > 0 && k < 1 && dot(180 + (at[i] - 180) * k, 72 + 74 * k, 5);
+          }),
+        ),
+        pods.map((p, i) =>
+          p
+            ? J(node(at[i], 180, p.t, { c: p.c, w: 78, h: 62, z: 20, o: p.o }), p.note && txt(at[i], 234, p.note, 14))
+            : `<rect x="${at[i] - 39}" y="149" width="78" height="62" rx="16" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/>`,
+        ),
+        txt(180, 284, `${ready} pods ready`, 19),
+        fade(s, 2.2, 180, 320, 'Never fewer than 3', 16),
+      );
+    },
+    'deploys',
   ],
   [
     'Busy evening',
@@ -252,12 +277,12 @@ const SCENES: Scene[] = [
     10,
     'If you remember one thing: you describe what you want, and it keeps working to make that true.',
     recap([
-      ['Container', 'app and all it needs'],
-      ['Pod', 'the smallest thing it runs'],
-      ['Node', 'a machine in the cluster'],
-      ['Deployment', 'how many, which version'],
-      ['Service', 'one address for many pods'],
-      ['The loop', 'wanted = running'],
+      ['You write', 'the result, not the steps'],
+      ['The loop', 'compares, then fixes'],
+      ['Pods', 'replaced, never repaired'],
+      ['Service', 'the address that stays'],
+      ['Updates', 'new one ready, old one out'],
+      ['Small app?', 'probably too much'],
     ]),
   ],
 ];

@@ -119,7 +119,7 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    8,
+    8.5,
     `One fix is ${term('ryw', 'read your own writes')}. For a short time after Asha saves, her reads go to the leader.`,
     (s) =>
       wire(TOP, [92, 190]) +
@@ -172,6 +172,7 @@ const SCENES: Scene[] = [
         (vote ? tag(s, 5, 180, 300, 'Only one may lead', 16) : '')
       );
     },
+    'leader',
   ],
   [
     'Other shapes',
@@ -219,18 +220,19 @@ const SCENES: Scene[] = [
         (s > 5.2 ? ring(132, 210, '#8a6fd1', 158) + txt(288, 292, 'Read from 2', 15) + tag(s, 5.6, 180, 326, 'This one has both', 14) : '')
       );
     },
+    'cap',
   ],
   [
     'Recap',
     10,
     'In an interview, say which copy handles each read, how stale it can be, and what happens when the leader dies.',
     recap([
-      ['Leader', 'takes every write'],
-      ['Followers', 'copies, share the reads'],
-      ['Sync', 'safe, waits'],
-      ['Async', 'fast, can lose writes'],
-      ['Lag', 'reads can be old'],
-      ['Failover', 'a follower takes over'],
+      ['More reads', 'add followers'],
+      ['More writes', 'followers do not help'],
+      ['Lag', 'your own edit looks lost'],
+      ['Async', 'a crash can lose the last'],
+      ['Two leaders', 'stopped by a majority'],
+      ['Not a backup', 'a bad delete copies too'],
     ]),
   ],
 ];

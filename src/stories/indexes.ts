@@ -1,5 +1,5 @@
 import { term } from '../content/terms';
-import { card, clamp, ease, go, mix, pill, recap, seg, show, tag, txt, type Point, type Scene, type Story } from '../draw';
+import { card, clamp, ease, go, pill, recap, seg, show, tag, txt, type Point, type Scene, type Story } from '../draw';
 
 const PINK = '#ec7fae';
 const text = (x: number, y: number, t: string, size = 14, more = '') => `<text x="${x}" y="${y}" style="font-size:${size}px;${more}">${t}</text>`;
@@ -50,7 +50,7 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    7,
+    7.5,
     'With ten rows, nobody notices. With 10 million rows, that one search can mean reading 10 million of them.',
     (s) => {
       const k = ease(seg(s, 0.6, 4.6));
@@ -93,6 +93,7 @@ const SCENES: Scene[] = [
         (step > 0 ? txt(180, 312, ['', '42 is between 30 and 60', '42 is between 40 and 50', 'Found, with a link to its row'][step], 16) : '')
       );
     },
+    'trees',
   ],
   [
     '',
@@ -160,8 +161,8 @@ const SCENES: Scene[] = [
     8,
     `If the index already holds every column you asked for, the table is never opened. That is a ${term('covering', 'covering index')}.`,
     (s) =>
-      txt(96, 120, 'Index', 16) +
-      txt(272, 120, 'Table', 16) +
+      text(30, 126, 'Index', 16, 'font-weight:500') +
+      text(212, 126, 'Table', 16, 'font-weight:500') +
       card(30, 134, 132, ['email', 'name'], 1, 'lav') +
       card(212, 134, 120, ['email', 'name', 'address', 'photo'], 0.4) +
       card(46, 24, 268, ['SELECT name WHERE email = ...'], show(s, 0.4), 'mint') +
@@ -192,23 +193,31 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    9,
-    'Some queries miss the index. Changing the column, or searching for the end of a word, breaks the sorted order.',
-    (s) =>
-      [
-        ["email = 'asha@'", 1],
-        ["email LIKE 'ash%'", 1],
-        ["LOWER(email) = 'asha@'", 0],
-        ["email LIKE '%sha@'", 0],
-      ]
-        .map(([q, ok], i) => {
-          const y = 36 + i * 74;
-          return (
-            card(24, y, 226, [String(q)], show(s, 0.4 + i * 1.5), ok ? 'mint' : 'peach') +
-            `<g opacity="${show(s, 1 + i * 1.5)}">${txt(300, y + 23, ok ? 'Uses it' : 'Scans all', 16, ok ? '' : 'fill:var(--hotink)')}</g>`
-          );
-        })
-        .join(''),
+    10.5,
+    `An index is sorted from the first letter. “Starts with a” is one jump. “Ends with a@” can be anywhere, so it ${term('idxmiss', 'reads everything')}.`,
+    (s) => {
+      const at = Math.min(7, Math.floor((s - 3.6) / 0.5));
+      const row = (i: number) => 74 + i * 29;
+      return (
+        card(16, 20, 156, ["LIKE 'a%'"], 1, 'mint') +
+        card(188, 20, 156, ["LIKE '%a@'"], show(s, 3), 'peach') +
+        SORTED.map((t, i) => cell(16, row(i), 156, t, s > 1.2 && i === 0 ? 'var(--hot)' : 'var(--card)', s > 1.2 && i > 0 ? 0.45 : 1)).join('') +
+        SORTED.map((t, i) =>
+          cell(
+            188,
+            row(i),
+            156,
+            t,
+            s > 3.6 && i <= at && t.endsWith('a@') ? 'var(--hot)' : 'var(--card)',
+            s > 3.6 && i < at && !t.endsWith('a@') ? 0.45 : show(s, 3),
+          ),
+        ).join('') +
+        (s > 3.6 ? `<rect x="185" y="${row(at) - 3}" width="162" height="32" rx="10" fill="none" stroke="${PINK}" stroke-width="3"/>` : '') +
+        (s > 1.6 ? tag(s, 1.6, 94, 334, 'One jump', 16) : '') +
+        (s > 7.6 ? tag(s, 7.6, 266, 334, 'All 8 read', 16) : '')
+      );
+    },
+    'search-index',
   ],
   [
     '',
@@ -218,8 +227,8 @@ const SCENES: Scene[] = [
       const k = ease(seg(s, 3.2, 4.2));
       return (
         card(34, 40, 292, ['EXPLAIN SELECT * FROM users', "WHERE email = 'asha@'"], 1, 'mint') +
-        `<g transform="translate(${mix(0, -380, k)} 0)">${card(64, 146, 232, ['Seq Scan on users', 'rows read: 10,000,000'], show(s, 0.8), 'peach')}</g>` +
-        `<g transform="translate(${mix(380, 0, k)} 0)">${card(64, 146, 232, ['Index Scan on users', 'rows read: 1'], 1, 'butter')}</g>` +
+        card(64, 146, 232, ['Seq Scan on users', 'rows read: 10,000,000'], show(s, 0.8) * (1 - clamp(k * 2)), 'peach') +
+        card(64, 146, 232, ['Index Scan on users', 'rows read: 1'], clamp(k * 2 - 1), 'butter') +
         txt(180, 254, s < 3.2 ? 'Before' : k === 1 ? 'After CREATE INDEX' : '', 18)
       );
     },
@@ -229,12 +238,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, name the query first, then the index it needs, then what it costs on writes.',
     recap([
-      ['Full scan', 'reads every row'],
-      ['B-tree', 'a few steps down'],
-      ['Composite', 'column order matters'],
-      ['Covering', 'skips the table'],
-      ['Cost', 'slower writes, more disk'],
-      ['EXPLAIN', 'check, do not guess'],
+      ['Start from', 'the slow query'],
+      ['Helps', '=, ranges and ORDER BY'],
+      ['Column order', '= first, then the range'],
+      ['Does not help', 'LIKE “%x”, LOWER(x)'],
+      ['You pay', 'on every write, and disk'],
+      ['Then check', 'with EXPLAIN'],
     ]),
   ],
 ];

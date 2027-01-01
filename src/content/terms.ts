@@ -20,7 +20,7 @@ export const TERMS: Record<string, [title: string, meaning: string, topic?: stri
   refresh: ['Refresh token', 'A long-lived secret, used only to ask for new access tokens. Good systems replace it on every use, so a stolen copy is noticed.'],
   httponly: [
     'HttpOnly cookie',
-    'A cookie that page scripts cannot read. The browser sends it by itself, so you also need SameSite or another defence against forged requests (CSRF).',
+    'A cookie that page scripts cannot read. The browser sends it by itself, so you also need SameSite or another defence against forged requests (CSRF). A bad script can still act as you while the page is open, so stop it from getting in.',
   ],
   container: [
     'Container',
@@ -31,7 +31,10 @@ export const TERMS: Record<string, [title: string, meaning: string, topic?: stri
     'An open-source system for running containers, first made at Google. Often written K8s, because there are 8 letters between K and s.',
     'k8s',
   ],
-  pod: ['Pod', 'One or more containers that always run together on the same node and share a network address. Most pods have one main container.'],
+  pod: [
+    'Pod',
+    'One or more containers that always run together on the same node and share a network address. If one container crashes, it can be restarted inside its pod. A lost pod is replaced by a new one.',
+  ],
   deployment: [
     'Deployment',
     'A Kubernetes object that says which image to run and how many copies. It also handles updates and going back to an older version.',
@@ -53,6 +56,10 @@ export const TERMS: Record<string, [title: string, meaning: string, topic?: stri
   quic: [
     'QUIC',
     'A transport started at Google and now a standard. It includes encryption, so connecting takes fewer trips, and it can move from Wi-Fi to mobile data without starting over.',
+  ],
+  feedforward: [
+    'Feed-forward step',
+    'A small network that works on each token by itself, after attention has mixed in the others. Much of what the model has learned seems to be stored here.',
   ],
   llmdef: ['Large language model', 'A program with billions of adjustable numbers, called parameters, trained to predict text.', 'llm'],
   tokendef: ['Token', 'A piece of text. In English, one token is about three quarters of a word. Other languages often need more tokens for the same meaning.'],
@@ -138,7 +145,10 @@ export const TERMS: Record<string, [title: string, meaning: string, topic?: stri
   electedleader: ['Leader', 'The one server that may do a certain job or accept writes. The others watch, ready to take over.', 'leader'],
   heartbeat: ['Heartbeat', 'A small regular message. Waiting too briefly causes false alarms. Waiting too long means a longer outage.'],
   majority: ['Majority', 'More than half of all members, counting the ones that are down. Two groups can never both have it.'],
-  termnum: ['Term', 'A number that goes up with each election. Storage can refuse orders with an old number, which is called fencing.'],
+  termnum: [
+    'Term',
+    'A number that goes up with each election. A server votes only once in each term. Storage can refuse orders with an old number, which is called fencing.',
+  ],
   raft: ['Raft', 'A well-known method for electing a leader and keeping copies in step. It was designed to be easier to understand than Paxos.'],
   etcd: ['etcd and ZooKeeper', 'Small, very reliable stores for locks and settings. Kubernetes keeps its state in etcd.'],
   twopc: [
@@ -250,6 +260,10 @@ export const TERMS: Record<string, [title: string, meaning: string, topic?: stri
   covering: [
     'Covering index',
     'An index that contains every column a query needs, so the table is not read. Good for hot queries, but it makes the index bigger.',
+  ],
+  idxmiss: [
+    'Queries that miss the index',
+    'WHERE LOWER(email) = ... has the same problem: the index holds email, not LOWER(email). Index that expression instead. Some databases also need a special index type for LIKE.',
   ],
   explain: [
     'EXPLAIN',

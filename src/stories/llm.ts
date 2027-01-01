@@ -113,6 +113,7 @@ const SCENES: Scene[] = [
         fade(s, 4.6, 180, 302, 'Real lists have thousands of numbers,', 15),
         fade(s, 4.6, 180, 324, 'not just two', 15),
       ),
+    'embeddings',
   ],
   [
     'Who is “it”?',
@@ -151,22 +152,52 @@ const SCENES: Scene[] = [
   ],
   [
     'Again and again',
-    9,
-    `That is one layer. A model stacks dozens of them. This design is the ${term('transformer', 'transformer')}, the T in GPT.`,
-    (s) =>
-      J(
-        node(180, 330, 'The sky is', { c: 'card', w: 150, h: 40 }),
-        range(6).map((i) =>
-          node(180, 282 - i * 38, ['Layer 1', 'Layer 2', 'Layer 3', 'Layer 4', '...', 'Last layer'][i], {
-            c: s > 0.8 + i * 0.7 ? 'lav' : 'card',
-            w: 220,
-            h: 32,
-            z: 14,
-          }),
+    11.5,
+    `Attention, then a small ${term('feedforward', 'feed-forward')} step on each token alone: that is one layer. Dozens are stacked. This design is the ${term('transformer', 'transformer')}.`,
+    (s) => {
+      const xs = [52, 120, 188];
+      const k = grow(s, 1.6, 2.6);
+      const f = grow(s, 3.4, 4.2);
+      const up = grow(s, 5.2, 8.4);
+      return J(
+        bar(16, 66, 210, 222, 'card'),
+        txt(121, 92, 'One layer', 16),
+        xs.map((x, i) => node(x, 318, ['The', 'sky', 'is'][i], { c: 'butter', w: 60, h: 36 })),
+        xs.map((x) => wire([x, 300], [x, 262])),
+        xs
+          .map((x, i) =>
+            range(i + 1).map((j) => s > 1.6 && `<path d="M${xs[j]} 248L${xs[j] + (x - xs[j]) * k} ${248 - 46 * k}" stroke="#ec7fae" stroke-width="2.5"/>`),
+          )
+          .flat(),
+        xs.map((x) => dot(x, 250, 7, '#8d76c4')),
+        xs.map((x) => dot(x, 200, 7, '#8d76c4', k)),
+        bar(44, 264, 154, 20, 'card'),
+        fade(s, 1.6, 121, 279, 'Attention: look back', 14),
+        xs.map(
+          (x) =>
+            f > 0 &&
+            J(
+              wire([x, 192], [x, 192 - 30 * f]),
+              node(x, 146, '', { c: 'mint', w: 46, h: 34, o: f }),
+              `<path d="M${x - 10} 152l7 -12 6 8 7 -10" fill="none" stroke="#4b2340" stroke-width="2" opacity="${f}"/>`,
+            ),
         ),
-        s > 0.5 && dot(310, 330 - 280 * grow(s, 0.5, 5), 8),
-        s > 5 && tag(s, 5, 180, 44, 'blue', 18),
-      ),
+        fade(s, 3.4, 121, 118, 'Feed-forward: one by one', 14),
+        s > 4.8 && `<path d="M226 76L254 262M226 278L254 284" stroke="var(--line)" stroke-width="1.6" stroke-dasharray="5 4" opacity="${show(s, 4.8)}"/>`,
+        s > 4.8 &&
+          range(7).map((i) =>
+            node(299, 274 - i * 32, i === 0 ? 'Layer 1' : i === 1 ? 'Layer 2' : i === 6 ? 'Last' : '', {
+              c: s > 5.2 + i * 0.45 ? 'lav' : 'card',
+              w: 90,
+              h: 26,
+              z: 13.5,
+              o: show(s, 4.8),
+            }),
+          ),
+        up > 0 && dot(299, 300 - 246 * up, 7),
+        s > 8.6 && tag(s, 8.6, 299, 40, 'blue', 18),
+      );
+    },
   ],
   [
     'How did it learn?',
@@ -185,6 +216,7 @@ const SCENES: Scene[] = [
         fade(s, 6, 180, 280, `What it adjusts: billions of numbers`, 16),
       );
     },
+    'training',
   ],
   [
     '',
@@ -270,18 +302,19 @@ const SCENES: Scene[] = [
         fade(s, 5.2, 268, 290, 'From the notes', 15),
         fade(s, 6.4, 180, 330, 'This second way is called RAG', 15.5),
       ),
+    'hallucination',
   ],
   [
     'Recap',
     10,
     'Most of what looks strange about these models makes sense once you remember: it predicts the next piece.',
     recap([
-      ['The trick', 'guess the next token'],
-      ['Tokens', 'small pieces of text'],
-      ['Embeddings', 'meaning as numbers'],
-      ['Attention', 'which words matter here'],
-      ['Context', 'all it can see right now'],
-      ['Limits', 'likely is not the same as true'],
+      ['One trick', 'guess the next token'],
+      ['Cost, limits', 'counted in tokens'],
+      ['Forgets you', 'when you leave its window'],
+      ['Same question', 'may get a new answer'],
+      ['Sounds sure', 'that is not proof'],
+      ['For facts', 'give sources, and check'],
     ]),
   ],
 ];

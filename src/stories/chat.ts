@@ -168,6 +168,7 @@ const SCENES: Scene[] = [
         fade(s, 5.6, 180, 134, 'Mostly wasted trips', 15, ALERT),
         fade(s, 3.8, 180, 276, 'Arrives the moment it exists', 15),
       ),
+    'realtime',
   ],
   [
     '',
@@ -363,6 +364,7 @@ const SCENES: Scene[] = [
         ),
         fade(s, 3.8, 104, 250, 'My last one is 40', 15),
       ),
+    'notify',
   ],
   [
     'No doubles',
@@ -423,6 +425,7 @@ const SCENES: Scene[] = [
         }),
         fade(s, 5.8, 180, 292, 'Each chat has its own numbers', 15),
       ),
+    'unique-ids',
   ],
   [
     'Where messages live',
@@ -473,7 +476,7 @@ const SCENES: Scene[] = [
   ],
   [
     'Who is online?',
-    8.5,
+    9.5,
     `Each phone sends a ${term('heartbeat', 'heartbeat')} every 30 seconds. No news for a minute, and the green dot goes away.`,
     (s) => {
       const quiet = Math.min(60, Math.max(0, (s - 3) * 15));

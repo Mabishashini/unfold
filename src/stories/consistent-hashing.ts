@@ -1,6 +1,6 @@
 import { term } from '../content/terms';
 import { recap, show, tag, txt, type Scene, type Story } from '../draw';
-import { ALERT, dot, fade, grow, J, node, range } from './kit';
+import { ALERT, dot, fade, grow, J, left, node, range, wire } from './kit';
 
 const CX = 180,
   CY = 156,
@@ -65,12 +65,17 @@ const grid = (s: number, n: number, after: number) =>
     );
   });
 
+/** Three servers with four places each. The first three places are the uneven ones from the scene before. */
+const MANY: Place[] = [0.08, 0.18, 0.9, 0.424, 0.736, 0.858, 0.994, 0.775, 0.596, 0.348, 0.256, 0.503].map((at, i) => ({ id: 'ABC'[i % 3], at }));
+const count = (id: string, servers: Place[]) => KEYS.filter((t) => owner(t, servers) === id).length;
+
 const SCENES: Scene[] = [
   [
     'The problem',
     7.5,
     'You have 3 cache servers. An easy rule: take the key’s number, divide by 3, and use the remainder.',
     (s) => J(txt(180, 40, 'key % 3', 22), grid(s, 3, 0), fade(s, 3, 180, 290, 'Even and simple', 17)),
+    'hash-tables',
   ],
   [
     '',
@@ -81,27 +86,40 @@ const SCENES: Scene[] = [
         txt(180, 40, s > 2 ? 'key % 4' : 'key % 3', 22),
         grid(s + 2, 3, s > 2 ? 4 : 0),
         s > 4 && tag(s, 4, 180, 290, '9 of 12 moved', 18),
-        fade(s, 5.4, 180, 330, 'Almost every lookup misses', 15, ALERT),
+        fade(s, 5.4, 180, 330, '3 of 4 lookups now miss', 15, ALERT),
       ),
   ],
   [
     'The ring',
-    8,
-    `${term('conshash', 'Consistent hashing')} puts the servers on a circle. The hash of a server’s name gives its place.`,
-    (s) =>
-      J(
+    9.5,
+    `${term('conshash', 'Consistent hashing')} bends all hash values into a circle, here 0 to 99. Hash a server’s name, and the number is its place.`,
+    (s) => {
+      const i = Math.min(2, Math.floor(s / 2.3));
+      const t = s - i * 2.3;
+      const v = SERVERS[i];
+      const k = grow(t, 1, 1.8);
+      const [mx, my] = on(v.at * k);
+      return J(
         `<circle cx="${CX}" cy="${CY}" r="${RAD}" fill="none" stroke="var(--line)" stroke-width="3"/>`,
-        SERVERS.map((v, i) => {
-          const k = grow(s, 0.8 + i * 1.2, 1.6 + i * 1.2),
-            [x, y] = on(v.at, RAD * (0.2 + 0.8 * k));
-          return `<g opacity="${k}">${dot(x, y, 18, COLORS[v.id])}${txt(x, y + 6, v.id, 16)}</g>`;
-        }),
-        fade(s, 5, 180, 312, 'Servers A, B and C', 17),
-      ),
+        txt(180, 29, '0', 15),
+        txt(308, 161, '25', 15),
+        txt(180, 284, '50', 15),
+        txt(40, 161, '75', 15),
+        node(180, 108, `server ${v.id}`, { c: 'card', w: 96, h: 34 }),
+        t > 0.3 && wire([180, 125], [180, 143], true),
+        node(180, 160, 'hash', { c: 'lav', w: 76, h: 32 }),
+        t > 0.7 && wire([180, 176], [180, 192], true),
+        t > 0.7 && txt(180, 214, String(Math.round(v.at * 100)), 22),
+        k > 0 && arc(0, v.at, k, COLORS[v.id]),
+        SERVERS.slice(0, i).map((u) => J(dot(...on(u.at), 18, COLORS[u.id]), txt(on(u.at)[0], on(u.at)[1] + 6, u.id, 16))),
+        t > 1 && J(dot(mx, my, 18, COLORS[v.id]), txt(mx, my + 6, v.id, 16)),
+        fade(s, 7, 180, 328, 'Same name, same place, every time', 16),
+      );
+    },
   ],
   [
     '',
-    8.5,
+    9,
     'Keys go on the same circle. To find a key’s server, walk clockwise until you meet one.',
     (s) => {
       const list: [number, number][] = [
@@ -153,43 +171,55 @@ const SCENES: Scene[] = [
     'There is a catch. With few servers, the gaps are uneven, so one may get far more keys than the others.',
     (s) => {
       const bad: Place[] = [
-          { id: 'A', at: 0.08 },
-          { id: 'B', at: 0.18 },
-          { id: 'C', at: 0.9 },
-        ],
-        n = (id: string) => KEYS.filter((t) => owner(t, bad) === id).length;
+        { id: 'A', at: 0.08 },
+        { id: 'B', at: 0.18 },
+        { id: 'C', at: 0.9 },
+      ];
       return J(
         ring(bad),
-        ['A', 'B', 'C'].map((id, i) => fade(s, 1.4 + i * 0.7, 80 + i * 100, 308, `${id}: ${n(id)} keys`, 17, id === 'C' ? ALERT : '')),
+        ['A', 'B', 'C'].map((id, i) =>
+          fade(s, 1.4 + i * 0.7, 80 + i * 100, 308, `${id}: ${count(id, bad)} ${count(id, bad) > 1 ? 'keys' : 'key'}`, 17, id === 'C' ? ALERT : ''),
+        ),
       );
     },
   ],
   [
     '',
-    9,
-    `The fix is ${term('vnode', 'virtual nodes')}. Put each server on the ring many times, and the shares even out.`,
+    10,
+    `The fix is ${term('vnode', 'virtual nodes')}. Put each server on the ring many times. The gaps get smaller, and the shares even out.`,
     (s) => {
-      const n = Math.min(12, 3 + Math.floor(Math.max(0, s - 1) * 2.4)),
-        many = range(n).map((i) => ({ id: 'ABC'[i % 3], at: (0.04 + i * 0.381966) % 1 }));
+      const places = 1 + Math.min(3, Math.floor(Math.max(0, s - 0.4) / 1.6));
+      const now = MANY.slice(0, places * 3);
       return J(
-        ring(many, { big: false }),
-        txt(180, 150, `${Math.ceil(n / 3)} places`, 18),
+        ring(now, { big: false }),
+        txt(180, 150, places === 1 ? '1 place' : `${places} places`, 19),
         txt(180, 174, 'for each server', 15),
-        fade(s, 5.4, 180, 312, 'Real systems use a hundred or more', 16),
+        ['A', 'B', 'C'].map((id, i) => J(dot(64 + i * 100, 298, 7, COLORS[id]), left(78 + i * 100, 304, `${id}: ${count(id, now)}`, 18))),
+        fade(s, 7, 180, 340, 'Real systems use a hundred or more', 15.5),
       );
     },
   ],
   [
     '',
-    8.5,
-    'It also spreads out failure. When a server with many places dies, its keys are shared by all the others.',
+    9.5,
+    'It also spreads out failure. When server B dies, the gaps it leaves have different neighbours, so A and C each take some of its keys.',
     (s) => {
-      const many = range(12).map((i) => ({ id: 'ABC'[i % 3], at: (0.04 + i * 0.381966) % 1 })),
-        x = s > 2;
+      const gone = s > 2;
+      const rest = MANY.filter((v) => v.id !== 'B');
       return J(
-        ring(many, { big: false, dead: x ? 'B' : undefined }),
-        txt(180, 162, x ? 'B is gone' : 'All well', 18),
-        fade(s, 3.4, 180, 312, 'A and C each take some', 17),
+        ring(MANY, { big: false, dead: gone ? 'B' : undefined }),
+        KEYS.filter((t) => owner(t, MANY) === 'B').map((t) => {
+          const [x, y] = on(t);
+          return `<circle cx="${x}" cy="${y}" r="${s > 0.6 ? 11 : 7}" fill="none" stroke="#4b2340" stroke-width="2.5"/>`;
+        }),
+        txt(180, 150, gone ? 'B is gone' : 'B has 4 keys', 18),
+        gone && fade(s, 3, 180, 176, '2 to A, 2 to C', 16),
+        ['A', 'B', 'C'].map((id, i) =>
+          J(
+            dot(64 + i * 100, 312, 7, COLORS[id], gone && id === 'B' ? 0.25 : 1),
+            left(78 + i * 100, 318, `${id}: ${gone ? (id === 'B' ? 0 : count(id, rest)) : count(id, MANY)}`, 18),
+          ),
+        ),
       );
     },
   ],
@@ -205,18 +235,19 @@ const SCENES: Scene[] = [
           ['Load balancers', 'same user, same server', 'sky'],
         ].map(([a, b, c], i) => node(180, 74 + i * 88, a, { c, w: 270, h: 68, sub: b, z: 17, o: show(s, 0.4 + i * 1.3) })),
       ),
+    'sql',
   ],
   [
     'Recap',
     10,
     'In an interview, draw the ring, add one server, and point at the few keys that move. Then mention virtual nodes.',
     recap([
-      ['Simple hash', 'most keys move'],
-      ['Ring', 'servers and keys'],
-      ['Clockwise', 'next server owns it'],
-      ['Add one', 'few keys move'],
-      ['Virtual nodes', 'fair shares'],
-      ['One dies', 'neighbours take over'],
+      ['key % n', 'one new server, most move'],
+      ['Ring', 'a key goes clockwise'],
+      ['Add one', 'only its neighbour gives'],
+      ['Few places', 'unfair shares'],
+      ['Many places', 'fair, and failure spreads'],
+      ['Used in', 'caches and databases'],
     ]),
   ],
 ];

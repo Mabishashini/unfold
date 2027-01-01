@@ -11,7 +11,7 @@ const LX = 84,
   D2: Point = [RX, 178];
 type Two = { a?: string; b?: string; cut?: boolean };
 /** Two cities with a copy each. `cut` breaks the link between them. */
-const two = (s: number, { a = '₹100', b = '₹100', cut = false }: Two = {}) =>
+const two = (s: number, { a = '₹60', b = '₹60', cut = false }: Two = {}) =>
   J(
     wire(U1, D1),
     wire(U2, D2),
@@ -28,7 +28,7 @@ const SCENES: Scene[] = [
   [
     'Two copies',
     8,
-    'Your data has a copy in Chennai and one in Mumbai. A change in one is sent to the other.',
+    'Asha and Ravi share one account, with a copy in Chennai and one in Mumbai. She spends ₹40 of ₹100, and both copies learn it.',
     (s) =>
       J(
         two(s, { a: s > 1.4 ? '₹60' : '₹100', b: s > 3.2 ? '₹60' : '₹100' }),
@@ -59,8 +59,8 @@ const SCENES: Scene[] = [
     `Choice one: stay correct. Mumbai cannot be sure, so it refuses to answer. This is choosing ${term('cons', 'consistency')}.`,
     (s) =>
       J(
-        two(s, { a: s > 1.4 ? '₹60' : '₹100', cut: true }),
-        trip(s, 0.4, [U1, D1], '- ₹40', 1, 1),
+        two(s, { a: s > 1.4 ? '₹40' : '₹60', cut: true }),
+        trip(s, 0.4, [U1, D1], '- ₹20', 1, 1),
         trip(s, 2.2, [U2, D2], 'balance ?', 0, 1),
         trip(s, 3.8, [D2, U2], 'sorry', 0, 1),
         s > 5.2 && tag(s, 5.2, 180, 310, 'Never wrong, not always there', 16),
@@ -72,10 +72,10 @@ const SCENES: Scene[] = [
     `Choice two: always answer. Mumbai replies with what it has, which may be old. This is choosing ${term('avail', 'availability')}.`,
     (s) =>
       J(
-        two(s, { a: s > 1.4 ? '₹60' : '₹100', cut: true }),
-        trip(s, 0.4, [U1, D1], '- ₹40', 1, 1),
+        two(s, { a: s > 1.4 ? '₹40' : '₹60', cut: true }),
+        trip(s, 0.4, [U1, D1], '- ₹20', 1, 1),
         trip(s, 2.2, [U2, D2], 'balance ?', 0, 1),
-        trip(s, 3.8, [D2, U2], '₹100', 1, 1),
+        trip(s, 3.8, [D2, U2], '₹60', 1, 1),
         s > 5.2 && tag(s, 5.2, 180, 310, 'Always there, maybe old', 16),
       ),
   ],
@@ -107,6 +107,7 @@ const SCENES: Scene[] = [
           ['Shopping cart', 'Answer', 'mint'],
         ].map(([a, b, c], i) => `<g opacity="${show(s, 0.4 + i * 1.2)}">${left(34, 60 + i * 66, a, 17)}${node(276, 54 + i * 66, b, { c, w: 110, h: 44 })}</g>`),
       ),
+    'tickets',
   ],
   [
     'It is a scale',
@@ -114,8 +115,8 @@ const SCENES: Scene[] = [
     `${term('strong', 'Strong consistency')}: after a write, everyone sees the new value. Simple to think about, but each write must wait.`,
     (s) =>
       J(
-        two(s, { a: s > 1.4 ? '₹60' : '₹100', b: s > 2.8 ? '₹60' : '₹100' }),
-        trip(s, 0.4, [U1, D1], '- ₹40', 1, 1),
+        two(s, { a: s > 1.4 ? '₹40' : '₹60', b: s > 2.8 ? '₹40' : '₹60' }),
+        trip(s, 0.4, [U1, D1], '- ₹20', 1, 1),
         trip(
           s,
           1.7,
@@ -123,7 +124,7 @@ const SCENES: Scene[] = [
             [126, 212],
             [234, 212],
           ],
-          '₹60',
+          '₹40',
           1,
           1,
         ),
@@ -141,6 +142,7 @@ const SCENES: Scene[] = [
         trip(s, 4.5, [D1, U1], 'Done', 1, 0.9),
         fade(s, 2, 180, 312, 'Asha waits for Mumbai too', 16),
       ),
+    'repl',
   ],
   [
     '',
@@ -207,12 +209,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, name one feature that must be correct and one that must always answer. That shows you get it.',
     recap([
-      ['Partition', 'copies cannot talk'],
-      ['Consistency', 'right, or no answer'],
-      ['Availability', 'an answer, maybe old'],
-      ['Strong', 'everyone sees it now'],
-      ['Eventual', 'they agree soon'],
-      ['Choose', 'for each feature'],
+      ['The link breaks', 'it will, so plan for it'],
+      ['Money, seats', 'refuse if you are not sure'],
+      ['Likes, carts', 'answer, even if old'],
+      ['“Pick two”', 'really C or A, in a split'],
+      ['No split?', 'still slower or staler'],
+      ['Decide', 'for each feature'],
     ]),
   ],
 ];

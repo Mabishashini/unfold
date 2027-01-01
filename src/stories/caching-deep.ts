@@ -64,16 +64,17 @@ const SCENES: Scene[] = [
     6.5,
     'LFU removes the entry used the fewest times. Good for steady favourites, but old favourites can stay too long.',
     (s) => leave(s, 'LFU, least frequently used', ['9 uses', '5 uses', '1 use'], 2),
+    'hash-tables',
   ],
   [
     '',
-    6,
+    6.5,
     'FIFO removes whoever arrived first, even if it is still popular. Very simple to build.',
     (s) => leave(s, 'FIFO, first in first out', ['came 1st', 'came 2nd', 'came 3rd'], 0),
   ],
   [
     '',
-    6,
+    6.5,
     'Random just picks one. It needs no bookkeeping, and often does better than you would expect.',
     (s) => leave(s, 'Random', ['', '', ''], 1, (s) => Math.floor(s * 9) % 3),
   ],
@@ -268,18 +269,19 @@ const SCENES: Scene[] = [
         ).join('')
       );
     },
+    'hash',
   ],
   [
     'Recap',
     10,
     'You do not need every rule in an interview. Know LRU and LFU well, and when each one fails.',
     recap([
-      ['LRU', 'the usual default'],
-      ['LFU', 'steady favourites'],
-      ['W-TinyLFU, ARC', 'modern, mix both'],
-      ['Write-through', 'fresh, slower writes'],
-      ['Write-back', 'fast, can lose data'],
-      ['Jitter', 'expiry spread out'],
+      ['Not sure?', 'LRU is the usual default'],
+      ['Old favourites', 'are where LFU gets stuck'],
+      ['Must not lose it', 'never use write-back alone'],
+      ['Not found', 'remember that answer too'],
+      ['Same TTL', 'add a random part'],
+      ['One hot key', 'copy it to more machines'],
     ]),
   ],
 ];

@@ -1,15 +1,19 @@
 import { term } from '../content/terms';
 import { phone, rain, recap, show, srv, tag, txt, type Mood, type Point, type Scene, type Story } from '../draw';
-import { ALERT, dot, fade, J, left, node, range, trip, wire } from './kit';
+import { ALERT, bar, dot, fade, grow, J, left, node, range, trip, wire } from './kit';
+import { shape } from './shapes';
 
 const L: Point = [92, 164],
   R: Point = [266, 164];
 const pair = (s: number, m: Mood = 'ok', o: { label?: string } = {}) => J(wire(L, R), phone(52, 112, s), srv(308, 122, s, m, o.label ?? 'Server'));
 
+/** A small cross: this message got lost. */
+const lost = (x: number, y: number) => shape(`M${x - 8} ${y - 8}l16 16m0 -16l-16 16`, 'none', { line: '#a83a74', w: 4 });
+
 const SCENES: Scene[] = [
   [
     'Did it work?',
-    8.5,
+    9,
     'The app asks and hears nothing. Did the request get lost, or only the reply? From here, they look the same.',
     (s) =>
       J(
@@ -24,7 +28,7 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    7,
+    7.5,
     `Most failures are short. A quick restart, a dropped packet. So ${term('retry', 'trying again')} often just works.`,
     (s) =>
       J(
@@ -90,23 +94,86 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    8,
-    'Retry when the server is busy. Do not retry when the request itself is wrong, because it will fail again.',
-    (s) =>
-      J(
-        [
-          ['Timeout', 'Retry', 1],
-          ['503, busy', 'Retry', 1],
-          ['429, too many', 'Retry later', 1],
-          ['400, bad request', 'Do not', 0],
-        ].map(([a, b, ok], i) => {
-          const y = 54 + i * 70;
-          return `<g opacity="${show(s, 0.4 + i * 1.1)}">${node(116, y, String(a), { c: ok ? 'mint' : 'peach', w: 176, h: 50 })}${txt(282, y + 6, String(b), 17, ok ? '' : ALERT)}</g>`;
-        }),
-      ),
+    11.5,
+    'The answer tells you what to do. 503: busy, so retry. 429: too many, so wait longer. 400: the request itself is wrong, and will fail again.',
+    (s) => {
+      const lane = (y: number, a: number, code: string, wait: number, note: string) =>
+        J(
+          wire([86, y], [274, y]),
+          trip(
+            s,
+            a,
+            [
+              [274, y],
+              [86, y],
+            ],
+            code,
+            0,
+            1,
+          ),
+          wait > 0 && s > a + 1.1 && s < a + 1.2 + wait && bar(92, y - 7, 176 * grow(s, a + 1.1, a + 1.1 + wait), 14, 'butter'),
+          wait > 0 &&
+            trip(
+              s,
+              a + 1.2 + wait,
+              [
+                [86, y],
+                [274, y],
+              ],
+              'again',
+              0,
+              0.9,
+            ),
+          wait > 0 &&
+            trip(
+              s,
+              a + 2.2 + wait,
+              [
+                [274, y],
+                [86, y],
+              ],
+              '200',
+              1,
+              0.9,
+            ),
+          !wait && s > a + 1.1 && lost(104, y),
+          fade(s, a + 1.1, 180, y + 36, note, 15, wait ? '' : ALERT),
+        );
+      return J(
+        bar(18, 36, 66, 290, 'mint'),
+        txt(51, 186, 'App', 16),
+        bar(276, 36, 66, 290, 'sky'),
+        txt(309, 186, 'Server', 16),
+        lane(80, 0.3, '503', 0.5, '503: wait a little, retry'),
+        lane(178, 3.6, '429', 1.8, '429: wait longer, retry'),
+        lane(276, 8, '400', 0, '400: stop, fix it'),
+      );
+    },
   ],
   [
     'Safe to repeat',
+    10,
+    `A ${term('timeout', 'timeout')} is harder. Maybe the server did the work, and only its answer got lost. Retry now, and Asha may pay twice.`,
+    (s) =>
+      J(
+        pair(s),
+        node(270, 50, s < 1.6 ? 'Paid: ₹0' : s < 6.3 ? 'Paid: ₹500' : 'Paid: ₹1,000', {
+          c: s < 1.6 ? 'card' : s < 6.3 ? 'butter' : 'hot',
+          w: 150,
+          h: 46,
+          z: 17,
+        }),
+        trip(s, 0.4, [L, R], 'pay ₹500', 0, 1.1),
+        trip(s, 1.9, [R, [170, 164]], 'done', 1, 0.8),
+        s > 2.7 && s < 5 && lost(172, 164),
+        s > 1.6 && s < 5 && J(bar(20, 260, 130, 18, 'card'), bar(20, 260, 130 * grow(s, 1.6, 4.2), 18, 'butter')),
+        s > 1.6 && s < 5 && left(20, 304, s < 4.2 ? 'Waiting' : 'Timed out', 16, s < 4.2 ? '' : ALERT),
+        trip(s, 5.1, [L, R], 'pay ₹500', 0, 1.1),
+        s > 6.9 && tag(s, 6.9, 180, 290, 'Paid twice', 20),
+      ),
+  ],
+  [
+    '',
     9,
     `Set a name twice, same result. Add ₹500 twice, not the same. An action that is safe to repeat is ${term('idempotent', 'idempotent')}.`,
     (s) => {
@@ -115,10 +182,10 @@ const SCENES: Scene[] = [
         node(96, 60, 'Set name', { c: 'mint', w: 140 }),
         node(264, 60, 'Add ₹500', { c: 'peach', w: 140 }),
         range(n).map((i) =>
-          J(node(96, 122 + i * 50, 'Asha', { c: 'card', w: 110, h: 40 }), node(264, 122 + i * 50, `₹${500 * (i + 1)}`, { c: 'card', w: 110, h: 40 })),
+          J(node(96, 130 + i * 56, 'Asha', { c: 'card', w: 110, h: 44 }), node(264, 130 + i * 56, i ? '₹1,000' : '₹500', { c: 'card', w: 110, h: 44 })),
         ),
-        fade(s, 4, 96, 246, 'Still Asha', 17),
-        fade(s, 4.6, 264, 246, 'Too much', 17, ALERT),
+        fade(s, 4, 96, 262, 'Still Asha', 17),
+        fade(s, 4.6, 264, 262, 'Too much', 17, ALERT),
       );
     },
   ],
@@ -137,31 +204,96 @@ const SCENES: Scene[] = [
         trip(s, 6, [R, L], 'done', 1, 1.1),
         s > 7.2 && tag(s, 7.2, 180, 290, 'Paid once', 19),
       ),
+    'payments',
   ],
   [
     '',
-    8,
-    `Can a message arrive ${term('exactlyonce', 'exactly once')}? Not over a real network. But at least once, plus safe to repeat, feels the same.`,
-    (s) =>
-      J(
-        node(180, 70, 'At least once', { c: 'lav', w: 220, h: 54, z: 17, o: show(s, 0.4) }),
-        fade(s, 1.4, 180, 122, '+', 26),
-        node(180, 160, 'Safe to repeat', { c: 'mint', w: 220, h: 54, z: 17, o: show(s, 1.8) }),
-        fade(s, 3, 180, 212, '=', 26),
-        node(180, 252, 'Happens once', { c: 'hot', w: 220, h: 54, z: 17, o: show(s, 3.4) }),
-      ),
+    12.5,
+    `Can a network deliver ${term('exactlyonce', 'exactly once')}? No. Send once, and it may be lost. Retry, and it may come twice. So retry, and skip repeats.`,
+    (s) => {
+      const lane = (y: number, a: number, name: string, label: string, kind: 0 | 1 | 2) => {
+        const first = kind > 0 && s > a + 1;
+        const second = kind > 0 && s > a + 3.6;
+        const n = !first ? 0 : second && kind === 1 ? 2 : 1;
+        const end = kind ? second : s > a + 0.9;
+        return J(
+          left(22, y - 34, name, 16),
+          wire([48, y], [238, y]),
+          dot(36, y, 14, '#b9f0d6'),
+          node(290, y, n === 1 ? '1 time' : `${n} times`, {
+            c: !end ? 'card' : kind === 2 ? 'mint' : 'peach',
+            w: 104,
+            h: 54,
+            z: 17,
+            sub: kind === 2 && second ? 'repeat skipped' : '',
+          }),
+          !kind &&
+            trip(
+              s,
+              a,
+              [
+                [48, y],
+                [150, y],
+              ],
+              label,
+              0,
+              0.9,
+            ),
+          !kind && s > a + 0.9 && lost(152, y),
+          kind > 0 &&
+            trip(
+              s,
+              a,
+              [
+                [48, y],
+                [238, y],
+              ],
+              label,
+              0,
+              1,
+            ),
+          kind > 0 &&
+            trip(
+              s,
+              a + 1.3,
+              [
+                [238, y],
+                [140, y],
+              ],
+              'ok',
+              1,
+              0.7,
+            ),
+          kind > 0 && s > a + 2 && s < a + 2.6 && lost(138, y),
+          kind > 0 &&
+            trip(
+              s,
+              a + 2.6,
+              [
+                [48, y],
+                [238, y],
+              ],
+              label,
+              0,
+              1,
+            ),
+        );
+      };
+      return J(lane(86, 0.3, 'Send once', 'hi', 0), lane(190, 2, 'Retry', 'hi', 1), lane(294, 6.4, 'Retry, with an id', 'hi, id 7', 2));
+    },
+    'queue',
   ],
   [
     'Recap',
     10,
     'In an interview, whenever you say retry, also say backoff, jitter, a limit, and why repeating is safe.',
     recap([
-      ['Timeout', 'you do not know'],
-      ['Backoff', 'wait longer each time'],
-      ['Jitter', 'do not come together'],
-      ['Limit', 'stop after a few'],
-      ['Idempotent', 'twice is the same'],
-      ['Key', 'remembers the first'],
+      ['Timeout', 'maybe it did work'],
+      ['Retry', 'busy yes, bad request no'],
+      ['Waiting', 'longer each time, random'],
+      ['Limit', 'a few tries, then say so'],
+      ['Payments', 'same key on every try'],
+      ['Exactly once', 'retry, then skip repeats'],
     ]),
   ],
 ];

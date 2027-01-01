@@ -1,10 +1,11 @@
 import { A, B, C, MID, U1, U2, U3, app, big, lines, box, db, ease, go, mix, pill, rain, recap, seg, tag, txt, type Scene, type Story } from '../draw';
 import { term } from '../content/terms';
+import { ALERT, fade, J, node, range } from './kit';
 
 const SCENES: Scene[] = [
   [
     'What is caching?',
-    5.5,
+    6,
     'You open a profile. The app asks the database for it.',
     (s) =>
       `<path d="M${A}L${MID}" stroke="var(--line)" stroke-width="1.4"/>` +
@@ -53,6 +54,7 @@ const SCENES: Scene[] = [
           .join('') + (s > 4.6 ? tag(s, 4.6, 180, 315, '20 times faster', 22) : '')
       );
     },
+    'memory-disk',
   ],
   [
     'How it works',
@@ -62,7 +64,7 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    6.5,
+    7,
     'So the app reads it from the database, then saves a copy in the cache for next time.',
     (s) =>
       lines() +
@@ -158,6 +160,7 @@ const SCENES: Scene[] = [
         ) + (n ? '' : pill(180, 38, 'user:4', 1))
       );
     },
+    'caching-deep',
   ],
   [
     '',
@@ -250,36 +253,77 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    8,
-    `So keep a ${term('replica', 'replica')} ready to take over, and let through only what the database can handle. That is ${term('shed', 'load shedding')}.`,
+    8.5,
+    `So keep a ${term('replica', 'replica')}: a second cache that gets every change too. If the main one dies, the replica takes over.`,
     (s) => {
-      const k = ease(seg(s, 0.4, 1.6)),
-        g = seg(s, 3.2, 3.8);
-      return (
-        lines() +
-        (k === 1 ? rain(s, 1.7, 60, 0.12, A, C, 16) : '') +
-        rain(s, 2, 6, 1, A, B, 4, 1.1) +
-        app(s) +
-        (k < 1 ? `<g transform="translate(0 ${k * 200})">${box(86, s, [], 'dead')}</g>` : '') +
-        box(mix(-90, 86, k), s, [U1, U2, U3], 'ok', 'Replica') +
-        db(284, s) +
-        (g
-          ? `<g transform="translate(236 140) rotate(${-50 + g * 50})"><rect x="-26" y="-5" width="52" height="10" rx="3" fill="var(--hot)" stroke="var(--ink)" stroke-width="1.5"/></g>${txt(306, 136, 'Limit', 15)}`
-          : '')
+      const dead = s > 3;
+      const moved = s > 4.4;
+      const copy = (i: number) => {
+        const k = (s - 0.4 - i * 0.6) / 0.6;
+        return k > 0 && k < 1 && !dead && `<circle cx="${66 + 118 * k}" cy="${248 + 28 * Math.sin(k * Math.PI)}" r="7" fill="#ec7fae"/>`;
+      };
+      return J(
+        `<path d="M180 92L66 178M180 92L184 178M180 92L296 184" stroke="var(--line)" stroke-width="1.4"/>`,
+        `<path d="M66 248Q125 304 184 248" stroke="var(--line)" stroke-width="1.6" fill="none" stroke-dasharray="5 4"/>`,
+        rain(s, 0.1, 30, 0.1, A, [66, 178], 8),
+        moved && rain(s, 4.4, 60, 0.1, A, [184, 178], 8),
+        app(s),
+        node(66, 212, 'Cache', { w: 108, h: 72, sub: dead ? 'down' : 'main', z: 17, o: dead ? 0.4 : 1 }),
+        node(184, 212, 'Cache', { w: 108, h: 72, sub: moved ? 'main now' : 'replica', c: moved ? 'hot' : 'lav', z: 17 }),
+        db(298, s, 'sleep'),
+        range(4).map(copy),
+        s < 3 && txt(125, 300, 'every change', 14),
+        dead && !moved && tag(s, 3, 66, 146, 'Down', 17),
+        moved && tag(s, 4.4, 125, 318, 'Takes over', 18),
       );
     },
   ],
   [
+    '',
+    8.5,
+    `No spare? Then protect the database. Let in only what it can handle, and refuse the rest at once. That is ${term('shed', 'load shedding')}.`,
+    (s) => {
+      const n = range(24);
+      const inside = n.filter((i) => i % 4 === 0 && s > 1.5 + i * 0.2).length;
+      const refused = n.filter((i) => i % 4 > 0 && s > 1.1 + i * 0.2).length;
+      return J(
+        app(s),
+        db(180, s, 'ok'),
+        n.map((i) => {
+          const t = s - 0.4 - i * 0.2;
+          if (t < 0 || t > 1.4) return '';
+          const x = 180 + ((i * 7) % 5) * 8 - 16;
+          const ok = i % 4 === 0;
+          const side = i % 2 ? 1 : -1;
+          const k = ease(seg(t, 0.6, 1.3));
+          const [u, v] =
+            t < 0.6
+              ? [x, mix(92, 138, t / 0.6)]
+              : ok
+                ? [mix(x, 180, k), mix(138, 198, k)]
+                : [x + side * 110 * k, 138 + 20 * Math.sin(k * Math.PI) * -1 + 50 * k];
+          return `<circle cx="${u}" cy="${v}" r="7" fill="${ok ? '#7fcfa8' : '#ec7fae'}" opacity="${!ok && k > 0.8 ? (1 - k) * 5 : 1}"/>`;
+        }),
+        `<rect x="104" y="146" width="62" height="10" rx="5" fill="var(--ink)"/><rect x="194" y="146" width="62" height="10" rx="5" fill="var(--ink)"/>`,
+        txt(304, 156, 'Limit', 16),
+        fade(s, 1.5, 62, 250, `${refused} refused`, 17, ALERT),
+        fade(s, 1.5, 62, 274, '“try again later”', 14),
+        fade(s, 1.5, 298, 250, `${inside} let in`, 17),
+      );
+    },
+    'rate',
+  ],
+  [
     'Recap',
     10,
-    'That is caching. If you can explain these six lines, you are ready for the follow-up questions.',
+    'In an interview, never stop at “add a cache”. Say how copies get fresh, and what happens when the cache is empty or down.',
     recap([
-      ['Cache-aside', 'check, read, save'],
-      ['Hit rate', 'share the cache answers'],
-      ['Eviction', 'full, so one must leave'],
-      ['TTL', 'a timer on each copy'],
-      ['Invalidation', 'data changed, delete copy'],
-      ['Stampede', 'many misses at once'],
+      ['Good for', 'read often, changed rarely'],
+      ['On a miss', 'read, then save a copy'],
+      ['90% to 95%', 'halves database reads'],
+      ['Every copy', 'needs a time limit'],
+      ['Data changed', 'delete the copy'],
+      ['Popular key', 'one fetches, others wait'],
     ]),
   ],
 ];

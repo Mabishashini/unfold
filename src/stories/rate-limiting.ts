@@ -192,6 +192,7 @@ const SCENES: Scene[] = [
         store(180, 216, s, { v: String([0, 1, 2, 3][s < 1.7 ? 0 : s < 3 ? 1 : s < 4.3 ? 2 : 3]), label: 'Shared counter', color: 'lav' }),
         fade(s, 5, 180, 336, 'Add and check in one step', 15),
       ),
+    'race-conditions',
   ],
   [
     '',
@@ -223,12 +224,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, token bucket is a safe first answer. Then say where the counter lives and what happens if it fails.',
     recap([
-      ['Fixed window', 'simple, bursts at edges'],
-      ['Sliding window', 'fair, more to store'],
-      ['Token bucket', 'allows short bursts'],
-      ['Leaky bucket', 'steady output'],
-      ['Shared counter', 'one count for all'],
-      ['429', 'too many, retry later'],
+      ['First answer', 'token bucket'],
+      ['Fixed window', 'double at the edge'],
+      ['Count by', 'user or key, not only IP'],
+      ['Many servers', 'one shared counter'],
+      ['Say no with', '429, and when to return'],
+      ['Counter down?', 'decide: open or closed'],
     ]),
   ],
 ];

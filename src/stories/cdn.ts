@@ -80,6 +80,7 @@ const SCENES: Scene[] = [
         ),
       );
     },
+    'dnsdeep',
   ],
   [
     'How it works',
@@ -128,7 +129,7 @@ const SCENES: Scene[] = [
   ],
   [
     'Keeping it fresh',
-    8,
+    9.5,
     `The origin says how long a copy may live, with a ${term('cachecontrol', 'Cache-Control')} header.`,
     (s) =>
       J(
@@ -210,18 +211,19 @@ const SCENES: Scene[] = [
         srv(180, 244, s, 'ok', '', 0.85),
         fade(s, 2.4, 278, 290, 'Barely notices', 15),
       ),
+    'video',
   ],
   [
     'Recap',
     10,
     'In an interview, add a CDN as soon as you have images, video or users far away. Then say how copies expire.',
     recap([
-      ['Edge', 'a server near the user'],
-      ['Origin', 'your own server'],
-      ['Cache-Control', 'how long copies live'],
-      ['New file name', 'the safest update'],
-      ['Pull', 'copied when asked for'],
-      ['Shield', 'soaks up big spikes'],
+      ['Best for', 'files that suit everyone'],
+      ['Careful with', 'private pages'],
+      ['Slowest visit', 'the first in each city'],
+      ['Changed a file?', 'give it a new name'],
+      ['Big launch', 'push copies out early'],
+      ['Bonus', 'it soaks up attacks'],
     ]),
   ],
 ];

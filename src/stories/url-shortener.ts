@@ -222,35 +222,55 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    9.5,
-    `One shared counter is slow. So each server takes a ${term('idblock', 'block of numbers')} and counts alone.`,
-    (s) =>
-      J(
-        node(180, 54, 'Counter', { w: 150, sub: `next block: ${1 + Math.min(3, Math.max(0, Math.floor(s / 1.2)))}`, h: 56 }),
-        ['1 to 1000', '1001 to 2000', '2001 to 3000'].map((t, i) => {
-          const x = 64 + i * 116,
-            a = 0.4 + i * 1.2;
+    12.5,
+    `Asking one counter for every link makes it a bottleneck and a ${term('spof', 'single point of failure')}. So each server takes a ${term('idblock', 'block of numbers')}.`,
+    (s) => {
+      const blocks = s > 4.6;
+      const t = s - 4.6;
+      const asked = Math.floor(Math.max(0, s - 0.8) / 0.16);
+      const given = Math.min(3, Math.max(0, Math.floor((t + 0.1) / 1)));
+      return J(
+        node(180, 54, 'Counter', {
+          w: 176,
+          c: blocks ? 'lav' : 'hot',
+          sub: blocks ? `asked ${given} ${given === 1 ? 'time' : 'times'}` : `asked ${asked} times`,
+          h: 58,
+        }),
+        ['1 to 1,000', '1,001 to 2,000', '2,001 to 3,000'].map((label, i) => {
+          const x = 64 + i * 116;
+          const a = 0.1 + i;
           return J(
-            wire([180, 82], [x, 150]),
-            trip(
-              s,
-              a,
-              [
-                [180, 82],
-                [x, 150],
-              ],
-              'block',
-              1,
-              0.9,
-            ),
+            wire([180, 84], [x, 150]),
+            !blocks &&
+              range(9).map((n) => {
+                const k = (s - 0.3 - n * 0.48 - i * 0.16) / 0.5;
+                return k > 0 && k < 1 && dot(x + (180 - x) * k, 150 - 66 * k, 6);
+              }),
+            blocks &&
+              trip(
+                t,
+                a,
+                [
+                  [180, 84],
+                  [x, 150],
+                ],
+                'block',
+                1,
+                0.9,
+              ),
             node(x, 176, `Server ${i + 1}`, { c: 'sky', w: 104, h: 50 }),
-            s > a + 1 && txt(x, 222, t, 13.5),
-            s > a + 1 && bar(x - 46, 234, 92, 12, 'card'),
-            bar(x - 46, 234, 92 * grow(s, a + 1, a + 7), 12, 'hot'),
+            t > a + 1 && txt(x, 224, label, 13.5),
+            t > a + 1 && bar(x - 46, 236, 92, 12, 'card'),
+            blocks && bar(x - 46, 236, 92 * grow(t, a + 1, a + 7), 12, 'hot'),
           );
         }),
-        fade(s, 5.4, 180, 284, 'A crash wastes a few numbers. We have plenty.', 14.5),
-      ),
+        !blocks && fade(s, 0.8, 180, 268, 'Every new link waits for it', 16, ALERT),
+        !blocks && fade(s, 1.8, 180, 296, 'If it stops, no new links', 16, ALERT),
+        fade(s, 8.2, 180, 292, '3,000 links, only 3 questions', 17),
+        fade(s, 9.4, 180, 320, 'A crash wastes a few numbers. We have plenty.', 14.5),
+      );
+    },
+    'unique-ids',
   ],
   [
     'Where links live',
@@ -276,8 +296,9 @@ const SCENES: Scene[] = [
           1,
           1.1,
         ),
-        card(40, 236, 280, ['k7Qp2xB  https://shop.exa...', 'expires  30 June 2027'], show(s, 2.6)),
+        card(40, 236, 280, ['k7Qp2xB  https://shop.exa...', 'expires  30 June 2030'], show(s, 2.6)),
       ),
+    'shard',
   ],
   [
     'Opening fast',
@@ -358,6 +379,7 @@ const SCENES: Scene[] = [
         wire([212, 208], [212, 254]),
         node(212, 280, 'Statistics', { c: 'peach', w: 180, h: 52, sub: `${Math.round(1204 + 4 * grow(s, 5, 7))} clicks`, o: show(s, 4) }),
       ),
+    'event-log',
   ],
   [
     'The whole design',
@@ -401,12 +423,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, go in this order: ask, count, API, data, then the slow or risky parts.',
     recap([
-      ['Load', '40 made, 4,000 opened a second'],
-      ['Code', 'a number in base 62'],
-      ['Counter', 'each server takes a block'],
-      ['Storage', 'key-value, split by code'],
+      ['Say first', '100 reads for each write'],
+      ['Code length', '7 characters is plenty'],
+      ['No clashes', 'count, do not guess'],
+      ['Counter', 'give each server a block'],
       ['Speed', 'cache the popular links'],
-      ['Clicks', 'queue now, count later'],
+      ['301 or 302?', '302 if you count clicks'],
     ]),
   ],
 ];

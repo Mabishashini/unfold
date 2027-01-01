@@ -130,6 +130,7 @@ const SCENES: Scene[] = [
         `<rect x="100" y="298" width="160" height="38" rx="19" fill="var(--butter)" stroke="none"/>${txt(180, 322, 'Shared logins', 15)}`
       );
     },
+    'caching',
   ],
   [
     '',
@@ -153,6 +154,7 @@ const SCENES: Scene[] = [
         txt(180, 336, c + (c > 1 ? ' servers' : ' server'), 17)
       );
     },
+    'k8s',
   ],
   [
     '',
@@ -167,18 +169,19 @@ const SCENES: Scene[] = [
             srv(x, 14, s, 'ok', '', 0.88),
         )
         .join('') + db(180, s, s > 2.2 ? 'stress' : 'ok'),
+    'shard',
   ],
   [
     'Recap',
     10,
     'In an interview, start simple. Scale up first if it is enough, then scale out and explain why.',
     recap([
-      ['Vertical', 'one bigger machine'],
-      ['Horizontal', 'more machines'],
-      ['Load balancer', 'shares the requests'],
-      ['Health check', 'skips broken servers'],
-      ['Stateless', 'any server will do'],
-      ['Autoscaling', 'follows the traffic'],
+      ['First', 'try one bigger machine'],
+      ['Then', 'several behind a balancer'],
+      ['Before that', 'move logins off the server'],
+      ['One dies', 'the others take its share'],
+      ['Busy hours', 'add servers by rule'],
+      ['Next problem', 'usually the database'],
     ]),
   ],
 ];

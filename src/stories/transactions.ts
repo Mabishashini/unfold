@@ -1,6 +1,7 @@
 import { term } from '../content/terms';
-import { card, recap, show, tag, txt, type Scene, type Story } from '../draw';
-import { ALERT, fade, J, left, node, wire } from './kit';
+import { recap, show, tag, txt, type Scene, type Story } from '../draw';
+import { ALERT, bar, dot, fade, grow, J, left, node, wire } from './kit';
+import { during, move } from './shapes';
 
 const acct = (x: number, name: string, v: string, hot = false) => node(x, 96, name, { c: hot ? 'hot' : 'butter', w: 130, h: 72, sub: v, z: 17 });
 const lane = (y: number, name: string, c: string) =>
@@ -55,19 +56,32 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    8.5,
-    `How does it survive a crash? It writes the change to a ${term('wal', 'log')} first. After a restart, it reads the log and finishes.`,
-    (s) =>
-      J(
-        node(180, 50, 'COMMIT', { c: 'mint', w: 130 }),
-        wire([180, 74], [180, 108]),
-        card(90, 110, 180, ['Asha - 500', 'Ravi + 500', 'commit'], show(s, 0.8), 'butter'),
-        fade(s, 0.8, 306, 150, '1. Log', 15),
-        wire([180, 186], [180, 236]),
-        node(180, 260, 'Tables', { c: 'lav', w: 180, o: show(s, 2.4) }),
-        fade(s, 2.4, 314, 264, '2. Data', 15),
-        fade(s, 4.4, 180, 318, 'Crashed before step 2? Replay the log', 15),
-      ),
+    12,
+    `How does it survive a crash? It writes to a ${term('wal', 'log')} on disk first, then to the tables. After a restart, it reads the log and finishes.`,
+    (s) => {
+      const replay = s > 8;
+      const lines = ['Asha - ₹500', 'Ravi + ₹500', 'commit'];
+      const at = (i: number): [number, number] => [158, 92 + i * 56];
+      const copy = (a: number, i: number) => {
+        const [x, y] = move(s, a, a + 0.9, at(i), [244, i ? 190 : 104]);
+        return s > a && s < a + 0.9 && dot(x, y, 8);
+      };
+      return J(
+        txt(88, 40, 'Log', 18),
+        txt(292, 40, 'Tables', 18),
+        bar(16, 54, 144, 186, 'card'),
+        lines.map((t, i) => node(88, 92 + i * 56, t, { c: replay && s > 8 + i * 0.1 ? 'hot' : 'butter', w: 124, h: 42, z: 14, o: show(s, 0.4 + i * 0.7) })),
+        node(292, 104, 'Asha', { c: s > 4 ? 'mint' : 'card', w: 96, h: 64, sub: s > 4 ? '₹500' : '₹1,000', z: 17 }),
+        node(292, 190, 'Ravi', { c: s > 9 ? 'mint' : 'card', w: 96, h: 64, sub: s > 9 ? '₹700' : '₹200', z: 17 }),
+        copy(3.1, 0),
+        copy(8.1, 1),
+        during(s, 0.4, 2.6, txt(180, 300, '1. Write the log', 17)),
+        during(s, 3, 4.4, txt(180, 300, '2. Change the tables', 17)),
+        s > 4.8 && s < 6.9 && tag(s, 4.8, 180, 294, 'Crash, halfway', 19),
+        during(s, 7.1, 9.3, txt(180, 300, 'Restart: read the log', 17)),
+        s > 9.7 && tag(s, 9.7, 180, 294, 'Nothing lost', 19),
+      );
+    },
   ],
   [
     'Many people at once',
@@ -87,20 +101,36 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    9.5,
-    `${term('isolation', 'Isolation levels')} decide how much one transaction can see of another. Safer levels cost more waiting.`,
-    (s) =>
-      J(
-        [
-          ['Read committed', 'only finished changes', 0.4],
-          ['Repeatable read', 'same answer twice', 0.7],
-          ['Serializable', 'as if one at a time', 1],
-        ].map(([a, b, w], i) => {
-          const y = 50 + i * 92;
-          return `<g opacity="${show(s, 0.4 + i * 1.8)}">${left(30, y, String(a), 18)}<text x="330" y="${y}" text-anchor="end" style="font-size:14px">${b}</text><rect x="30" y="${y + 12}" width="300" height="26" rx="10" fill="var(--card)"/><rect x="30" y="${y + 12}" width="${300 * Number(w)}" height="26" rx="10" fill="var(--${['mint', 'butter', 'hot'][i]})"/></g>`;
-        }),
-        fade(s, 6.4, 180, 318, 'Longer bar: safer, and slower', 15),
-      ),
+    11,
+    `Asha reads the seats twice in one transaction. Ravi books one in between. The ${term('isolation', 'isolation level')} decides what her second read shows.`,
+    (s) => {
+      const x = 112 + 228 * grow(s, 0.4, 6.4);
+      const read = (at: number, y: number, t: string, c: string) => node(at, y, t, { c, w: 74, h: 38, z: 14, o: show(s, at < 200 ? 1.5 : 5.4) });
+      const fall = (a: number, from: [number, number], to: [number, number]) => {
+        const [u, v] = move(s, a, a + 0.6, from, to);
+        return s > a && s < a + 0.6 && dot(u, v, 7);
+      };
+      return J(
+        left(14, 69, 'The row', 15),
+        bar(104, 44, Math.min(x, 222) - 104, 40, 'butter'),
+        x > 224 && bar(226, 44, x - 226, 40, 'lav'),
+        txt(163, 69, x > 200 ? '5 seats' : '', 15),
+        x > 330 && txt(284, 69, '4 seats', 15),
+        x > 224 && J(`<path d="M224 38V104" stroke="#a83a74" stroke-width="2.5"/>`, fade(s, 3.5, 224, 122, 'Ravi books', 15, ALERT)),
+        left(14, 168, 'Read committed', 16),
+        `<path d="M104 196H344M104 282H344" stroke="var(--line)" stroke-width="2"/>`,
+        left(14, 254, 'Repeatable read', 16),
+        fall(0.9, [150, 86], [150, 178]),
+        read(150, 196, 'sees 5', 'butter'),
+        read(150, 282, 'sees 5', 'butter'),
+        fall(4.8, [300, 86], [300, 178]),
+        fall(4.8, [188, 282], [264, 282]),
+        read(300, 196, 'sees 4', 'lav'),
+        read(300, 282, 'sees 5', 'butter'),
+        fade(s, 6.6, 180, 336, 'Strictest level: as if one at a time', 15.5),
+      );
+    },
+    'isolation',
   ],
   [
     '',
@@ -119,6 +149,7 @@ const SCENES: Scene[] = [
         fade(s, 1.8, 212, 246, 'Waiting', 14),
         fade(s, 5.4, 180, 300, 'Good when clashes are common', 16),
       ),
+    'dist-locks',
   ],
   [
     '',
@@ -159,17 +190,18 @@ const SCENES: Scene[] = [
         done && txt(180, 60, 'Asha goes on', 16),
       );
     },
+    'deadlock',
   ],
   [
     'Recap',
     10,
     'In an interview, find the two steps that must not be split, then say how you handle two people at once.',
     recap([
-      ['Atomic', 'all or nothing'],
-      ['Log first', 'survives a crash'],
-      ['Isolation', 'who sees what, when'],
-      ['Pessimistic', 'lock, then change'],
-      ['Optimistic', 'check version, retry'],
+      ['All or nothing', 'group steps that belong'],
+      ['Log first', 'why a crash loses nothing'],
+      ['Isolation', 'check your default level'],
+      ['Clashes common', 'lock the row first'],
+      ['Clashes rare', 'check the version, retry'],
       ['Deadlock', 'lock in the same order'],
     ]),
   ],

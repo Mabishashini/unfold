@@ -80,6 +80,7 @@ const SCENES: Scene[] = [
       go(s, 1.4, 2.5, X1, X2, 'GetUser') +
       go(s, 3.2, 4.3, X2, X1, 'User', 1) +
       (s > 4.8 ? txt(180, 284, 'Both share one .proto contract', 16) : ''),
+    'microservices',
   ],
   [
     '',
@@ -100,7 +101,7 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    7,
+    7.5,
     `For chat and live maps, ${term('ws', 'WebSocket')} keeps one line open, so both sides can speak at any time.`,
     (s) =>
       `<path d="M88 150H274M88 188H274" stroke="var(--line)" stroke-width="1.4"/>` +
@@ -108,6 +109,7 @@ const SCENES: Scene[] = [
       [0.4, 2.2, 4.4].map((a, i) => go(s, a, a + 1.1, [104, 150], [258, 150], ['Hi', 'Where?', 'Ok'][i])).join('') +
       [1, 2.6, 3.4, 5].map((a, i) => go(s, a, a + 1.1, [258, 188], [104, 188], ['Hello', '2 km', '1 km', 'Here'][i], 1)).join('') +
       (s > 1.4 ? tag(s, 1.4, 180, 70, 'Stays open', 18) : ''),
+    'realtime',
   ],
   [
     'Making calls safe',
@@ -149,18 +151,19 @@ const SCENES: Scene[] = [
       go(s, 6, 7.1, X2, X1, 'Done', 1) +
       (s > 1.5 ? card(200, 24, 136, ['key 7: paid'], 1, 'butter') : '') +
       (s > 5.6 ? tag(s, 5.6, 180, 290, 'Paid only once', 19) : ''),
+    'idem',
   ],
   [
     'Recap',
     10,
     'In an interview, say why you chose one. Public API? REST. Service to service? Often gRPC.',
     recap([
-      ['REST', 'simple, public APIs'],
-      ['GraphQL', 'pick your own fields'],
-      ['gRPC', 'fast, between services'],
-      ['WebSocket', 'live, both ways'],
-      ['Cursor', 'big lists in pages'],
-      ['Idempotency key', 'safe to try again'],
+      ['Public API', 'REST, everyone knows it'],
+      ['Many screens', 'GraphQL, pick the fields'],
+      ['Between services', 'gRPC, small and fast'],
+      ['Live, both ways', 'WebSocket'],
+      ['Long lists', 'pages with a cursor'],
+      ['Payments', 'always an idempotency key'],
     ]),
   ],
 ];

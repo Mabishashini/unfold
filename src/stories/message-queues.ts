@@ -124,6 +124,7 @@ const SCENES: Scene[] = [
         card(192, 116, 146, ['order 7 seen?', 'yes', 'skip'], show(s, 3), 'lav'),
         s > 5 && tag(s, 5, 180, 250, 'Charged once', 18),
       ),
+    'idem',
   ],
   [
     '',
@@ -194,7 +195,7 @@ const SCENES: Scene[] = [
             txt(46, Number(y) + 5, String(n), 15),
             `<rect x="80" y="${Number(y) - 24}" width="172" height="48" rx="18" fill="var(--card)"/>`,
             ['paid', 'sent', 'got it'].map((t, k) =>
-              node(222 - k * 54, Number(y), t, { c: String(c), w: 50, h: 32, z: 12, o: show(s, 0.4 + k * 0.9 + i * 0.2) }),
+              node(222 - k * 54, Number(y), t, { c: String(c), w: 51, h: 32, z: 13, o: show(s, 0.4 + k * 0.9 + i * 0.2) }),
             ),
             wire([254, Number(y)], [282, Number(y)]),
             node(314, Number(y), `W${i + 1}`, { c: 'sky', w: 56, h: 40 }),
@@ -202,18 +203,19 @@ const SCENES: Scene[] = [
         ),
         fade(s, 4.6, 180, 318, 'Paid always comes before sent', 16),
       ),
+    'event-log',
   ],
   [
     'Recap',
     10,
     'In an interview, use a queue for work the user does not need to wait for. Then say what happens on failure.',
     recap([
-      ['Queue', 'answer now, work later'],
-      ['Spikes', 'wait, instead of break'],
-      ['Done signal', 'or it is sent again'],
-      ['Repeat-safe', 'it may come twice'],
-      ['Dead letters', 'where bad ones go'],
-      ['Pub/sub', 'everyone gets a copy'],
+      ['Use it when', 'nobody has to wait for it'],
+      ['Say “done”', 'after the work, not before'],
+      ['Expect repeats', 'make work safe to redo'],
+      ['Bad messages', 'move aside, set an alert'],
+      ['Order', 'only inside one partition'],
+      ['Growing queue', 'add workers'],
     ]),
   ],
 ];

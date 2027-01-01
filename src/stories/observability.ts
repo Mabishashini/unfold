@@ -28,6 +28,7 @@ const SCENES: Scene[] = [
         node(180, 44, 'Checkout is slow!', { c: 'peach', w: 200 }),
         range(20).map((i) => node(52 + (i % 5) * 64, 116 + Math.floor(i / 5) * 48, '?', { c: Math.floor(s * 4) % 20 === i ? 'hot' : 'card', w: 52, h: 36 })),
       ),
+    'microservices',
   ],
   [
     'Three kinds of clues',
@@ -135,6 +136,7 @@ const SCENES: Scene[] = [
         fade(s, 5.4, 180, 288, 'Almost gone? Fix before adding more', 16),
       );
     },
+    'estimate',
   ],
   [
     '',
@@ -155,12 +157,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, end your design with this: what you would measure, and what would wake you up at night.',
     recap([
-      ['Metrics', 'that it broke, and when'],
-      ['Traces', 'where it is slow'],
-      ['Logs', 'why it happened'],
-      ['Golden signals', 'four to start with'],
-      ['Alerts', 'only what users feel'],
-      ['SLO', 'how good is enough'],
+      ['Start at', 'the metric: since when?'],
+      ['Then', 'the trace: which step?'],
+      ['Then', 'the log: why?'],
+      ['Join them', 'one trace id everywhere'],
+      ['Wake people', 'only if users feel it'],
+      ['To save money', 'keep errors, sample rest'],
     ]),
   ],
 ];

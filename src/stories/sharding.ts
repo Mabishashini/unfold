@@ -39,6 +39,7 @@ const SCENES: Scene[] = [
         base(s, 'Router', ['A - H', 'I - P', 'Q - Z']),
         ['Asha', 'Meena', 'Ravi'].map((n, i) => trip(s, 0.6 + i * 2, [A, R, [X[i], Y + 6]], n, 1, 0.7)),
       ),
+    'unique-ids',
   ],
   [
     'Choosing who goes where',
@@ -68,6 +69,7 @@ const SCENES: Scene[] = [
         rain(s, 0.4, 70, 0.1, R, [X[2], Y + 6], 8),
         s > 3 && fade(s, 3, 180, 330, 'It is March, so every write goes here', 15, ALERT),
       ),
+    'geo',
   ],
   [
     '',
@@ -163,12 +165,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, say your shard key out loud, then check it: is it even, and do your main queries have it?',
     recap([
-      ['Shard key', 'decides where rows go'],
-      ['Range', 'easy ranges, hot end'],
-      ['Hash', 'even, ranges are hard'],
-      ['Hot shard', 'one gets too much'],
-      ['Scatter-gather', 'asks every shard'],
-      ['Shard late', 'try easier steps first'],
+      ['Before sharding', 'index, cache, replicas'],
+      ['Pick a key', 'your main queries have'],
+      ['By range', 'new data lands together'],
+      ['By hash', 'ranges ask every shard'],
+      ['One star user', 'can still fill one shard'],
+      ['Keep together', 'what you join together'],
     ]),
   ],
 ];

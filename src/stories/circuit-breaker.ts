@@ -34,7 +34,7 @@ const SCENES: Scene[] = [
         srv(58, 122, s, 'ok', 'Orders', 1, 'lav'),
         srv(302, 122, s, s > 1.6 ? 'stress' : 'ok', 'Payments'),
         trip(s, 0.3, [A, B], 'pay', 0, 0.9),
-        range(4).map((i) => s > 2 + i * 0.7 && node(mix(110, 220, i / 3), 164, 'pay', { c: 'hot', w: 44, h: 26, z: 12 })),
+        range(4).map((i) => s > 2 + i * 0.7 && node(mix(110, 220, i / 3), 164, 'pay', { c: 'hot', w: 44, h: 26, z: 13 })),
         fade(s, 4.6, 180, 290, 'Everyone is waiting', 17, ALERT),
       ),
   ],
@@ -53,6 +53,7 @@ const SCENES: Scene[] = [
         s > 5.6 && tag(s, 5.6, 180, 270, 'One slow part, all of it down', 16),
       );
     },
+    'microservices',
   ],
   [
     '',
@@ -165,18 +166,19 @@ const SCENES: Scene[] = [
         ].map(([a, b], i) => node(180, 70 + i * 86, a, { c: ['peach', 'butter', 'mint'][i], w: 270, h: 66, sub: b, z: 17, o: show(s, 0.4 + i * 1.3) })),
         fade(s, 4.8, 180, 318, 'A common place to start', 15),
       ),
+    'observe',
   ],
   [
     'Recap',
     10,
     'In an interview, for every call to another service, say the timeout, the breaker and what users see instead.',
     recap([
-      ['Timeout', 'never wait forever'],
-      ['Closed', 'calls go through'],
-      ['Open', 'fail fast, let it rest'],
-      ['Half-open', 'one test call'],
-      ['Fallback', 'something, not nothing'],
-      ['Bulkhead', 'separate slots'],
+      ['Slow is worse', 'than failing at once'],
+      ['Every call', 'needs a timeout'],
+      ['Breaker opens', 'so the other side can rest'],
+      ['One test call', 'decides if it may close'],
+      ['Users see', 'an older or simpler answer'],
+      ['Own slots', 'one slow part, not all'],
     ]),
   ],
 ];

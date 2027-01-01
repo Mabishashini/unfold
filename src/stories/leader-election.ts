@@ -1,6 +1,6 @@
 import { term } from '../content/terms';
-import { recap, show, srv, tag, txt, type Mood, type Point, type Scene, type Story } from '../draw';
-import { ALERT, dot, fade, J, node, range, trip, wire } from './kit';
+import { recap, srv, tag, txt, type Mood, type Point, type Scene, type Story } from '../draw';
+import { ALERT, bar, dot, fade, grow, J, node, range, trip, wire } from './kit';
 
 /** Three servers in a triangle, or five in a ring. */
 const P3: Point[] = [
@@ -96,28 +96,58 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    8.5,
-    'What if two ask at the same moment? Votes split, and nobody wins. So each waits a random time before it asks.',
-    (s) =>
-      J(
-        node(180, 40, 'Both ask at once', { c: 'peach', w: 180, o: s < 4 ? 1 : 0.4 }),
-        txt(180, 84, '2 votes, 2 votes, no winner', 15, ALERT),
-        range(4).map((i) => {
-          const w = [3.1, 1.2, 2.4, 3.6][i],
-            k = Math.max(0, Math.min(1, (s - 3) / w)),
-            y = 124 + i * 42,
-            first = i === 1 && s > 4.2;
-          return (
-            s > 2.6 &&
-            J(
-              txt(50, y + 17, `Server ${i + 1}`, 14),
-              `<rect x="96" y="${y}" width="230" height="26" rx="10" fill="var(--card)"/><rect x="96" y="${y}" width="${230 * Math.min(k, s > 4.2 ? 1.2 / w + 0.001 : 1)}" height="26" rx="10" fill="var(--${i === 1 ? 'hot' : 'lav'})"/>`,
-              first && txt(211, y + 18, 'asks first', 14),
-            )
-          );
-        }),
-        fade(s, 5.2, 180, 318, 'One is almost always first', 16),
-      ),
+    11.5,
+    'What if both ask at once? Each votes for itself: one vote each, and nobody has 2 of 3. So each waits a random time, then asks again.',
+    (s) => {
+      const again = s > 4.8;
+      const asks = s > 6.4;
+      const won = s > 9.2;
+      const wait = (i: number, k: number) =>
+        again &&
+        !won &&
+        J(
+          bar(P3[i][0] - 54, 292, 108, 16, 'card'),
+          bar(P3[i][0] - 54, 292, 108 * k, 16, 'hot'),
+          txt(P3[i][0], 330, i === 1 && asks ? 'asks first' : 'waiting', 14),
+        );
+      const label = (i: number) => (!again ? 'Candidate' : i === 1 ? (won ? 'New leader' : asks ? 'Candidate' : 'Follower') : 'Follower');
+      const colour = (i: number) => (!again ? 'butter' : i === 1 ? (won ? 'lav' : asks ? 'butter' : 'sky') : 'sky');
+      return J(
+        links(),
+        box(s, 0, '', 'sky', 'dead'),
+        box(s, 1, label(1), colour(1)),
+        box(s, 2, label(2), colour(2)),
+        trip(
+          s,
+          0.5,
+          [
+            [112, 200],
+            [248, 200],
+          ],
+          'vote?',
+          0,
+          1.2,
+        ),
+        trip(
+          s,
+          0.5,
+          [
+            [248, 232],
+            [112, 232],
+          ],
+          'vote?',
+          0,
+          1.2,
+        ),
+        s > 2 && !again && [1, 2].map((i) => txt(P3[i][0], 300, '1 vote', 17)),
+        s > 2.4 && !again && tag(s, 2.4, 180, 146, 'No winner', 17),
+        wait(1, grow(s, 4.8, 6.4)),
+        wait(2, 0.45 * grow(s, 4.8, 6.4)),
+        trip(s, 6.5, [E[4], E[5]], 'vote?', 0, 1.2),
+        trip(s, 7.9, [E[5], E[4]], 'yes', 1, 1.2),
+        s > 9.2 && tag(s, 9.2, 180, 316, '2 of 3 votes', 18),
+      );
+    },
   ],
   [
     'Avoiding two leaders',
@@ -141,23 +171,27 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    8.5,
-    'Why an odd number? Three servers survive one failure. Four also survive only one. Five survive two.',
-    (s) =>
-      J(
-        [
-          [3, 1],
-          [4, 1],
-          [5, 2],
-        ].map(([n, f], i) => {
-          const y = 74 + i * 86,
-            on = show(s, 0.4 + i * 1.6);
-          return `<g opacity="${on}">${range(n)
-            .map((k) => dot(50 + k * 38, y, 14, k < f ? '#e6c3d4' : '#b59be8'))
-            .join('')}${txt(294, y + 6, `survives ${f}`, 17)}</g>`;
+    10,
+    'Why an odd number? Most of 3 is 2, but most of 4 is 3. So a fourth server does not let you lose one more.',
+    (s) => {
+      const down = s > 5.6 ? 2 : s > 2.6 ? 1 : 0;
+      return J(
+        txt(180, 42, ['All are running', 'One fails', 'Two fail'][down], 19, down ? ALERT : ''),
+        txt(304, 74, '', 14),
+        [3, 4, 5].map((n, i) => {
+          const y = 104 + i * 88;
+          const need = Math.floor(n / 2) + 1;
+          const works = n - down >= need;
+          return J(
+            range(n).map((k) => dot(28 + k * 34, y, 14, k < down ? '#e6c3d4' : '#b59be8')),
+            range(down).map((k) => `<path d="M${22 + k * 34} ${y - 6}l12 12m0 -12l-12 12" stroke="#a83a74" stroke-width="3" stroke-linecap="round"/>`),
+            txt(222, y + 5, `needs ${need}`, 16),
+            node(304, y, works ? 'works' : 'stops', { c: works ? 'mint' : 'peach', w: 84, h: 44 }),
+          );
         }),
-        fade(s, 5.6, 180, 318, 'More than half must be alive', 16),
-      ),
+        fade(s, 7.2, 180, 340, 'Four is no safer than three', 16),
+      );
+    },
   ],
   [
     '',
@@ -175,6 +209,7 @@ const SCENES: Scene[] = [
         trip(s, 2.4, [E[1], E[0]], 'ok', 0, 1),
         s > 3.8 && tag(s, 3.8, 180, 312, '2 of 3 have it, so it counts', 16),
       ),
+    'cap',
   ],
   [
     '',
@@ -213,18 +248,19 @@ const SCENES: Scene[] = [
         ),
         fade(s, 4.4, 180, 336, 'Must renew it, or someone else leads', 14),
       ),
+    'dist-locks',
   ],
   [
     'Recap',
     10,
-    'In an interview, say what happens when the leader dies, and how you make sure there are never two.',
+    'In an interview, say what happens when the leader dies, and why an old leader that wakes up can do no harm.',
     recap([
-      ['Leader', 'one does the work'],
-      ['Heartbeat', 'I am still here'],
-      ['Majority', 'more than half agree'],
-      ['Random wait', 'avoids split votes'],
-      ['Term', 'old leaders step down'],
-      ['Tools', 'use etcd, not your own'],
+      ['Silence', 'may be a crash, or network'],
+      ['To win', 'more than half of all'],
+      ['Random wait', 'so two do not tie'],
+      ['Old leader', 'lower term, nobody obeys'],
+      ['Group size', '3 or 5, not 4'],
+      ['In real life', 'use etcd or ZooKeeper'],
     ]),
   ],
 ];

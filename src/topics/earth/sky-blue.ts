@@ -16,12 +16,12 @@ const sun = (x: number, y: number, r = 26) => dot(x, y, r, '#f5c95e') + dot(x, y
 const SCENES: Scene[] = [
   [
     'White light',
-    8,
+    6.2,
     'Sunlight looks white. But it is all the colours of the rainbow, travelling together.',
     (s) =>
       J(
         sun(50, 180, 30),
-        shape('M84 180H168', 'none', { line: '#fff', w: 12 }),
+        shape(`M84 180H${84 + 84 * seg(s, 0, 0.8)}`, 'none', { line: '#fff', w: 12 }),
         shape('M190 130L236 224H144Z', 'sky'),
         RAINBOW.map((c, i) =>
           shape(`M214 ${172 + i * 5}L${214 + 130 * clamp(seg(s, 0.8, 2.4))} ${172 + i * 5 + (i * 15 - 42) * clamp(seg(s, 0.8, 2.4))}`, 'none', {
@@ -41,20 +41,22 @@ const SCENES: Scene[] = [
         txt(56, 125, 'Red', 18),
         wave(100, 119, 230, 62, RAINBOW[0], s, clamp(s / 1.5)),
         s > 2 && txt(56, 231, 'Blue', 18),
-        s > 2 && wave(100, 225, 230, 38, RAINBOW[4], s, clamp((s - 2) / 1.5)),
+        s > 2 && wave(100, 225, 230, 43, RAINBOW[4], s, clamp((s - 2) / 1.5)),
       ),
   ],
   [
     'The air gets in the way',
-    11,
-    'The gases in the air are tiny. They hardly touch long red waves, but they bounce short blue ones in every direction.',
+    9.3,
+    'Gas molecules in the air are tiny. They let most long red waves pass, but bounce short blue ones far more, in every direction.',
     (s) => {
-      const k = (a: number) => seg(s % 4.5, a, a + 1.6);
+      // Plays twice, then rests.
+      const t = s < 4.5 ? s : s - 4.5;
+      const k = (a: number) => seg(t, a, a + 1.6);
       return J(
         range(9).map((i) => dot(140 + (i % 3) * 46, 84 + Math.floor(i / 3) * 84 + (i % 2) * 14, 9, '#b9a0f0')),
         txt(40, 50, 'Sunlight', 16, 'text-anchor:start'),
         shape(`M20 90H${20 + 320 * k(0)}`, 'none', { line: RAINBOW[0], w: 5 }),
-        shape(`M20 196H${20 + 116 * clamp(k(0) * 2)}`, 'none', { line: RAINBOW[4], w: 5 }),
+        shape(`M20 182H${20 + 106 * clamp(k(0) * 2)}`, 'none', { line: RAINBOW[4], w: 5 }),
         range(8).map((i) => {
           const t = (i * Math.PI) / 4 + 0.3;
           const r = 84 * k(1);
@@ -72,7 +74,7 @@ const SCENES: Scene[] = [
   ],
   [
     'So we see blue',
-    9,
+    7,
     'Look anywhere in the sky, and some of that bounced blue light reaches your eyes.',
     (s) =>
       J(
@@ -80,34 +82,44 @@ const SCENES: Scene[] = [
         shape('M0 250H360V360H0Z', 'mint'),
         sun(300, 56, 24),
         person(180, 200, '', 'peach', 0.9),
-        [60, 130, 220, 290].map(
-          (x, i) =>
-            s > 1.5 + i * 0.6 &&
-            shape(`M${x} ${110 + (i % 2) * 24}L${180 + (x - 180) * 0.22} 196`, 'none', { line: RAINBOW[4], w: 3, more: 'stroke-dasharray="7 7"' }),
-        ),
+        [60, 130, 220, 290].map((x, i) => {
+          const k = seg(s, 0.5 + i * 0.8, 1.6 + i * 0.8);
+          const y = 110 + (i % 2) * 24;
+          return (
+            k > 0 && shape(`M${x} ${y}L${x + (180 - x) * 0.78 * k} ${y + (196 - y) * k}`, 'none', { line: RAINBOW[4], w: 3, more: 'stroke-dasharray="7 7"' })
+          );
+        }),
         s > 4.5 && tag(s, 4.5, 180, 320, 'Blue from every side', 18),
       ),
   ],
   [
     'Then why a red sunset?',
-    10,
+    8.2,
     'In the evening, sunlight crosses much more air. Most of the blue is bounced away before it reaches you. Red is left.',
     (s) => {
-      const noon = clamp((s - 0.5) / 2);
-      const evening = clamp((s - 3) / 3);
-      const ray = (x: number, y: number, k: number) => shape(`M${x} ${y}L${x + (180 - x) * k} ${y + (288 - y) * k}`, 'none', { line: '#f0c330', w: 5 });
+      const noon = clamp((s - 0.4) / 1.6);
+      const end = 26 + 146 * clamp((s - 2.8) / 2.8);
+      // The evening ray loses its blue step by step on its long way through the air.
+      const part = (from: number, to: number, c: string) => end > from && shape(`M${from} 216H${Math.min(end, to)}`, 'none', { line: c, w: 5 });
       return J(
-        shape('M0 360V182Q180 120 360 182V360Z', '#b9d6ff'),
-        shape('M0 360V346Q180 284 360 346V360Z', 'mint'),
-        ray(180, 44, noon),
-        ray(26, 222, evening),
-        // The last part of the evening ray has lost its blue.
-        evening > 0.5 && shape(`M103 255L${26 + 154 * evening} ${222 + 66 * evening}`, 'none', { line: RAINBOW[0], w: 5 }),
-        sun(180, 40, 18),
-        sun(20, 220, 16),
-        person(180, 284, '', 'peach', 0.42),
-        fade(s, 2.2, 262, 62, 'Noon: a short way', 15),
-        fade(s, 6, 262, 232, 'Evening: a long way', 15),
+        shape('M0 360V281.8A210 210 0 0 1 360 281.8V360Z', '#b9d6ff'),
+        shape('M33 360A150 150 0 0 1 327 360Z', 'mint'),
+        txt(180, 316, 'Earth', 16),
+        txt(322, 282, 'Air', 16),
+        shape(`M180 50V${50 + 156 * noon}`, 'none', { line: '#f0c330', w: 5 }),
+        [84, 106, 128, 150].map((x, i) => {
+          const r = 20 * clamp((end - x) / 20);
+          const up = i % 2 ? 1 : -1;
+          return r > 1 && shape(`M${x} ${216 + up * 6}l${r * 0.4} ${up * r}`, 'none', { line: RAINBOW[4], w: 3 });
+        }),
+        part(26, 84, '#f0c330'),
+        part(84, 128, RAINBOW[1]),
+        part(128, 172, RAINBOW[0]),
+        sun(180, 46, 20),
+        sun(28, 216, 16),
+        person(180, 209, '', 'peach', 0.42),
+        fade(s, 1.8, 262, 112, 'Noon: little air', 16),
+        fade(s, 5.2, 84, 166, 'Evening: far more air', 15),
       );
     },
   ],
@@ -118,7 +130,7 @@ const SCENES: Scene[] = [
     recap([
       ['Sunlight', 'every colour together'],
       ['Blue waves', 'short, bounce a lot'],
-      ['Red waves', 'long, pass through'],
+      ['Red waves', 'long, mostly pass through'],
       ['Sunset', 'more air, less blue'],
     ]),
   ],

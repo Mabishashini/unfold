@@ -98,6 +98,7 @@ const SCENES: Scene[] = [
         trip(s, 4, [P, O], 'photo', 1, 1.8),
         fade(s, 6, 160, 322, 'The link works for a few minutes', 15),
       ),
+    'public-key',
   ],
   [
     '',
@@ -118,6 +119,7 @@ const SCENES: Scene[] = [
         s > 2.6 && s < 4 && fade(s, 2.6, 200, 182, 'Failed', 14, ALERT),
         s > 5.6 && tag(s, 5.6, 180, 316, 'Joined together', 17),
       ),
+    'video',
   ],
   [
     '',
@@ -224,12 +226,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, send any photo, video or file here, keep the link in your database, and upload straight to it.',
     recap([
-      ['Object store', 'files, by unique key'],
-      ['Database', 'keeps only the link'],
-      ['Extra pieces', 'survive lost machines'],
-      ['Presigned URL', 'upload directly'],
-      ['Multipart', 'big files in parts'],
-      ['CDN', 'fast downloads'],
+      ['Files here', 'the link in your database'],
+      ['Skip your server', 'upload with a signed link'],
+      ['Big file', 'send parts, retry one'],
+      ['Keep private', 'open buckets leak data'],
+      ['Old files', 'rules make them cheaper'],
+      ['Edits often?', 'use a database instead'],
     ]),
   ],
 ];
