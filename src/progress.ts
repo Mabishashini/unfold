@@ -44,6 +44,11 @@ export function played(p: Progress, id: string, scene: number, total: number, da
   return { ...p, done: add(p.done, id), part: without(p.part), seen: without(p.seen), days: add(p.days, day), last: id };
 }
 
+/** Every story that was started, finished or not. */
+export const started = (p: Progress) => new Set([...p.done, ...Object.keys(p.seen), ...Object.keys(p.part)]);
+/** Visitors can start a few stories, and can always go back to those. */
+export const isFree = (p: Progress, id: string, limit: number) => started(p).has(id) || started(p).size < limit;
+
 /** Joins the progress of two devices. Nothing watched is ever lost, and the newer one decides where to continue. */
 export function merge(a: Progress, b: Progress): Progress {
   const [older, newer] = (a.time ?? 0) > (b.time ?? 0) ? [b, a] : [a, b];

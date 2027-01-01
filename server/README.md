@@ -6,8 +6,8 @@ It uses [Supabase](https://supabase.com), which gives a Postgres database and si
 
 1. Create a project in Supabase.
 2. Open the SQL Editor, paste all of `schema.sql` and run it.
-3. In GitHub, open Settings, Developer settings, OAuth Apps, and register a new app. The callback URL is `https://YOUR-PROJECT.supabase.co/auth/v1/callback`.
-4. In Supabase, open Authentication, Sign In / Providers, GitHub. Turn it on and paste the client ID and client secret.
+3. In Google Cloud, create a project, fill in the consent screen, and create an OAuth client of type "Web application". The authorized redirect URI is `https://YOUR-PROJECT.supabase.co/auth/v1/callback`.
+4. In Supabase, open Authentication, Sign In / Providers, Google. Turn it on and paste the client ID and client secret.
 5. In Authentication, URL Configuration, set the Site URL to the address of your site, and add the same address to the Redirect URLs.
 6. Put the project URL and the **publishable** key in `src/config.ts`. Both are public by design. Never put the secret key in this repository.
 

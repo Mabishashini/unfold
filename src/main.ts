@@ -1,11 +1,12 @@
 import './style.css';
-import { setupAccount } from './account';
+import { askToSignIn, mayWatch, setupAccount } from './account';
 import { TERMS } from './content/terms';
 import { TOPICS, type Topic } from './content/topics';
 import { QUESTIONS } from './content/questions';
 import { $, all, still } from './dom';
-import { refreshHome, setupHome, showAreaOf } from './home';
+import { refreshHome, setupHome, showAreaOf, TABS } from './home';
 import { setupInstall } from './install';
+import { setupParty } from './party';
 import { pick } from './play/break';
 import { drawMem } from './play/inside';
 import { why } from './play/why';
@@ -71,16 +72,25 @@ function readPage(hash: string): Page | null {
   if (quiz && QUESTIONS[quiz[1]]) return { story: quiz[1], step: 'interview' };
   return null;
 }
-/** Where the list was, so going back does not lose the place. */
-let homeY = 0;
+/** The tab to go back to, and where the path was, so nobody loses their place. */
+let tab = 'home';
+let pathY = 0;
 history.scrollRestoration = 'manual';
 addEventListener('scroll', () => {
-  if (!$('home').hidden) homeY = scrollY;
+  if (!$('learn').hidden) pathY = scrollY;
 });
 function route() {
   const hash = location.hash.slice(1);
-  const page = readPage(hash);
-  $('home').hidden = !!page;
+  let page = readPage(hash);
+  if (page && !mayWatch(PARENT[page.story] ?? page.story)) {
+    askToSignIn(hash, true);
+    history.replaceState(null, '', `#${tab}`);
+    page = null;
+  }
+  if (!page) tab = hash.startsWith('t-') ? 'learn' : TABS.includes(hash) ? hash : tab;
+  for (const name of TABS) $(name).hidden = !!page || name !== tab;
+  $('tabs').hidden = !!page;
+  for (const a of all('#tabs a')) a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   $('topic').hidden = !page;
   if (!page) {
     setPlay(false);
@@ -91,7 +101,7 @@ function route() {
     if (chip) {
       chip.scrollIntoView({ block: 'center' });
       if (chip.dataset.topic) openTopic(chip.dataset.topic);
-    } else scrollTo(0, homeY);
+    } else scrollTo(0, tab === 'learn' ? pathY : 0);
     return;
   }
   const { story, step } = page;
@@ -99,8 +109,8 @@ function route() {
   const parent = PARENT[story];
   document.title = `${STORIES[story].title} | Unfold`;
   $('tt').textContent = STORIES[story].title;
-  $('back').href = !watching ? `#${story}` : parent ? `#${parent}` : '#home';
-  $('back').textContent = !watching ? 'Back to the animation' : parent ? `Back to ${STORIES[parent].title.toLowerCase()}` : 'All topics';
+  $('back').href = !watching ? `#${story}` : parent ? `#${parent}` : `#${tab}`;
+  $('back').ariaLabel = !watching ? 'Back to the animation' : parent ? `Back to ${STORIES[parent].title}` : 'Close this story';
   $('qback').href = `#${story}`;
   $('steps').hidden = watching || story !== 'caching';
   all('.step').forEach((el) => (el.hidden = el.id !== `s-${step}`));
@@ -116,6 +126,7 @@ function route() {
 setupHome();
 setupInstall();
 setupPlayer();
+setupParty();
 setupQuiz();
 why();
 drawMem();
@@ -124,7 +135,7 @@ pick('stampede');
 addEventListener('hashchange', route);
 route();
 const refreshIfHome = () => {
-  if (!$('home').hidden) refreshHome();
+  if ($('topic').hidden) refreshHome();
 };
 // The app may stay open overnight, and the day changes.
 document.addEventListener('visibilitychange', refreshIfHome);

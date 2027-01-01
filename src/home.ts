@@ -1,27 +1,47 @@
 import { AREAS, type Topic } from './content/topics';
 import { letter, pickFor, streak, today, week } from './days';
 import { $, all, clock } from './dom';
-import { load, next } from './progress';
+import { flower } from './flower';
+import { badges, best, level, petals, points } from './game';
+import { load, next, started, type Progress } from './progress';
 import { length, PARENT, STORIES } from './stories';
 
-/** The home page: areas to choose from, a list of topics, and how far you are. */
+/** The three tabs: today, the learning path, and you. */
+export const TABS = ['home', 'learn', 'you'];
 const ready = (topics: Topic[]) => topics.map(([id]) => id).filter((id) => STORIES[id]);
-const inArea = (area: (typeof AREAS)[number]) => area.sections.flatMap((section) => ready(section[2]));
-const ORDER = AREAS.flatMap(inArea);
+/** The finished stories of each subject. */
+export const AREA_STORIES = AREAS.map((area) => area.sections.flatMap((section) => ready(section[2])));
+export const ORDER = AREA_STORIES.flat();
+export const DESIGNS = ready(AREAS[0].sections.at(-1)![2]);
 /** The story that comes after this one in the list. */
 export const following = (id: string) => ORDER[(ORDER.indexOf(PARENT[id] ?? id) + 1) % ORDER.length];
 
+const ROW = 96;
+/** The path swings gently from side to side. */
+const swing = (i: number) => 44 + Math.round(30 * (1 + Math.sin(i * 1.15 - 1.2)));
+const TICK = '<svg viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7.5"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>';
+
 function sectionHtml([name, color, topics]: (typeof AREAS)[number]['sections'][number]) {
-  const cards = ready(topics).map((id) => {
+  const ids = ready(topics);
+  const trail = ids
+    .slice(1)
+    .map((_, i) => {
+      const y = i * ROW + ROW / 2;
+      return `<path data-from="${ids[i]}" d="M${swing(i)} ${y}C${swing(i)} ${y + 52} ${swing(i + 1)} ${y + 44} ${swing(i + 1)} ${y + ROW}"/>`;
+    })
+    .join('');
+  const stops = ids.map((id, i) => {
     const story = STORIES[id];
-    return `<a class="card" id="t-${id}" href="#${id}"><b>${story.title}</b><span>${story.summary}</span><u data-time="${clock(length(story))}"></u></a>`;
+    return `<a class="stop" id="t-${id}" href="#${id}" style="padding-left:${swing(i) - 34}px"><i></i><span><b>${story.title}</b><small data-time="${clock(length(story))}"></small></span></a>`;
   });
   const soon = topics
     .filter(([id]) => !STORIES[id])
     .map(([id, title]) => `<button id="t-${id}" data-topic="${id}">${title}</button>`)
     .map((b, i, list) => `<span>${b}${i < list.length - 1 ? ',' : ''}</span>`);
   const line = soon.length ? `<p class="soon">Coming soon: ${soon.join(' ')}</p>` : '';
-  return `<section class="grp" style="--c:var(--${color})"><h2>${name}</h2>${cards.join('')}${line}</section>`;
+  const path = ids.length ? `<div class="path"><svg width="160" height="${ids.length * ROW}" aria-hidden="true">${trail}</svg>${stops.join('')}</div>` : '';
+  return `<section class="grp" style="--c:var(--${color})"><h2>${name}${ids.length ? `<em data-ids="${ids.join(' ')}"></em>` : ''}</h2>${path}${line}</section>`;
 }
 
 export function showArea(id: string) {
@@ -39,44 +59,90 @@ export function showAreaOf(topic: string) {
   if (area) showArea(area.id);
 }
 
-/** The concept of the day, and the streak it helps to keep. */
-function refreshToday(days: string[]) {
+/** The streak flower, the concept of the day and the next story. */
+function refreshToday(p: Progress) {
   const now = today();
   const id = pickFor(now, ORDER);
-  const done = days.includes(now);
-  const count = streak(days, now);
+  const done = p.days.includes(now);
+  const days = streak(p.days, now);
+  // After a full flower, the next petal starts a new one.
+  const open = done ? petals(days) : petals(days) % 7;
+  $('st-f').innerHTML = flower(open, { size: 232, label: String(days), wait: !done });
+  $('st-n').textContent = days ? `${days}-day streak` : p.days.length ? 'Start a new flower' : 'Open your first petal';
+  $('st-p').textContent = done
+    ? open === 7
+      ? 'Full flower! A new one starts tomorrow.'
+      : 'Today’s petal is open. See you tomorrow.'
+    : days
+      ? 'Finish one story to open today’s petal'
+      : 'Finish one story a day, and a petal opens each time';
+
+  $('hello').hidden = p.days.length > 0;
   $('today').href = `#${id}`;
   $('today-t').textContent = STORIES[id].title;
   $('today-s').textContent = STORIES[id].summary;
-  $('today-c').textContent = clock(length(STORIES[id]));
-  $('streak').hidden = !days.length;
-  $('st-n').textContent = count ? `${count}-day streak` : 'Start a new streak';
-  $('st-p').textContent = done ? 'Done for today' : count ? 'Finish any story today to keep it' : 'Finish any story today';
-  $('st-d').innerHTML = week(now)
-    .map((day) => `<i class="${days.includes(day) ? 'on' : ''}${day === now ? ' now' : ''}">${letter(day)}</i>`)
+  $('today-c').textContent = p.done.includes(id) ? 'Watched' : clock(length(STORIES[id]));
+
+  const offer = next(p, ORDER);
+  $('p-next').hidden = !offer || offer.id === id;
+  if (offer) {
+    $('p-next').href = `#${offer.id}`;
+    $('p-kind').textContent = offer.resume ? 'Continue where you stopped' : 'Next on your path';
+    $('p-name').textContent = STORIES[offer.id].title;
+  }
+}
+
+function refreshPath(p: Progress) {
+  const begun = started(p);
+  const current = next(p, ORDER)?.id;
+  for (const id of ORDER) {
+    const el = $(`t-${id}`);
+    const done = p.done.includes(id);
+    el.classList.toggle('done', done);
+    el.classList.toggle('now', id === current);
+    el.querySelector('i').innerHTML = done ? TICK : PLAY;
+    const time = el.querySelector('small');
+    time.textContent = done ? 'Watched' : id === current ? (begun.has(id) ? 'Continue' : 'Start here') : begun.has(id) ? 'Started' : time.dataset.time;
+  }
+  for (const line of all('.path path')) line.classList.toggle('done', p.done.includes(line.dataset.from));
+  for (const el of all('.grp em')) {
+    const ids = el.dataset.ids.split(' ');
+    el.textContent = `${ids.filter((id: string) => p.done.includes(id)).length} of ${ids.length}`;
+  }
+}
+
+function refreshYou(p: Progress) {
+  const now = today();
+  const score = points(p);
+  const { number, name, next: up, left, part } = level(score);
+  const watched = ORDER.filter((id) => p.done.includes(id)).length;
+  $('y-level').textContent = `Level ${number}: ${name}`;
+  $('y-points').textContent = up ? `${score} points. ${left} more to ${up}` : `${score} points. That is the top level`;
+  $('y-bar').style.width = `${part * 100}%`;
+  $('y-stats').innerHTML = [
+    [streak(p.days, now), 'day streak'],
+    [best(p.days), 'best streak'],
+    [`${watched}/${ORDER.length}`, 'stories'],
+  ]
+    .map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`)
+    .join('');
+  $('y-week').innerHTML = week(now)
+    .map((day) => `<i class="${p.days.includes(day) ? 'on' : ''}${day === now ? ' now' : ''}">${letter(day)}</i>`)
+    .join('');
+  $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
+    .map(
+      (b) =>
+        `<li class="${b.got ? 'got' : ''}">${flower(b.got ? b.petals : 0, { size: 84, color: b.color, of: b.petals })}<b>${b.name}</b><span>${b.got ? 'You have it' : b.how}</span></li>`,
+    )
     .join('');
 }
 
-/** The concept of the day, ticks, the progress line and the suggestion. Call it each time the home page opens. */
+/** Brings every tab up to date. Call it each time one of them opens. */
 export function refreshHome() {
-  const progress = load();
-  refreshToday(progress.days);
-  for (const id of ORDER) {
-    const el = $(`t-${id}`).querySelector('u');
-    const done = progress.done.includes(id);
-    el.textContent = done ? 'Watched' : el.dataset.time;
-    el.classList.toggle('done', done);
-  }
-  const count = ORDER.filter((id) => progress.done.includes(id)).length;
-  const offer = next(progress, ORDER);
-  $('progress').hidden = !progress.last;
-  $('p-count').textContent = count === ORDER.length ? `You have watched all ${count}` : `${count} of ${ORDER.length} watched`;
-  $('p-bar').style.width = `${(count / ORDER.length) * 100}%`;
-  $('p-next').hidden = !offer;
-  if (offer) {
-    $('p-next').href = `#${offer.id}`;
-    $('p-next').textContent = `${offer.resume ? 'Continue' : 'Next'}: ${STORIES[offer.id].title}`;
-  }
+  const p = load();
+  refreshToday(p);
+  refreshPath(p);
+  refreshYou(p);
 }
 
 export function setupHome() {

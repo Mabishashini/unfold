@@ -1,7 +1,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { SERVER_KEY, SERVER_URL, SIGN_IN } from './config';
+import { FREE_STORIES, SERVER_KEY, SERVER_URL, SIGN_IN } from './config';
 import { $ } from './dom';
-import { empty, load, merge, onSave, parse, replace } from './progress';
+import { empty, isFree, load, merge, onSave, parse, replace } from './progress';
 
 /**
  * Signing in, and keeping progress the same on every device.
@@ -9,6 +9,8 @@ import { empty, load, merge, onSave, parse, replace } from './progress';
  */
 const AUTH = 'unfold-auth';
 const OWNER = 'unfold-owner';
+/** The story someone wanted when they were asked to sign in. */
+const WANTED = 'unfold-wanted';
 const LATER = 4000;
 let client: SupabaseClient | undefined;
 let user: User | null = null;
@@ -66,6 +68,26 @@ async function trySync() {
     say('Could not reach the server. Your progress is safe on this device and will be saved later.');
   }
   refresh();
+}
+
+/** True also while offline, when the session cannot be checked yet. */
+const signedIn = () => !!user || !!store.get(AUTH);
+/** False when this story needs an account first. */
+export const mayWatch = (story: string) => !SERVER_URL || !SERVER_KEY || signedIn() || isFree(load(), story, FREE_STORIES);
+/** True when signing in would help this visitor keep what they have. */
+export const canSignIn = () => !!SERVER_URL && !!SERVER_KEY && !signedIn();
+
+/** Asks for an account, and remembers which page to open afterwards. */
+export function askToSignIn(page = '', limit = false) {
+  store.set(WANTED, page);
+  say('');
+  show();
+  if (limit) {
+    $('a-h').textContent = `You have tried ${FREE_STORIES} stories`;
+    $('a-p').textContent =
+      'Sign in to watch the rest. It is free, and your streak and watched stories come with you. We save your name, picture, email address and what you watched.';
+  }
+  if (!$('acc').open) $('acc').showModal();
 }
 
 const say = (text: string) => ($('a-say').textContent = text);
@@ -126,14 +148,11 @@ export async function setupAccount(onChange: () => void) {
   $('account').hidden = false;
   $('a-in').innerHTML = SIGN_IN.map(({ id, name }) => `<button class="btn go" data-provider="${id}">Continue with ${name}</button>`).join('');
   show();
-  $('account').onclick = () => {
-    say('');
-    $('acc').showModal();
-  };
+  $('account').onclick = () => askToSignIn();
   $('a-x').onclick = () => $('acc').close();
   $('acc').onclick = (e: MouseEvent) => {
     const button = (e.target as HTMLElement).closest<HTMLElement>('[data-provider]');
-    if (button) signIn(button.dataset.provider as 'github');
+    if (button) signIn(button.dataset.provider as 'google');
     if (e.target === $('acc')) $('acc').close();
   };
   $('a-leave').onclick = signOut;
@@ -155,6 +174,8 @@ export async function setupAccount(onChange: () => void) {
   }
   show();
   if (!user) return;
+  const wanted = store.get(WANTED);
+  store.set(WANTED, '');
   onSave(() => {
     if (user && !timer) timer = window.setTimeout(trySync, LATER);
   });
@@ -164,4 +185,5 @@ export async function setupAccount(onChange: () => void) {
     if (document.visibilityState === 'visible' || timer) trySync();
   });
   await trySync();
+  if (back.has('code') && wanted) location.hash = wanted;
 }

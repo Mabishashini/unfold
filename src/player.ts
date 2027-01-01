@@ -1,8 +1,10 @@
 import { CACHING_WORDS } from './content/caching-words';
 import { $, all, clock, still } from './dom';
 import { clamp, ease, seg, type Scene } from './draw';
-import { today } from './days';
+import { askToSignIn, canSignIn } from './account';
+import { streak, today } from './days';
 import { following } from './home';
+import { celebrate } from './party';
 import { load, played, save, visit } from './progress';
 import { PARENT, readTime, STORIES } from './stories';
 
@@ -60,7 +62,7 @@ export function open(story: string) {
   const next = following(story);
   const both = `<a class="btn go" href="${quiz}">Interview questions</a><a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
   const extras = more.filter(([href]) => href !== quiz && href !== `#${next}`);
-  $('end').innerHTML = $('onward').innerHTML = both;
+  $('end-b').innerHTML = $('onward').innerHTML = both;
   $('more').hidden = !extras.length;
   $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${label}</a>`).join('');
   $('words').hidden = story !== 'caching-deep';
@@ -94,10 +96,18 @@ function draw() {
     markCurrent(i);
     save(visit(load(), id, i, scenes.length));
   }
+  if (atEnd() && $('end').hidden) offerAccount();
   $('end').hidden = !atEnd();
   $('cap').hidden = atEnd();
   $('bar').value = at;
   $('clock').textContent = `${clock(at)} / ${clock(total)}`;
+}
+
+/** At the end of a story, visitors can save their streak. It is only an offer. */
+function offerAccount() {
+  const days = streak(load().days, today());
+  $('keep').hidden = !canSignIn() || !days;
+  $('keep').textContent = `Sign in to keep your ${days}-day streak`;
 }
 
 /** One chapter of the transcript: its captions as plain text, plus the lines of the recap. */
@@ -137,7 +147,17 @@ function keepMarks(el: HTMLElement) {
 }
 
 /** Counts scene `i` as watched, because it has just played to its end. */
-const finish = (i: number) => save(played(load(), id, i, scenes.length, today()));
+function finish(i: number) {
+  const before = load();
+  const after = played(before, id, i, scenes.length, today());
+  save(after);
+  const gained = after.done.length > before.done.length || after.days.length > before.days.length;
+  if (!gained) return;
+  const story = id;
+  setTimeout(() => {
+    if (story === id && !$('topic').hidden) celebrate(before, after, story);
+  }, 700);
+}
 const label = () => (atEnd() ? 'Replay' : at >= holdAt(at) ? 'Go on' : 'Play');
 
 export function setPlay(on: boolean) {
@@ -194,6 +214,7 @@ function setRate(value: number) {
 }
 
 export function setupPlayer() {
+  $('keep').onclick = () => askToSignIn(id);
   $('bar').oninput = () => seek(+$('bar').value);
   $('playb').onclick = $('film').onclick = () => setPlay(!playing);
   // Fast readers can tap the words to start the picture straight away.

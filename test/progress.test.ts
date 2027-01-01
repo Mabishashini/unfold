@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AREAS, TOPICS } from '../src/content/topics';
-import { empty, merge, next, parse, played, visit } from '../src/progress';
+import { empty, isFree, merge, next, parse, played, visit } from '../src/progress';
 
 describe('progress', () => {
   const day = '2027-01-01';
@@ -66,4 +66,11 @@ it('no two topics or areas share an id', () => {
   const topics = TOPICS.flatMap((section) => section[2]).map(([id]) => id);
   expect(new Set(topics).size).toBe(topics.length);
   expect(new Set(AREAS.map((a) => a.id)).size).toBe(AREAS.length);
+});
+
+it('visitors can start three stories, and return to those, before signing in', () => {
+  const p = { ...empty(), done: ['a'], seen: { b: [0] }, part: { b: 2, c: 1 } };
+  expect(isFree({ ...empty(), done: ['a'] }, 'z', 3)).toBe(true);
+  expect(isFree(p, 'b', 3)).toBe(true);
+  expect(isFree(p, 'z', 3)).toBe(false);
 });
