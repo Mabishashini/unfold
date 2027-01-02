@@ -1,5 +1,6 @@
 import type { Check } from './checks';
 import { $, still } from './dom';
+import { DONE, face, NEXT, PAUSE, PLAY, REPLAY } from './icons';
 import { paint } from './film';
 import { today } from './days';
 import { celebrate } from './party';
@@ -49,7 +50,7 @@ function progress() {
 }
 
 function ask() {
-  cancelAnimationFrame(playing);
+  stop();
   const [question, answers] = list()[at];
   order = shuffled(answers.length);
   progress();
@@ -79,40 +80,69 @@ function answer(choice: number) {
   $('ck-h').textContent = ok ? ['Yes, exactly', 'Right', 'You have it', 'Correct'][at % 4] : 'Not quite';
   $('ck-w').textContent = list()[at][2];
   film(false);
-  $('ck-again').hidden = false;
-  $('ck-again').textContent = 'Show me again';
-  $('ck-next').textContent = at + 1 < list().length ? 'Next question' : 'See how you did';
+  $('ck-again').hidden = $('ck-next').hidden = false;
+  face($('ck-again'), PLAY, 'Play the scene with the answer');
+  face($('ck-next'), NEXT, at + 1 < list().length ? 'Next question' : 'Result');
   $('ck-r').hidden = false;
   $('ck-r').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   $('ck-next').focus({ preventScroll: true });
 }
 
-/** Plays the scene the question is about, here in the quiz, as often as they like. */
+/** How much of the scene has played, in seconds, and whether it is playing now. */
+let spent = 0;
+let running = false;
+/** While a scene plays there is only Pause, like in a lesson. Next comes back at the end. */
+function buttons(name: string, icon: string, next: boolean) {
+  face($('ck-again'), icon, name);
+  $('ck-next').hidden = !next;
+}
+function stop() {
+  cancelAnimationFrame(playing);
+  running = false;
+  spent = 0;
+}
+/** Plays the scene the question is about, here in the quiz, as often as they like. A second tap pauses it. */
 function again() {
   const [, seconds, , picture] = pack(story).story.scenes[list()[at][3] - 1];
+  const end = seconds - 0.02;
+  if (running) {
+    cancelAnimationFrame(playing);
+    running = false;
+    return buttons('Play', PLAY, true);
+  }
+  if (spent >= end) spent = 0;
+  const first = $('ck-film').hasAttribute('hidden');
   film(true);
-  $('ck-again').textContent = 'Play it again';
-  cancelAnimationFrame(playing);
-  const begin = performance.now();
-  const tick = (now: number) => {
-    const s = still ? seconds * 0.62 : Math.min(seconds - 0.02, (now - begin) / 1000);
-    paint($('ck-film'), picture(s));
-    if (!still && s < seconds - 0.02) playing = requestAnimationFrame(tick);
-  };
-  tick(begin);
-  $('ck-film').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+  if (still) {
+    paint($('ck-film'), picture(seconds * 0.62));
+    buttons('Play it again', REPLAY, true);
+  } else {
+    running = true;
+    buttons('Pause', PAUSE, false);
+    let last = performance.now();
+    const tick = (now: number) => {
+      spent = Math.min(end, spent + Math.max(0, now - last) / 1000);
+      last = now;
+      paint($('ck-film'), picture(spent));
+      if (spent < end) return void (playing = requestAnimationFrame(tick));
+      running = false;
+      buttons('Play it again', REPLAY, true);
+    };
+    tick(last);
+  }
+  if (first) $('ck-film').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
 }
 
 function result(total: number) {
-  cancelAnimationFrame(playing);
+  stop();
   $('ck-q').textContent = right === total ? `All ${total} right` : `${right} of ${total} right`;
   $('ck-a').innerHTML = '';
   $('ck-h').textContent = '';
-  $('ck-w').textContent = right === total ? 'You could explain this to someone now.' : 'Watch it once more, or try the quiz again.';
+  $('ck-w').textContent = '';
   film(false);
   $('ck-again').hidden = false;
-  $('ck-again').textContent = 'Try again';
-  $('ck-next').textContent = 'Done';
+  face($('ck-again'), REPLAY, 'Try again');
+  face($('ck-next'), DONE, 'Done');
 }
 
 /** Opens the quiz of a story. Answering all of it finishes the lesson. */
@@ -153,5 +183,5 @@ export function setupCheck() {
     celebrate(before, load(), story);
   };
   $('ck-x').onclick = () => $('check').close();
-  $('check').onclose = () => cancelAnimationFrame(playing);
+  $('check').onclose = stop;
 }

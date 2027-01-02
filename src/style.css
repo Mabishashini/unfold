@@ -943,14 +943,6 @@ main {
   margin: 0 0 8px;
   font-size: 1.0625rem;
 }
-#pt-x {
-  border: 0;
-  min-height: 44px;
-  padding: 0 20px;
-  background: none;
-  color: #e6cfdb;
-  cursor: pointer;
-}
 @media (max-height: 640px) {
   #pt-f .stars {
     width: 140px;
@@ -2383,7 +2375,7 @@ dialog.full {
   margin-top: auto;
 }
 #pt-in #pt-go,
-#pt-in #pt-next {
+#pt-two {
   margin-top: auto;
 }
 #pt-in .btn {
@@ -2983,4 +2975,111 @@ body {
   border: solid var(--dim);
   border-width: 2px 2px 0 0;
   transform: rotate(45deg);
+}
+
+/* under a quiz and a celebration: a small round button and the main one, like in a lesson */
+.two {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.two[hidden] {
+  display: none;
+}
+#ck-r .two .btn,
+#pt-in .two .btn {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+#ck-r .two .btn:first-child,
+#pt-in .two .btn:first-child {
+  flex: none;
+  width: 54px;
+  padding: 0;
+}
+#pt-next {
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 8px;
+}
+#pt-next .icn {
+  margin: 0;
+}
+/* the tick or the cross on the answer says it, and this is for people who cannot see it */
+#ck-h {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#check {
+  width: 100%;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.two .btn {
+  height: 54px;
+}
+#pt-in .two #pt-next {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+#pt-next .icn {
+  flex: none;
+  width: 24px;
+}
+#pt-next span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Play is only the triangle, and Pause only two lines. The whole row can still be pressed. */
+#ctl {
+  align-items: center;
+}
+#ctl #playb,
+#ck-r .two #ck-again,
+#ck-r .two #ck-again:active {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--play);
+}
+#ctl #playb {
+  height: 54px;
+  padding: 0 64px 0 0;
+}
+#playb .icn {
+  width: 54px;
+}
+#ck-again .icn {
+  width: 36px;
+}
+:root {
+  --play: #e0578f;
+}
+:root[data-sky='night'] {
+  --play: #f7a8c8;
+}
+#ctl #againb {
+  flex: none;
+  width: 54px;
+  padding: 0;
+}
+
+#ck-next[hidden] {
+  display: none;
+}
+/* alone while a scene plays: in the middle, like in a lesson */
+#ck-r .two #ck-again:has(+ [hidden]) {
+  flex: 1;
+}
+#ck-again:has(+ [hidden]) .icn {
+  width: 54px;
 }

@@ -1,3 +1,4 @@
+import { NEXT } from './icons';
 import { canSignIn, signInButtons } from './account';
 import { $, all, still } from './dom';
 import type { Scene } from './draw';
@@ -93,6 +94,8 @@ export function setupTour(onEnd: () => void) {
   const privacy = $('a-save').cloneNode(true) as HTMLElement;
   privacy.removeAttribute('id');
   $('to-in').append(privacy);
+  $('to-go').ariaLabel = 'Next';
+  $('to-go').innerHTML = NEXT;
   $('to-go').onclick = () => show(step + 1);
   $('to-skip').onclick = () => $('tour').close();
   // Back goes one step back first.

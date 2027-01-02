@@ -3,13 +3,12 @@ import { $, all, still } from './dom';
 import { flame } from './flame';
 import { badges, cheer, dayCheer, drawing, level, points } from './game';
 import { AREA_STORIES, DESIGNS, following, ORDER, skyFolds } from './home';
-import { questionsName } from './player';
+import { DONE, face, NEXT } from './icons';
 import { FOLDS, shine, type Progress } from './progress';
 import { shower } from './shooting';
 import { constellation, gem, shape, star } from './sky';
 import { applause, chime, hush, setSound, soundOn } from './sound';
 import { title } from './library';
-import { PARENT } from './reading';
 
 const PASTELS = ['#f7a8c8', '#d5c4fb', '#f5c95e', '#fff3f7', '#c9f0df', '#cde2ff'];
 type Bit = { x: number; y: number; vx: number; vy: number; turn: number; spin: number; size: number; color: string; star: boolean };
@@ -146,14 +145,12 @@ export function celebrate(before: Progress, after: Progress, story: string) {
 
   const next = following(story);
   $('pt-next').href = `#${next}`;
-  $('pt-next').textContent = `Next: ${title(next)}`;
-  $('pt-quiz').textContent = questionsName(story);
-  $('pt-quiz').href = `#${PARENT[story] ?? story}-interview`;
+  $('pt-next').innerHTML = `<span>${title(next)}</span>${NEXT}`;
 
   const show = (step: 'lesson' | 'day') => {
     $('pt-in').dataset.step = step;
     for (const el of all('#pt-in > *')) el.hidden = !(el.dataset.on ?? 'lesson day').includes(step);
-    for (const id of ['pt-next', 'pt-quiz', 'pt-x']) $(id).hidden = step === 'lesson' && newDay;
+    $('pt-two').hidden = step === 'lesson' && newDay;
     $('pt-go').hidden = step === 'day' || !newDay;
     $('party').scrollTop = 0;
   };
@@ -166,7 +163,7 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   const look = shine(after, story);
   $('pt-f').innerHTML =
     `<svg class="stars" viewBox="-50 -50 100 100" width="210" height="203" fill="none" aria-hidden="true">${look > 1 ? `<g class="fold-a">${gem(0, 0, 30, 'var(--s1)', 1)}</g>` : ''}<g class="fold-b">${gem(0, 0, 30, 'var(--s1)', look)}</g></svg>`;
-  $('pt-d').textContent = look >= FOLDS ? 'Your star shines like a diamond' : after.quiz[story] ? 'A perfect quiz makes it shine' : '';
+  $('pt-d').textContent = look < FOLDS && after.quiz[story] ? 'A perfect quiz makes it shine' : '';
   const gained = points(after) - points(before);
   const notes = gained
     ? [
@@ -217,7 +214,9 @@ export function celebrate(before: Progress, after: Progress, story: string) {
 
 export function setupParty() {
   const close = () => $('party').close();
-  for (const id of ['pt-next', 'pt-quiz']) $(id).onclick = close;
+  $('pt-next').onclick = close;
+  face($('pt-go'), NEXT, 'Continue');
+  face($('pt-x'), DONE, 'Done');
   // Done goes home, where the flame now burns. The dialog first gives back its place in the history.
   $('pt-x').onclick = () => {
     close();

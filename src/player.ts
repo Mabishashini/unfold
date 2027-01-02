@@ -4,7 +4,7 @@ import { askToSignIn, canSignIn } from './account';
 import { streak, today } from './days';
 import { following, isPrep } from './home';
 import { paint } from './film';
-import { face, NEXT, PAUSE, PLAY, REPLAY } from './icons';
+import { DONE, face, NEXT, PAUSE, PLAY, REPLAY } from './icons';
 import { celebrate } from './party';
 import { load, missing, played, save, visit, type Progress } from './progress';
 import { CATALOG, fetchSoon, hasCheck, pack, title } from './library';
@@ -203,7 +203,7 @@ function raise() {
   const main = $('end-b').querySelector('.go, .lock') as HTMLElement;
   if (main instanceof HTMLAnchorElement) {
     main.ariaLabel = main.textContent;
-    main.textContent = 'Next lesson';
+    main.innerHTML = NEXT;
   }
   $('slot').replaceChildren(main);
 }
@@ -211,17 +211,17 @@ function raise() {
 function drawNext() {
   const next = following(id);
   const done = load().done.includes(id);
-  const onward = `<a class="btn${done ? ' go' : ''}" href="#${next}">Next: ${title(next)}</a>`;
+  const onward = `<a class="btn${done ? ' go' : ''}" href="#${next}">${title(next)}</a>`;
   const questions = (main: string) => `<a class="btn${main}" href="#${PARENT[id] ?? id}-interview">${questionsName(id)}</a>`;
   const gap = hasCheck(id) && missing(load(), id, scenes.length);
   const ask = !hasCheck(id)
     ? ''
     : gap
-      ? `<button class="btn lock" data-miss="${gap.first}">${LOCK}Quiz: ${gap.left} ${gap.left === 1 ? 'scene' : 'scenes'} left</button>`
-      : `<button class="btn${done ? '' : ' go'}" data-check>${done ? 'Quiz again' : 'Quick quiz'}</button>`;
+      ? `<button class="btn lock" data-miss="${gap.first}" aria-label="Quiz, ${gap.left} ${gap.left === 1 ? 'scene' : 'scenes'} left">${LOCK}Quiz</button>`
+      : `<button class="btn${done ? '' : ' go'}" data-check>Quiz</button>`;
   // One pink button: the quiz while it is open, and the next story after that.
   if (won?.story === id) {
-    $('end-b').innerHTML = '<button class="btn go" data-won>Finish</button>';
+    $('end-b').innerHTML = `<button class="btn go" data-won aria-label="Finish">${DONE}</button>`;
     return raise();
   }
   $('end-b').innerHTML = done ? onward + (ask || questions('')) : (ask || questions(' go')) + onward;

@@ -327,8 +327,10 @@
           <b id="ck-h"></b>
           <p id="ck-w"></p>
           <svg id="ck-film" viewBox="0 0 360 360" role="img" aria-label="The scene this question is about" hidden></svg>
-          <button class="btn" id="ck-again">Show me again</button>
-          <button class="btn go" id="ck-next"></button>
+          <div class="two">
+            <button class="btn" id="ck-again"></button>
+            <button class="btn go" id="ck-next"></button>
+          </div>
         </div>
       </div>
     </dialog>
@@ -350,10 +352,11 @@
 
         <b id="pt-d"></b>
         <div id="pt-n" data-on="lesson"></div>
-        <button class="btn go" id="pt-go">Continue</button>
-        <a class="btn go" id="pt-next"></a>
-        <a class="btn" id="pt-quiz">Interview questions</a>
-        <button id="pt-x">Done</button>
+        <button class="btn go" id="pt-go"></button>
+        <div class="two" id="pt-two">
+          <button class="btn" id="pt-x"></button>
+          <a class="btn go" id="pt-next"></a>
+        </div>
       </div>
     </dialog>
 
@@ -379,7 +382,7 @@
       <div id="to-pic"></div>
       <h2 id="to-h" tabindex="-1"></h2>
       <div id="to-dots" aria-hidden="true"></div>
-      <button class="btn go" id="to-go">Next</button>
+      <button class="btn go" id="to-go"></button>
       <div id="to-in" hidden>
         <p class="say" role="status"></p>
         <button class="btn" id="to-x">Skip for now</button>
