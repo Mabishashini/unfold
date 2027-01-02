@@ -49,7 +49,7 @@ export const monthName = (month: string) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en', {
     month: 'long',
     timeZone: 'UTC',
-    ...(month.slice(0, 4) === today().slice(0, 4) ? {} : { year: 'numeric' }),
+    year: 'numeric',
   });
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);

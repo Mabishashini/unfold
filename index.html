@@ -94,20 +94,13 @@
         </div>
         <div id="y-me">
           <button id="y-pic">
-            <svg id="y-rings" viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="47" />
-              <circle id="y-ring" cx="50" cy="50" r="47" pathLength="100" />
-            </svg>
             <span id="y-face"></span>
             <svg id="y-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z" /></svg>
           </button>
           <b id="y-name"></b>
           <h2 id="y-level"></h2>
-          <p>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" /></svg>
-            <span id="y-points"></span>
-          </p>
-          <ul id="y-sum"></ul>
+          <div class="track"><i id="y-bar"></i></div>
+          <span id="y-points"></span>
         </div>
         <div id="y-stats">
           <div><b id="y-now"></b><span>day streak</span></div>
@@ -404,12 +397,23 @@
         <button class="btn" id="a-leave">Sign out</button>
         <button class="btn" id="a-delete">Delete my account</button>
       </div>
-      <p id="a-say" role="status"></p>
-      <button class="btn" id="a-x">Close</button>
-      <details id="a-save">
+      <p id="a-say" class="say" role="status"></p>
+      <button class="btn" id="a-x">Not now</button>
+      <details id="a-save" class="privacy">
         <summary>Privacy</summary>
         We save your name, picture, email address and progress.
       </details>
+    </dialog>
+    <dialog id="tour" aria-labelledby="to-h">
+      <button id="to-skip">Skip</button>
+      <div id="to-pic"></div>
+      <h2 id="to-h" tabindex="-1"></h2>
+      <div id="to-dots" aria-hidden="true"></div>
+      <button class="btn go" id="to-go">Next</button>
+      <div id="to-in" hidden>
+        <p class="say" role="status"></p>
+        <button class="btn" id="to-x">Skip for now</button>
+      </div>
     </dialog>
     <dialog id="faces" aria-label="Your picture">
       <div id="f-list"></div>

@@ -14,6 +14,8 @@ import { check, setupCheck } from './check';
 import { CATALOG, fetchStory, isHere, TERMS, title } from './library';
 import { setupOffline } from './offline';
 import { applySky, setupSky } from './theme';
+import { setupSparkle } from './sparkle';
+import { setupTour } from './tour';
 
 const titleOf = (id: string) => TOPICS.flatMap((section) => section[2]).find((t) => t[0] === id)?.[1];
 
@@ -168,6 +170,7 @@ function showStory({ story, step }: Page, at?: number) {
 }
 
 setupSky();
+setupSparkle();
 setupHome();
 setupInstall();
 setupOffline();
@@ -192,3 +195,4 @@ document.addEventListener('visibilitychange', () => {
   refreshIfHome();
 });
 setupAccount(refreshIfHome);
+setupTour(refreshIfHome);

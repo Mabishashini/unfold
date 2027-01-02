@@ -52,6 +52,7 @@
 }
 /* stories always play on a light screen */
 #film,
+#tour .film,
 #ck-film,
 #today-film,
 #card,
@@ -775,7 +776,7 @@ dialog .btn {
 #acc [hidden] {
   display: none;
 }
-#a-say:empty {
+.say:empty {
   display: none;
 }
 
@@ -1998,23 +1999,9 @@ main {
   outline: 3px solid var(--hotink);
   outline-offset: 4px;
 }
-#y-rings {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-  fill: none;
-  stroke-width: 5;
-  stroke: var(--line);
-}
-#y-ring {
-  stroke: var(--hot);
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  transition: stroke-dashoffset 0.8s;
-}
 #y-face {
   position: absolute;
-  inset: 12px;
+  inset: 0;
 }
 #y-pen {
   position: absolute;
@@ -2042,39 +2029,6 @@ main {
   font-weight: 500;
   color: var(--dim);
 }
-#y-me p {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin: 2px 0 0;
-  font-variant-numeric: tabular-nums;
-}
-#y-me p svg {
-  width: 20px;
-  fill: #f5c95e;
-}
-#y-sum {
-  list-style: none;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 14px 0 22px;
-  padding: 0;
-  font-size: 15px;
-}
-#y-sum li {
-  display: flex;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 18px;
-  background: var(--card);
-}
-#y-sum b {
-  font-weight: 600;
-  color: var(--hotink);
-}
 #tab-face {
   display: block;
   width: 26px;
@@ -2097,12 +2051,12 @@ main {
   width: 96px;
   margin: 0 auto 12px;
 }
-#a-save {
+.privacy {
   margin-top: 10px;
   color: var(--dim);
   font-size: 15px;
 }
-#a-save summary {
+.privacy summary {
   min-height: 44px;
   display: grid;
   place-items: center;
@@ -2145,14 +2099,6 @@ main {
 #y-pen {
   box-sizing: content-box;
 }
-#y-sum {
-  gap: 6px;
-  font-size: 14px;
-}
-#y-sum li {
-  gap: 5px;
-  padding: 7px 10px;
-}
 #tabs #tab-face,
 #tabs #tab-face .face {
   width: 28px;
@@ -2164,10 +2110,174 @@ main {
   width: 100%;
   margin: 8px 0 0;
 }
-#a-save summary {
+.privacy summary {
   display: block;
   line-height: 44px;
 }
-#a-save summary::after {
+.privacy summary::after {
   display: none;
+}
+
+/* the first visit */
+#tour {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  padding: 20px 24px calc(28px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  text-align: center;
+}
+#tour[open] {
+  display: grid;
+  grid-template-rows: 44px 1fr auto auto minmax(176px, auto);
+  justify-items: center;
+  align-items: center;
+}
+#tour [hidden] {
+  display: none;
+}
+#tour > * {
+  width: min(360px, 100%);
+}
+#to-skip {
+  all: unset;
+  cursor: pointer;
+  grid-row: 1;
+  justify-self: end;
+  width: auto !important;
+  padding: 10px 4px;
+  color: var(--dim);
+}
+#to-skip:focus-visible {
+  outline: 3px solid var(--hotink);
+}
+#to-pic {
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+}
+#to-pic > svg {
+  width: 100%;
+  height: auto;
+  max-height: 52dvh;
+}
+#to-pic .film {
+  background: #f1eaff;
+  border-radius: 28px;
+}
+#to-pic .pop {
+  overflow: visible;
+  max-width: 300px;
+  animation: pop 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+#to-pic .me {
+  width: 200px;
+}
+#to-pic .faces {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 22px;
+  width: min(300px, 46dvh);
+}
+#to-pic [data-look] {
+  all: unset;
+  cursor: pointer;
+  border-radius: 50%;
+}
+#to-pic [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--hotink);
+}
+#to-pic [data-look]:focus-visible {
+  outline: 3px solid var(--hotink);
+  outline-offset: 7px;
+}
+#to-h {
+  grid-row: 3;
+  margin: 24px 0 18px;
+  font-size: 25px;
+  line-height: 1.2;
+  outline: none;
+}
+#to-dots {
+  grid-row: 4;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+#to-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--lav);
+}
+#to-dots .on {
+  width: 24px;
+  background: var(--hotink);
+}
+#to-go,
+#to-in {
+  grid-row: 5;
+  align-self: start;
+}
+#tour .btn {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 27px;
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+#y-me .track {
+  height: 14px;
+  border-radius: 7px;
+  width: min(260px, 80%);
+  margin: 12px auto 6px;
+}
+#y-bar {
+  transition: width 0.8s;
+}
+#y-points {
+  display: block;
+  margin-bottom: 22px;
+  color: var(--dim);
+}
+/* stars from a tap */
+.sparks {
+  position: fixed;
+  inset: 0;
+  width: auto !important;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 99;
+}
+.sparks i {
+  position: absolute;
+  line-height: 0;
+}
+@media (max-height: 700px) {
+  #tour[open] {
+    padding-block: 8px 12px;
+  }
+  #to-pic > svg {
+    max-height: 40dvh;
+  }
+  #to-pic .me {
+    width: 140px;
+  }
+  #to-pic .faces {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  #to-h {
+    margin: 12px 0;
+  }
+  #to-dots {
+    margin-bottom: 12px;
+  }
 }

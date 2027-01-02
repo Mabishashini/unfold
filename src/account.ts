@@ -1,6 +1,6 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { FREE_STORIES, SERVER_KEY, SERVER_URL, SIGN_IN } from './config';
-import { $ } from './dom';
+import { $, all } from './dom';
 import { face } from './faces';
 import { empty, isFree, load, merge, onSave, parse, picture, replace } from './progress';
 
@@ -84,19 +84,19 @@ export function askToSignIn(page = '', limit = false) {
   say('');
   show();
   if (limit) {
-    $('a-h').textContent = 'Sign in to keep going';
+    $('a-h').textContent = 'Sign in to continue';
   }
   if (!$('acc').open) $('acc').showModal();
 }
 
-const say = (text: string) => ($('a-say').textContent = text);
+const say = (text: string) => all('.say').forEach((el) => (el.textContent = text));
 function show() {
   const name = user?.user_metadata?.full_name || user?.email || 'Signed in';
   $('account').hidden = !!user;
   $('y-acc').textContent = user ? 'Account' : 'Sign in';
   $('y-name').textContent = user ? name.split(/[ @]/)[0] : '';
   $('a-face').innerHTML = face(picture());
-  $('a-h').textContent = user ? name : 'Keep your stars';
+  $('a-h').textContent = user ? name : 'Save your progress';
   $('a-save').hidden = !!user;
   $('a-in').hidden = !!user;
   $('a-out').hidden = !user;
@@ -110,6 +110,16 @@ async function signIn(provider: (typeof SIGN_IN)[number]['id']) {
   } catch {
     say('Signing in did not work. Check your connection and try again.');
   }
+}
+/** One button for each way to sign in. */
+export function signInButtons(): HTMLElement {
+  const box = document.createElement('div');
+  box.innerHTML = SIGN_IN.map(({ id, name }) => `<button class="btn go" data-provider="${id}">Continue with ${name}</button>`).join('');
+  box.onclick = (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-provider]');
+    if (button) signIn(button.dataset.provider as 'google');
+  };
+  return box;
 }
 function forget() {
   user = null;
@@ -146,14 +156,12 @@ export async function setupAccount(onChange: () => void) {
   if (!SERVER_URL || !SERVER_KEY) return;
   refresh = onChange;
   $('account').hidden = false;
-  $('a-in').innerHTML = SIGN_IN.map(({ id, name }) => `<button class="btn go" data-provider="${id}">Continue with ${name}</button>`).join('');
+  $('a-in').append(signInButtons());
   show();
   $('y-acc').hidden = false;
   $('account').onclick = $('y-acc').onclick = () => askToSignIn();
   $('a-x').onclick = () => $('acc').close();
   $('acc').onclick = (e: MouseEvent) => {
-    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-provider]');
-    if (button) signIn(button.dataset.provider as 'google');
     if (e.target === $('acc')) $('acc').close();
   };
   $('a-leave').onclick = signOut;
