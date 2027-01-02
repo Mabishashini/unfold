@@ -1,10 +1,11 @@
 import { isDay } from './days';
+import { anyFace, isFace } from './faces';
 
 /**
  * What this visitor has watched. It lives in their browser. If they sign in, account.ts keeps a copy on the server.
  * `part` is the scene to continue from, and `seen` are the scenes played so far, both for unfinished stories.
  * `days` are the days they finished a story, for the streak. `quiz` holds the best result of each quiz.
- * `watched` are stories seen to the end whose quiz is still open. `lessons` are the first lessons finished on each day: each one is a fold in the star of that day. `time` is when this was last changed.
+ * `watched` are stories seen to the end whose quiz is still open. `lessons` are the first lessons finished on each day: each one is a fold in the star of that day. `face` is their picture, and `faceAt` when they chose it, or 0 if it was picked for them. `time` is when this was last changed.
  */
 export type Progress = {
   done: string[];
@@ -14,6 +15,8 @@ export type Progress = {
   quiz: Record<string, [right: number, total: number]>;
   watched: string[];
   lessons: Record<string, string[]>;
+  face?: string;
+  faceAt?: number;
   last?: string;
   time?: number;
 };
@@ -38,7 +41,8 @@ export function parse(text: string | null): Progress {
     const watched = Array.isArray(data.watched) ? data.watched.filter((id: unknown) => typeof id === 'string' && !done.includes(id)) : [];
     const ids = (x: unknown) => Array.isArray(x) && x.every((id) => typeof id === 'string');
     const lessons = Object.fromEntries(Object.entries(data.lessons ?? {}).filter(([day, x]) => isDay(day) && ids(x))) as Progress['lessons'];
-    return { done, part, seen, days, quiz, watched, lessons, time, last: typeof data.last === 'string' ? data.last : undefined };
+    const picture = isFace(data.face) ? { face: data.face, faceAt: Number(data.faceAt) || 0 } : {};
+    return { done, part, seen, days, quiz, watched, lessons, ...picture, time, last: typeof data.last === 'string' ? data.last : undefined };
   } catch {
     return empty();
   }
@@ -103,7 +107,10 @@ export function merge(a: Progress, b: Progress): Progress {
   const lessons = Object.fromEntries(
     Object.keys({ ...older.lessons, ...newer.lessons }).map((day) => [day, join(older.lessons[day] ?? [], newer.lessons[day] ?? []).slice(0, FOLDS)]),
   );
+  // A chosen picture wins over one that was picked for them, and the latest choice over older ones.
+  const { face, faceAt } = a.face && (!b.face || (a.faceAt ?? 0) > (b.faceAt ?? 0)) ? a : b;
   return {
+    ...(face && { face, faceAt }),
     done,
     watched: join(older.watched, newer.watched).filter((id) => !done.includes(id)),
     lessons,
@@ -136,6 +143,12 @@ export function load(): Progress {
     }
   }
   return now;
+}
+/** Their picture. Everyone gets one at first, and can choose another. */
+export function picture(): string {
+  const p = load();
+  if (!p.face) replace({ ...p, face: anyFace(), faceAt: 0 });
+  return now!.face!;
 }
 let listener = () => {};
 /** Calls `f` after each change made here, but not after `replace`. */

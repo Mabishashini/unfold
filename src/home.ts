@@ -4,8 +4,9 @@ import { WORDS } from './content/office';
 import { $, all, still } from './dom';
 import type { Scene } from './draw';
 import { paint } from './film';
-import { badges, best, drawing, level, PER_ANSWER, PER_DAY, PER_STORY, points, shapeDays } from './game';
-import { folds, load, next, started, type Progress } from './progress';
+import { badges, best, drawing, level, points, sums, shapeDays } from './game';
+import { folds, load, next, picture as myPicture, save, started, type Progress } from './progress';
+import { BACKS, face, FACES } from './faces';
 import { plain, search } from './search';
 import { badgeStar, constellation, dust, monthSky, shape } from './sky';
 import { CATALOG, fetchSoon, fetchStory, length, title } from './library';
@@ -165,6 +166,32 @@ function refreshMonth(p: Progress) {
   $('m-label').textContent = shown === current ? 'this month' : `in ${monthName(shown).split(' ')[0]}`;
 }
 
+/** Their picture, on the page and on the tab. */
+function drawFace() {
+  const mine = myPicture();
+  $('y-face').innerHTML = $('tab-face').innerHTML = face(mine);
+  const [animal, back] = mine.split('-');
+  $('f-list').innerHTML = FACES.map(
+    (x) => `<button data-face="${x}-${back}" aria-label="${x}" aria-pressed="${x === animal}">${face(`${x}-${back}`)}</button>`,
+  ).join('');
+  $('f-back').innerHTML = BACKS.map(
+    (color, i) => `<button data-face="${animal}-${i}" aria-label="Background ${i + 1}" aria-pressed="${i === +back}" style="background:${color}"></button>`,
+  ).join('');
+}
+export function setupFaces() {
+  $('y-pic').onclick = () => $('faces').showModal();
+  $('faces').onclick = (e: MouseEvent) => {
+    const pick = (e.target as HTMLElement).closest<HTMLElement>('[data-face]')?.dataset.face;
+    if (pick) {
+      save({ ...load(), face: pick, faceAt: Date.now() });
+      drawFace();
+      all('#faces [data-face]')
+        .find((b) => b.dataset.face === pick)
+        ?.focus();
+    } else if (e.target === $('faces') || (e.target as HTMLElement).closest('#f-x')) $('faces').close();
+  };
+}
+
 function refreshYou(p: Progress) {
   const now = today();
   $('y-now').textContent = streak(p.days, now);
@@ -178,10 +205,14 @@ function refreshYou(p: Progress) {
 
   const score = points(p);
   const { number, name, next: up, left, part } = level(score);
-  $('y-level').textContent = `Level ${number}: ${name}`;
-  $('y-points').textContent = up ? `${score} of ${score + left} points` : `${score} points`;
-  $('y-how').textContent = `${PER_STORY} for each lesson, ${PER_ANSWER} for each right quiz answer, ${PER_DAY} for each day.`;
-  $('y-bar').style.width = `${part * 100}%`;
+  $('y-level').textContent = name;
+  $('y-points').textContent = up ? `${score} / ${score + left}` : score;
+  $('y-ring').style.strokeDashoffset = String(100 - part * 100);
+  $('y-pic').ariaLabel = `Change your picture. Level ${number}`;
+  $('y-sum').innerHTML = sums(p)
+    .map(([n, what, sum]) => `<li><span>${n} ${what}${n === 1 ? '' : 's'}</span><b>+${sum}</b></li>`)
+    .join('');
+  drawFace();
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
     .map((b) => `<li>${badgeStar(b.points, b.color, b.got)}<b>${b.name}</b>${b.got ? '' : `<span>${b.how}</span>`}</li>`)
     .join('');

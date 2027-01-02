@@ -1201,17 +1201,6 @@ main {
 }
 
 /* you */
-#y-points {
-  color: var(--dim);
-  margin: 0 0 10px;
-}
-#you .track {
-  height: 14px;
-  border-radius: 7px;
-}
-#you .track i {
-  border-radius: 7px;
-}
 #y-stats {
   display: flex;
   justify-content: space-between;
@@ -1299,9 +1288,6 @@ main {
 }
 #y-sky > div {
   flex: none;
-}
-#y-level {
-  margin-bottom: 2px;
 }
 .sr {
   position: absolute;
@@ -1988,8 +1974,200 @@ main {
 #ctl [hidden] {
   display: none;
 }
-#y-how {
-  margin: 10px 0 0;
+
+/* the profile */
+.face {
+  display: block;
+  width: 100%;
+}
+#y-me {
+  text-align: center;
+  margin-top: 8px;
+}
+#y-pic {
+  all: unset;
+  cursor: pointer;
+  position: relative;
+  display: block;
+  width: 148px;
+  height: 148px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+}
+#y-pic:focus-visible {
+  outline: 3px solid var(--hotink);
+  outline-offset: 4px;
+}
+#y-rings {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 5;
+  stroke: var(--line);
+}
+#y-ring {
+  stroke: var(--hot);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 0.8s;
+}
+#y-face {
+  position: absolute;
+  inset: 12px;
+}
+#y-pen {
+  position: absolute;
+  right: 2px;
+  bottom: 4px;
+  width: 20px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  fill: none;
+  stroke: var(--hotink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+#y-name {
+  font-size: 22px;
+  font-weight: 600;
+}
+#y-me h2 {
+  margin: 0;
+}
+#y-name:not(:empty) + h2 {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--dim);
+}
+#y-me p {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+#y-me p svg {
+  width: 20px;
+  fill: #f5c95e;
+}
+#y-sum {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 22px;
+  padding: 0;
+  font-size: 15px;
+}
+#y-sum li {
+  display: flex;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 18px;
+  background: var(--card);
+}
+#y-sum b {
+  font-weight: 600;
+  color: var(--hotink);
+}
+#tab-face {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+#tab-face .face {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: none;
+}
+#tabs [aria-current] #tab-face {
+  box-shadow: 0 0 0 2px var(--hotink);
+}
+#acc {
+  text-align: center;
+}
+#a-face {
+  width: 96px;
+  margin: 0 auto 12px;
+}
+#a-save {
+  margin-top: 10px;
   color: var(--dim);
   font-size: 15px;
+}
+#a-save summary {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+#faces {
+  text-align: center;
+}
+#f-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+#faces [data-face] {
+  all: unset;
+  cursor: pointer;
+  border-radius: 50%;
+}
+#faces [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 6px var(--hotink);
+}
+#faces [data-face]:focus-visible {
+  outline: 3px solid var(--hotink);
+  outline-offset: 7px;
+}
+#f-back {
+  display: flex;
+  justify-content: space-between;
+  margin: 24px 0;
+}
+#f-back [data-face] {
+  width: 40px;
+  height: 40px;
+}
+#f-x {
+  width: 100%;
+}
+#y-pen {
+  box-sizing: content-box;
+}
+#y-sum {
+  gap: 6px;
+  font-size: 14px;
+}
+#y-sum li {
+  gap: 5px;
+  padding: 7px 10px;
+}
+#tabs #tab-face,
+#tabs #tab-face .face {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+}
+#acc .btn {
+  width: 100%;
+  margin: 8px 0 0;
+}
+#a-save summary {
+  display: block;
+  line-height: 44px;
+}
+#a-save summary::after {
+  display: none;
 }

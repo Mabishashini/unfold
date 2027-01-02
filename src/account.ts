@@ -1,7 +1,8 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { FREE_STORIES, SERVER_KEY, SERVER_URL, SIGN_IN } from './config';
 import { $ } from './dom';
-import { empty, isFree, load, merge, onSave, parse, replace } from './progress';
+import { face } from './faces';
+import { empty, isFree, load, merge, onSave, parse, picture, replace } from './progress';
 
 /**
  * Signing in, and keeping progress the same on every device.
@@ -83,21 +84,20 @@ export function askToSignIn(page = '', limit = false) {
   say('');
   show();
   if (limit) {
-    $('a-h').textContent = `You have tried ${FREE_STORIES} stories`;
-    $('a-p').textContent =
-      'Sign in to watch the rest. It is free, and your streak and watched stories come with you. We save your name, picture, email address and what you watched.';
+    $('a-h').textContent = 'Sign in to keep going';
   }
   if (!$('acc').open) $('acc').showModal();
 }
 
 const say = (text: string) => ($('a-say').textContent = text);
 function show() {
-  const name = user?.user_metadata?.user_name || user?.user_metadata?.full_name || user?.email || 'Signed in';
-  $('account').textContent = user ? 'Account' : 'Sign in';
-  $('a-h').textContent = user ? name : 'Keep your progress';
-  $('a-p').textContent = user
-    ? 'Your streak and watched stories are saved to your account.'
-    : 'Sign in to have the same streak and watched stories on all your devices. We save your name, picture, email address and what you watched.';
+  const name = user?.user_metadata?.full_name || user?.email || 'Signed in';
+  $('account').hidden = !!user;
+  $('y-acc').textContent = user ? 'Account' : 'Sign in';
+  $('y-name').textContent = user ? name.split(/[ @]/)[0] : '';
+  $('a-face').innerHTML = face(picture());
+  $('a-h').textContent = user ? name : 'Keep your stars';
+  $('a-save').hidden = !!user;
   $('a-in').hidden = !!user;
   $('a-out').hidden = !user;
 }
@@ -148,7 +148,8 @@ export async function setupAccount(onChange: () => void) {
   $('account').hidden = false;
   $('a-in').innerHTML = SIGN_IN.map(({ id, name }) => `<button class="btn go" data-provider="${id}">Continue with ${name}</button>`).join('');
   show();
-  $('account').onclick = () => askToSignIn();
+  $('y-acc').hidden = false;
+  $('account').onclick = $('y-acc').onclick = () => askToSignIn();
   $('a-x').onclick = () => $('acc').close();
   $('acc').onclick = (e: MouseEvent) => {
     const button = (e.target as HTMLElement).closest<HTMLElement>('[data-provider]');

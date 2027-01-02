@@ -109,3 +109,17 @@ it('joins the lessons and open quizzes of two devices', () => {
     watched: ['a'],
   });
 });
+
+describe('the picture', () => {
+  const auto = { ...empty(), face: 'cat-1', faceAt: 0, time: 9 };
+  const chosen = { ...empty(), face: 'fox-2', faceAt: 5, time: 5 };
+  it('keeps the chosen one when two devices join, even if the other is newer', () => {
+    expect(merge(auto, chosen).face).toBe('fox-2');
+    expect(merge(chosen, auto).face).toBe('fox-2');
+    expect(merge(chosen, { ...chosen, face: 'owl-0', faceAt: 8 }).face).toBe('owl-0');
+  });
+  it('ignores one that does not exist', () => {
+    expect(parse('{"face":"<b>-1"}').face).toBeUndefined();
+    expect(parse('{"face":"owl-5"}').face).toBe('owl-5');
+  });
+});

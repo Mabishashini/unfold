@@ -6,11 +6,16 @@ import type { Progress } from './progress';
  * Everything here is worked out from the progress, so there is nothing extra to save or to sync.
  */
 const WEEK = 7;
-export const PER_STORY = 10;
-export const PER_DAY = 5;
-export const PER_ANSWER = 2;
-export const points = (p: Progress) =>
-  p.done.length * PER_STORY + p.days.length * PER_DAY + Object.values(p.quiz).reduce((sum, [right]) => sum + right * PER_ANSWER, 0);
+/** Where the points come from: how many, of what, and what they add up to. */
+export function sums(p: Progress): [count: number, what: string, sum: number][] {
+  const right = Object.values(p.quiz).reduce((sum, [n]) => sum + n, 0);
+  return [
+    [p.done.length, 'lesson', p.done.length * 10],
+    [right, 'answer', right * 2],
+    [p.days.length, 'day', p.days.length * 5],
+  ];
+}
+export const points = (p: Progress) => sums(p).reduce((all, [, , sum]) => all + sum, 0);
 
 const LEVELS: [from: number, name: string][] = [
   [0, 'Spark'],
