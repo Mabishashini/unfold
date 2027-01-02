@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
 import { mix, recap, tag, txt, type Point, type Scene } from '../../draw';
-import { fade, grow, J } from '../../stories/kit';
+import { ALERT, fade, grow, J, range } from '../../stories/kit';
 import { arc, ball, cell, cells, during, mark, move, spotX } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -35,7 +35,8 @@ const aside = (p: Point, q: Point, k: number): Point => {
 };
 
 /** The heap as a tree, and the same numbers as an array below it. `k` is how far a swap of two places has come. */
-const both = (list: number[], color: (v: number, i: number) => string, swap: [number, number] = [-1, -1], k = 0, Y = 300) => {
+const both = (list: number[], color: (v: number, i: number) => string, swap: [number, number] = [-1, -1], k = 0, Y = 300, n = 8) => {
+  const X = (i: number) => spotX(i, n, 42);
   const to = (i: number) => (i === swap[0] ? swap[1] : i === swap[1] ? swap[0] : i);
   return J(
     list.map((_, i) => i > 0 && line(AT[up(i)], AT[i], swap[0] >= 0 && Math.max(...swap) === i)),
@@ -57,6 +58,46 @@ const TOPAT: Point[] = [
   [250, 246],
 ];
 const starts = (i: number) => (i < 3 ? 0.4 + i * 0.9 : 3.4 + (i - 3) * 2.2);
+
+/** Sinks the top of a min heap to its place, like `heapq` does after a swap at the top. */
+const sink = (list: number[]) => {
+  const h = [...list];
+  for (let i = 0; ;) {
+    const [l, r] = [2 * i + 1, 2 * i + 2];
+    let m = i;
+    if (l < h.length && h[l] < h[m]) m = l;
+    if (r < h.length && h[r] < h[m]) m = r;
+    if (m === i) return h;
+    [h[i], h[m]] = [h[m], h[i]];
+    i = m;
+  }
+};
+/** Three sorted logs, the heap of their fronts before each step, and the joined result. */
+const LOGS = [
+  [2, 9, 15],
+  [4, 7, 20],
+  [5, 6, 11],
+];
+const FRONTS: number[][] = [LOGS.map((l) => l[0])];
+const OUT: number[] = [];
+while (FRONTS[FRONTS.length - 1].length) {
+  const h = FRONTS[FRONTS.length - 1];
+  const log = LOGS.find((l) => l.includes(h[0]))!;
+  const next = log[log.indexOf(h[0]) + 1];
+  OUT.push(h[0]);
+  FRONTS.push(sink(next ? [next, ...h.slice(1)] : h.length > 1 ? [h[h.length - 1], ...h.slice(1, -1)] : []));
+}
+
+/** The median of a stream: both heaps after each change. `low` has its biggest on top, `high` its smallest. */
+const ARRIVE = [5, 12, 3, 8, 10];
+const FLOW: { t: number; add: boolean; low: number[]; high: number[]; mid: string; note: string }[] = [
+  { t: 0.3, add: true, low: [5], high: [], mid: '5', note: 'only one number' },
+  { t: 2.8, add: true, low: [5], high: [12], mid: '8.5', note: 'between 5 and 12' },
+  { t: 5.3, add: true, low: [5, 3], high: [12], mid: '5', note: 'the top of the larger half' },
+  { t: 7.8, add: true, low: [5, 3], high: [8, 12], mid: '6.5', note: 'between 5 and 8' },
+  { t: 10.3, add: true, low: [5, 3], high: [8, 12, 10], mid: '', note: '' },
+  { t: 12.6, add: false, low: [8, 3, 5], high: [10, 12], mid: '8', note: 'the top of the larger half' },
+];
 
 const SCENES: Scene[] = [
   [
@@ -188,6 +229,47 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Build it in one go',
+    14,
+    'Turn a whole list into a heap. From the last parent back to the top, sink each one. Half never sink, and most others barely move: O(n).',
+    (s) => {
+      const a = [9, 12, 5, 14, 3, 8, 7];
+      const b = swapped(a, 1, 4);
+      const c = swapped(b, 0, 1);
+      const list = s < 6.3 ? a : s < 9.7 ? b : c;
+      const swap: [number, number] = s > 5 && s < 6.3 ? [1, 4] : s > 8.4 && s < 9.7 ? [0, 1] : [-1, -1];
+      const k = s < 6.3 ? grow(s, 5.1, 6.2) : grow(s, 8.5, 9.6);
+      const now = s < 1.8 ? 0 : s < 4 ? 5 : s < 7 ? 12 : s < 11.6 ? 9 : 0;
+      return J(
+        both(list, (v, i) => (v === now ? 'hot' : s > 11.6 ? 'mint' : i > 2 && s > 0.4 ? 'butter' : 'lav'), swap, swap[0] < 0 ? 0 : k, 300, 7),
+        during(s, 0.4, 1.5, txt(180, 246, 'nothing below these four', 17)),
+        during(s, 1.9, 3.7, txt(180, 246, '5 is smaller than 8 and 7: fine', 17)),
+        during(s, 4.1, 6.7, txt(180, 246, '12 is bigger than 3: swap', 17)),
+        during(s, 7.1, 9.5, txt(204, 246, '9 is bigger than 3: swap', 17)),
+        during(s, 9.9, 11.3, txt(180, 246, '9 is smaller than 14 and 12: stop', 17)),
+        during(s, 11.7, 99, txt(180, 246, 'a heap, after only 2 swaps', 18)),
+      );
+    },
+  ],
+  [
+    'What it is bad at',
+    11.5,
+    `Now find 12. Bigger numbers can be on either side, so neither side can be dropped. To look up values, use a ${term('heaps-other', 'search tree or hash table')}.`,
+    (s) => {
+      const k = Math.min(5, Math.floor((s - 0.5) / 1.35));
+      const p = (i: number): Point => [AT[i][0], AT[i][1] + 26 + (i > 2 ? 30 : i > 0 ? 15 : 0)];
+      const say = ['could be on both sides', 'could be under 8', 'could be under 5 too', 'not here', 'not here', 'found it'];
+      return J(
+        HEAP.map((_, i) => i > 0 && line(p(up(i)), p(i), i <= k)),
+        HEAP.map((v, i) => ball(...p(i), v, { r: 25, z: 19, c: i === k ? (k === 5 ? 'mint' : 'hot') : i < k ? 'butter' : 'lav' })),
+        k >= 0 && txt(180, 292, say[k], 19, k === 5 ? '' : ALERT),
+        k >= 0 && txt(180, 324, `${k + 1} look${k ? 's' : ''} for 7 numbers`, 18),
+        s > 9 && txt(180, 350, 'O(n), like a plain list', 16),
+      );
+    },
+    'trees',
+  ],
+  [
     'The biggest 3',
     15,
     'Find the 3 biggest numbers in a long stream. Keep only 3, in a min heap. A new number must beat the smallest of them.',
@@ -223,15 +305,105 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Join many sorted lists',
+    15.5,
+    'Three servers, three sorted logs, one result. The heap holds only the front of each log. The smallest goes out, and the next from its log comes in.',
+    (s) => {
+      const k = Math.min(9, Math.floor(Math.max(0, s - 1.6) / 1.35));
+      const t = 1.6 + k * 1.35;
+      const q = k < 9 ? grow(s, t, t + 0.9) : 1;
+      const [old, now] = [FRONTS[k], FRONTS[Math.min(9, k + 1)]];
+      const color = (v: number) => ['sky', 'butter', 'lav'][LOGS.findIndex((l) => l.includes(v))];
+      const used = new Set([...OUT.slice(0, k), ...old, ...(k < 9 ? now : [])]);
+      const source = (v: number): Point => {
+        const r = LOGS.findIndex((l) => l.includes(v));
+        return [34 + LOGS[r].indexOf(v) * 42, 76 + r * 56];
+      };
+      const H = (i: number): Point =>
+        (
+          [
+            [256, 76],
+            [212, 164],
+            [300, 164],
+          ] as Point[]
+        )[i];
+      const O = (i: number): Point => [26 + i * 38.5, 288];
+      const begin = grow(s, 0.3, 1.2);
+      const fresh = (v: number) => !old.includes(v);
+      return J(
+        txt(76, 38, 'logs', 16),
+        txt(256, 38, 'heap', 16),
+        line(H(0), H(1), false, 1, 24),
+        line(H(0), H(2), false, 1, 24),
+        range(3).map((i) => i >= (k < 9 ? now.length : 0) && ball(...H(i), '', { c: 'card', r: 24, o: 0.6 })),
+        LOGS.flat().map((v) => (!used.has(v) ? cell(...source(v), v, { w: 38, c: color(v) }) : cell(...source(v), '', { w: 38, o: 0.4 }))),
+        txt(180, 334, k < 9 ? 'sorted result' : 'O(n log k) for k lists', 17),
+        range(9).map((i) => cell(...O(i), '', { w: 35, o: 0.5 })),
+        OUT.slice(0, k).map((v, i) => cell(...O(i), v, { w: 35, c: color(v) })),
+        k === 0 && begin < 1
+          ? old.map((v, i) => ball(...between(source(v), H(i), begin), v, { c: color(v), r: 22, z: 18 }))
+          : J(
+              old.map((v, i) => {
+                const to = now.indexOf(v);
+                if (k === 9) return '';
+                return ball(...(to < 0 ? between(H(i), O(k), q) : aside(H(i), H(to), q)), v, {
+                  c: color(v),
+                  r: to < 0 ? 22 - 4 * q : 22,
+                  z: 18,
+                  ring: i === 0,
+                });
+              }),
+              k < 9 && now.map((v, i) => fresh(v) && `<g class="move">${ball(...between(source(v), H(i), q), v, { c: color(v), r: 22, z: 18 })}</g>`),
+            ),
+      );
+    },
+  ],
+  [
+    'The middle of a stream',
+    16,
+    `Keep the smaller half in a max heap and the bigger half in a min heap. The ${term('heaps-median', 'median')} is always at the tops. Uneven? Move one top across.`,
+    (s) => {
+      const i = FLOW.filter((f) => s >= f.t).length - 1;
+      const now = FLOW[Math.max(0, i)];
+      const was = i > 0 ? FLOW[i - 1] : { low: [] as number[], high: [] as number[] };
+      const q = i < 0 ? 0 : grow(s, now.t, now.t + 0.8);
+      const P = (side: number, n: number): Point => [(side ? 262 : 98) + (n ? (n === 1 ? -42 : 42) : 0), n ? 226 : 146];
+      const where = (f: { low: number[]; high: number[] }, v: number): Point | false =>
+        f.low.includes(v) ? P(0, f.low.indexOf(v)) : f.high.includes(v) && P(1, f.high.indexOf(v));
+      const X = (n: number) => 130 + n * 48;
+      const count = i < 0 ? 0 : FLOW.slice(0, i + 1).filter((f) => f.add).length;
+      return J(
+        txt(56, 42, 'arriving', 16),
+        ARRIVE.map((v, n) => cell(X(n), 36, n < count ? '' : v, { w: 42, h: 42, o: n < count ? 0.4 : 1 })),
+        txt(98, 104, 'smaller half', 16),
+        txt(262, 104, 'bigger half', 16),
+        [0, 1].flatMap((side) => [1, 2].map((n) => line(P(side, 0), P(side, n), false, 1, 24))),
+        [0, 1].flatMap((side) =>
+          range(3).map((n) => n >= (i < 0 ? 0 : [now.low, now.high][side].length) && ball(...P(side, n), '', { c: 'card', r: 24, o: 0.5 })),
+        ),
+        i >= 0 &&
+          [...now.low, ...now.high].map((v) => {
+            const to = where(now, v) as Point;
+            const from = where(was, v) || ([X(ARRIVE.indexOf(v)), 36] as Point);
+            const top = now.mid && (v === now.low[0] || (v === now.high[0] && now.low.length === now.high.length));
+            const g = ball(...between(from, to, q), v, { c: top && q === 1 ? 'hot' : now.low.includes(v) ? 'sky' : 'butter', r: 23, z: 19 });
+            return q < 1 && (from[0] !== to[0] || from[1] !== to[1]) ? `<g class="move">${g}</g>` : g;
+          }),
+        i >= 0 && q === 1 && txt(180, 296, now.mid ? `median ${now.mid}` : 'uneven: 8 moves across', now.mid ? 24 : 20),
+        i >= 0 && q === 1 && txt(180, 328, now.note, 17),
+      );
+    },
+  ],
+  [
     'Recap',
     10,
-    'In an interview, think of a heap when you hear “k largest”, “k closest” or “always the next smallest”.',
+    'In an interview, think of a heap when you hear “k largest”, “k closest” or “always the next smallest”. Then say what k is.',
     recap([
       ['See smallest', 'O(1), it is on top'],
       ['Push and pop', 'O(log n), one path'],
-      ['Stored as', 'a plain array, O(n)'],
-      ['Top k', 'heap of k, O(n log k)'],
-      ['k largest', 'use a min heap, not max'],
+      ['Build from a list', 'O(n), sink from the end'],
+      ['k largest', 'min heap of k, O(n log k)'],
+      ['Running median', 'two heaps, top to top'],
       ['Weak at', 'finding any other value'],
     ]),
   ],
@@ -248,9 +420,15 @@ export const page: Page = {
     ],
   },
   words: {
+    'heaps-other': [
+      'Search tree or hash table',
+      'A search tree knows which side to take: O(log n). A hash table jumps to one exact key: O(1) on average.',
+      'hash-tables',
+    ],
+    'heaps-median': ['Median', 'The middle number when all are in order. With an even count, it is halfway between the two middle ones.'],
     'heaps-heap': [
       'Min heap',
-      'A tree filled row by row, from the left, where no child is smaller than its parent. A max heap is the same with the biggest on top. Both are used as priority queues.',
+      'A tree filled row by row, from the left, where no child is smaller than its parent. A max heap is the same with the biggest on top. Python’s heapq and Java’s PriorityQueue are min heaps.',
     ],
     'heaps-logn': ['O(log n)', 'Each new row has room for twice as many numbers as the last, so a heap of a million numbers has only 20 rows.', 'big-o'],
   },
@@ -265,11 +443,21 @@ export const page: Page = {
       ],
     ],
     [
-      'How do you build a heap from n numbers, and what does it cost?',
+      'A job’s priority changes while it waits in the heap. What do you do?',
       [
-        'Pushing one by one costs O(n log n) at worst.',
-        'Better: put them all in the array, then sink each parent, starting from the last one.',
-        'That is O(n), because most nodes are near the bottom and sink only a little.',
+        'Finding it is O(n), so keep a hash table from each job to its place in the array.',
+        'Then move it up or down from there: O(log n). Update the table on every swap.',
+        'Simpler: push the job again with the new priority, and skip the old copy when it comes out.',
+        'That second way is common in Dijkstra’s algorithm.',
+      ],
+    ],
+    [
+      'Why is building a heap O(n), when one push is O(log n)?',
+      [
+        'Sinking costs the distance to the bottom, and most numbers are near the bottom.',
+        'About half sink 0 rows, a quarter at most 1, an eighth at most 2.',
+        'Added up, that stays below n swaps.',
+        'Pushing one by one lifts instead, and then the big last row may travel all the way: O(n log n).',
       ],
     ],
     [

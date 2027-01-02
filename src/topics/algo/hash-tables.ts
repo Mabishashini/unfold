@@ -177,6 +177,30 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Deleting leaves a hole',
+    12.5,
+    `Delete salt by emptying its place, and the search for sugar stops at that gap. So leave a “deleted” mark, called a ${term('hash-tables-tomb', 'tombstone')}.`,
+    (s) => {
+      const first = Math.min(2, Math.floor((s - 1.6) / 0.8));
+      const second = Math.min(4, Math.floor((s - 7) / 0.8));
+      const row = s > 6.6 ? (second < 0 ? -1 : second + 2) : first < 0 ? -1 : first + 2;
+      const found = second === 4;
+      const gone = clamp((s - 0.4) / 0.8);
+      return J(
+        table(row),
+        ['tea', 'rice', 'milk', 'dal'].map((x) => chip(...spot(x), x)),
+        chip(206, rowY(6), 'sugar', found ? 'mint' : 'lav'),
+        gone < 1 && chip(206 + gone * 90, rowY(4), 'salt', 'butter', 1 - gone),
+        during(s, 5.6, 99, node(206, rowY(4), 'deleted', { c: 'alarm', w: 88, h: 30, z: 14 })),
+        row > 0 && `<path d="M126 ${rowY(row)}l-13 -8v16z" fill="#d9578f"/>`,
+        fade(s, 1.3, 58, 62, 'Find sugar', 18),
+        during(s, 3.4, 5.4, txt(58, 196, 'empty: stop', 16, ALERT) + txt(58, 218, '“not here”', 16, ALERT)),
+        during(s, 6.8, 99, txt(58, 196, 'a mark:', 16) + txt(58, 218, 'go on', 16)),
+        s > 10.2 && tag(s, 10.2, 58, 284, 'found', 19),
+      );
+    },
+  ],
+  [
     'Too full, so grow',
     12,
     `More keys, more collisions. At about three quarters full, many tables double. Every key is placed again, because we now divide by 16.`,
@@ -253,6 +277,43 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Put it to work',
+    12.3,
+    'Which two items cost ₹75 together? For each price, ask the table for the missing part. Then store the price. One walk is enough.',
+    (s) => {
+      const names = ['rice', 'tea', 'salt', 'milk', 'sugar'];
+      const y = (i: number) => 72 + i * 54;
+      const k = Math.min(4, Math.floor((s - 0.3) / 1.9));
+      const part = s - 0.3 - k * 1.9;
+      const done = s > 9;
+      return J(
+        txt(74, 34, 'Walk', 16),
+        bar(226, 46, 120, 272, 'lav', 0.5),
+        txt(286, 34, 'Table: seen', 16),
+        names.map((w, i) => {
+          const now = i === k && k < 5;
+          const pair = done && i > 2;
+          return J(
+            node(74, y(i), `${w} ₹${PRICE[w]}`, { c: pair ? 'mint' : now ? 'hot' : i < k ? 'card' : 'butter', w: 116, h: 42, z: 16 }),
+            i < 4 &&
+              s > 0.3 + i * 1.9 + 1.2 &&
+              node(...move(s, 1.5 + i * 1.9, 2.1 + i * 1.9, [140, y(i)], [286, y(i)]), `₹${PRICE[w]}`, {
+                c: done && i === 3 ? 'mint' : 'butter',
+                w: 84,
+                h: 38,
+                z: 17,
+              }),
+          );
+        }),
+        k >= 0 && k < 5 && part > 0.25 && (part < 1.2 || k === 4) && txt(178, y(k) - 6, `needs ${75 - PRICE[names[k]]}`, 14, ALERT),
+        k >= 0 && k < 4 && part > 0.7 && part < 1.2 && txt(178, y(k) + 14, 'no', 15),
+        s > 8.8 && arc([178, y(4) - 22], [240, y(3) + 4], -12, { k: clamp((s - 8.8) / 0.6) }),
+        s > 9.8 && tag(s, 9.8, 180, 338, 'milk + sugar = ₹75', 18),
+      );
+    },
+    'two-pointers',
+  ],
+  [
     'Recap',
     9.5,
     'In an interview, ask “have I seen this before?” If that helps, use a hash table. Say “O(1) on average”, then mention collisions.',
@@ -260,9 +321,9 @@ const SCENES: Scene[] = [
       ['Use it for', 'counting, seen, pairs'],
       ['Find, add, drop', 'O(1) on average'],
       ['Worst case', 'O(n), all in one bucket'],
-      ['Memory', 'O(n), with empty room'],
+      ['Collisions', 'a chain, or the next place'],
+      ['Growing', 'double, place keys again'],
       ['Cannot do', 'sorted order, ranges'],
-      ['Key rule', 'never change a stored key'],
     ]),
   ],
 ];
@@ -281,6 +342,10 @@ export const page: Page = {
     'hash-tables-fn': ['Hash function', 'Turns a key into a number. The same key always gives the same number. A good one spreads keys evenly and is quick.'],
     'hash-tables-bucket': ['Bucket', 'One place in the table’s array. The hash of the key decides which one.'],
     'hash-tables-hit': ['Collision', 'Two different keys that land in the same bucket. It is normal, so every hash table needs a plan for it.'],
+    'hash-tables-tomb': [
+      'Tombstone',
+      'A mark that says “something was here”. A search steps over it, and a new key may use the place. Too many of them make searches slow, until the table is rebuilt.',
+    ],
     'hash-tables-open': [
       'Open addressing',
       'All pairs live in the array itself. Python’s dict works this way, with a cleverer order of steps. Java’s HashMap uses chains.',
@@ -297,11 +362,21 @@ export const page: Page = {
       ],
     ],
     [
-      'With open addressing, why can you not simply empty a place when you delete a key?',
+      'What goes wrong if a key changes while it is in the table?',
       [
-        'A lookup stops at the first empty place.',
-        'A key stored further along would then seem to be missing.',
-        'So the place gets a “deleted” mark, often called a tombstone. Lookups step over it, and a new key may use it.',
+        'Its place was chosen with the old hash. A lookup with the new value goes to another bucket and finds nothing.',
+        'The old pair is still there, but it cannot be reached in the normal way.',
+        'So use keys that cannot change. Python refuses a list as a key, but takes a tuple of numbers.',
+        'In Java, two equal objects must also return the same hashCode.',
+      ],
+    ],
+    [
+      'Chains or open addressing: what is the trade-off?',
+      [
+        'Chains are simple to delete from, and go on working when the table is very full.',
+        'Each chain item is a separate piece of memory, so following it can be slow.',
+        'Open addressing keeps pairs side by side, which is kind to the processor’s cache.',
+        'But it slows down badly when nearly full, and deleting needs tombstones.',
       ],
     ],
     [

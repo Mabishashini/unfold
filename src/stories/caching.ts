@@ -1,6 +1,35 @@
-import { A, B, C, MID, U1, U2, U3, app, big, lines, box, db, ease, go, mix, pill, rain, recap, seg, tag, txt, type Scene, type Story } from '../draw';
+import {
+  A,
+  B,
+  C,
+  MID,
+  U1,
+  U2,
+  U3,
+  app,
+  big,
+  lines,
+  box as drawBox,
+  db as drawDb,
+  ease,
+  go,
+  mix,
+  pill,
+  rain,
+  recap,
+  seg,
+  tag,
+  txt,
+  type Scene,
+  type Story,
+} from '../draw';
 import { term } from '../content/terms';
-import { ALERT, fade, J, node, range } from './kit';
+import { ALERT, bar, fade, grow, J, left, node, range } from './kit';
+import { cell, during } from './shapes';
+
+/** The shared pictures of a cache and a database, with text that is easier to read. */
+export const box: typeof drawBox = (...a) => drawBox(...a).replaceAll(/font-size:12(\.5)?px/g, 'font-size:13px');
+export const db: typeof drawDb = (...a) => drawDb(...a).replaceAll('font-size:12px', 'font-size:13px');
 
 const SCENES: Scene[] = [
   [
@@ -24,12 +53,16 @@ const SCENES: Scene[] = [
   [
     '',
     6,
-    `A ${term('cache', 'cache')} is a small, fast store that keeps a copy of answers people ask for often.`,
+    `A ${term('cache', 'cache')} such as Redis is a small, fast store. It keeps copies of answers people ask for often.`,
     (s) => {
       const k = ease(seg(s, 0.3, 1.4)),
         r = seg(s, 2.9, 3);
       return (
-        (k === 1 ? lines() : '') + app(s) + db(mix(180, 284, k), s) + box(mix(-90, 86, k), s, r ? [U1] : []) + go(s, 1.9, 3, [284, 210], [86, 232], 'copy', 1)
+        (k === 1 ? lines() : '') +
+        app(s) +
+        db(mix(180, 284, k), s) +
+        `<g opacity="${k}">${box(mix(40, 86, k), s, r ? [U1] : [])}</g>` +
+        go(s, 1.9, 3, [284, 210], [86, 232], 'copy', 1)
       );
     },
   ],
@@ -58,22 +91,18 @@ const SCENES: Scene[] = [
   ],
   [
     'How it works',
-    6,
-    `The app always asks the cache first. The first time, the copy is not there. That is a ${term('miss', 'cache miss')}.`,
-    (s) => lines() + app(s) + box(86, s) + db(284, s) + go(s, 0.5, 1.5, A, C, 'user:1 ?') + (s > 1.6 ? tag(s, 1.6, 86, 150, 'Miss') : ''),
-  ],
-  [
-    '',
-    7,
-    'So the app reads it from the database, then saves a copy in the cache for next time.',
+    9,
+    `The app asks the cache first. Nothing there: a ${term('miss', 'cache miss')}. So it reads the database and saves a copy. This is ${term('aside', 'cache-aside')}.`,
     (s) =>
       lines() +
       app(s) +
-      box(86, s, s > 4.6 ? [{ ...U1, hot: s < 5.6 }] : []) +
+      box(86, s, s > 6.6 ? [{ ...U1, hot: s < 7.6 }] : []) +
       db(284, s) +
-      go(s, 0.3, 1.3, A, B, 'user:1 ?') +
-      go(s, 1.8, 2.8, B, A, 'Asha', 1) +
-      go(s, 3.4, 4.6, A, [86, 225], 'Asha', 1),
+      go(s, 0.4, 1.4, A, C, 'user:1 ?') +
+      during(s, 1.6, 4.9, tag(s, 1.6, 86, 150, 'Miss')) +
+      go(s, 2.4, 3.4, A, B, 'user:1 ?') +
+      go(s, 3.8, 4.8, B, A, 'Asha', 1) +
+      go(s, 5.5, 6.5, A, [86, 200], 'Asha', 1),
   ],
   [
     '',
@@ -87,22 +116,6 @@ const SCENES: Scene[] = [
       go(s, 0.4, 1.2, A, C, 'user:1 ?') +
       go(s, 2, 2.9, C, A, 'Asha', 1) +
       (s > 1.3 ? tag(s, 1.3, 46, 140, 'Hit') : ''),
-  ],
-  [
-    '',
-    7,
-    `Check the cache, ask the database if you must, save the copy. This pattern is called ${term('aside', 'cache-aside')}.`,
-    (s) =>
-      lines() +
-      app(s) +
-      box(86, s, s > 4 ? [U1] : []) +
-      db(284, s) +
-      go(s, 0.4, 1.4, A, C, '1') +
-      go(s, 2, 3, A, B, '2') +
-      go(s, 3.4, 4.2, A, C, '3', 1) +
-      (s > 0.8 ? txt(62, 128, '1. Check', 15) : '') +
-      (s > 2.4 ? txt(292, 128, '2. Read', 15) : '') +
-      (s > 3.8 ? txt(62, 150, '3. Save', 15, 'fill:var(--hotink)') : ''),
   ],
   [
     '',
@@ -130,17 +143,37 @@ const SCENES: Scene[] = [
     },
   ],
   [
-    'Keeping it small and fresh',
-    5.5,
-    'Memory costs money, so a cache is small. This one is full, and a new entry wants to come in.',
+    '',
+    10,
+    'Take 1,000 requests a second. 90% hits leave 100 for the database. 95% leaves only 50. Near the top, each small gain removes a lot of work.',
     (s) =>
-      big(box(0, s, [U1, U2, U3], s > 2 ? 'stress' : 'ok', '')) +
-      (s > 0.8 ? pill(180, mix(-20, 38, ease(seg(s, 0.8, 1.8))) + (s > 1.8 ? Math.sin(s * 14) * 3 : 0), 'user:4', 1) : ''),
+      J(
+        txt(180, 34, 'Left for the database, each second', 16),
+        (
+          [
+            ['90% hits', 100],
+            ['95% hits', 50],
+            ['99% hits', 10],
+          ] as [string, number][]
+        ).map(([name, n], i) => {
+          const a = 0.4 + i * 2.2;
+          const y = 78 + i * 90;
+          if (s < a) return '';
+          const k = grow(s, a + 0.4, a + 1.5);
+          return J(
+            left(24, y, name, 18),
+            bar(24, y + 12, 250, 38, 'card'),
+            `<rect x="24" y="${y + 12}" width="${Math.max(2, 250 * (n / 100) * k)}" height="38" rx="${i === 2 ? 5 : 10}" fill="var(--hot)"/>`,
+            k > 0 && txt(312, y + 39, `${Math.round(n * k)}`, 24),
+          );
+        }),
+        fade(s, 6.8, 180, 344, '95% to 99%: five times less', 17, ALERT),
+      ),
   ],
   [
-    '',
+    'Keeping it small and fresh',
     7,
-    `Something must leave. That is ${term('evict', 'eviction')}. The ${term('lru', 'LRU')} rule removes the one nobody has used for longest.`,
+    `Memory costs money, so a cache is small. When full, something must leave: ${term('evict', 'eviction')}. ${term('lru', 'LRU')} removes the entry unused for longest.`,
     (s) => {
       const k = ease(seg(s, 2.8, 3.8)),
         n = ease(seg(s, 4, 4.8));
@@ -151,7 +184,7 @@ const SCENES: Scene[] = [
             s,
             [
               { t: 'user:1', v: '2 s ago' },
-              n ? { t: 'user:4', v: 'new', hot: 1, dy: (1 - n) * -70, o: n } : { t: 'user:2', v: '40 s ago', hot: s > 1.4, dx: k * 190, o: 1 - k },
+              n ? { t: 'user:4', v: 'new', hot: 1, dx: (1 - n) * -40, o: n } : { t: 'user:2', v: '40 s ago', hot: s > 1.4, dx: k * 190, o: 1 - k },
               { t: 'user:3', v: '9 s ago' },
             ],
             'ok',
@@ -170,7 +203,7 @@ const SCENES: Scene[] = [
       const k = seg(s, 0.6, 4),
         g = ease(seg(s, 4, 4.6));
       return (
-        big(box(0, s, [g < 1 ? { ...U1, ttl: 1 - k, dy: g * 30, o: 1 - g, hot: k > 0.99 } : null, U2, U3], 'ok', '')) +
+        big(box(0, s, [g < 1 ? { ...U1, ttl: 1 - k, o: 1 - g, hot: k > 0.99 } : null, U2, U3], 'ok', '')) +
         (s < 4 ? txt(180, 40, `${Math.ceil(30 * (1 - k))} s left`, 24) : tag(s, 4.1, 180, 36, 'Expired'))
       );
     },
@@ -178,19 +211,64 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `If the real data changes first, the app deletes the copy. That is ${term('inval', 'invalidation')}. The next read brings the new price.`,
+    `A price changes before the TTL ends. The app saves it to the database, then deletes the copy: ${term('inval', 'invalidation')}. The next read brings the new one.`,
     (s) => {
       const v = s > 1.7 ? '₹599' : '₹499';
       return (
         lines() +
         app(s) +
-        box(86, s, s < 3.7 ? [{ t: 'price', v: '₹499', hot: s > 1.7 }] : s > 7 ? [{ t: 'price', v: '₹599' }] : []) +
+        box(86, s, s < 3.6 ? [{ t: 'price', v: '₹499', hot: s > 1.7 }] : s > 7 ? [{ t: 'price', v: '₹599' }] : []) +
         db(284, s, 'ok', v) +
         go(s, 0.6, 1.6, A, B, '₹599', 1) +
         (s > 1.8 && s < 3.7 ? txt(86, 344, 'Old price', 15, 'fill:var(--hotink)') : '') +
         go(s, 2.7, 3.6, A, C, 'delete') +
         go(s, 4.8, 5.7, B, A, '₹599', 1) +
-        go(s, 6, 7, A, [86, 232], '₹599', 1)
+        go(s, 6, 7, A, [86, 200], '₹599', 1)
+      );
+    },
+  ],
+  [
+    '',
+    11,
+    'Order matters: database first, then delete. Here the copy is deleted too early. Another reader saves the old price again, and it stays until the TTL ends.',
+    (s) => {
+      const late = s > 7.4;
+      return J(
+        lines(),
+        app(s),
+        box(86, s, s < 1.4 || s > 5.4 ? [{ t: 'price', v: '₹499', hot: late }] : []),
+        db(284, s, 'ok', late ? '₹599' : '₹499'),
+        go(s, 0.4, 1.4, A, C, 'delete'),
+        during(s, 1.9, 5.6, txt(58, 128, 'A reader', 15)),
+        go(s, 2, 2.9, A, B, 'price ?'),
+        go(s, 3.1, 4, B, A, '₹499'),
+        go(s, 4.4, 5.4, A, [86, 200], '₹499'),
+        during(s, 6.2, 99, txt(304, 128, 'Too late', 15)),
+        go(s, 6.4, 7.4, A, B, '₹599', 1),
+        during(s, 8, 99, txt(86, 336, 'Old price stays', 16, ALERT)),
+      );
+    },
+    'race-conditions',
+  ],
+  [
+    'When not to cache',
+    10.5,
+    'A copy pays off only if it is read several times before it changes. Otherwise each read is a miss, plus a wasted stop.',
+    (s) => {
+      const lane = (y: number, start: number, steps: string[], name: string, result: string) =>
+        J(
+          txt(180, y - 40, name, 18),
+          steps.map((t, i) => {
+            const a = start + i * 0.42;
+            return (
+              s > a && cell(34 + i * 41.7, y, t, { w: 39, h: 48, z: 14, c: t === 'hit' ? 'mint' : t === 'miss' ? 'alarm' : 'butter', o: grow(s, a, a + 0.3) })
+            );
+          }),
+          fade(s, start + 3.6, 180, y + 54, result, 17, steps.includes('hit') ? '' : ALERT),
+        );
+      return J(
+        lane(92, 0.3, ['new', 'miss', 'hit', 'hit', 'hit', 'hit', 'hit', 'hit'], 'A name: changes once a year', '6 of 7 reads skip the database'),
+        lane(262, 4.4, ['new', 'miss', 'new', 'miss', 'new', 'miss', 'new', 'miss'], 'A live score: changes all the time', '0 of 4 reads skip the database'),
       );
     },
   ],
@@ -213,14 +291,14 @@ const SCENES: Scene[] = [
   [
     '',
     8,
-    `The fix is to let one request fetch it while the others wait. This is a ${term('flight', 'single-flight lock')}.`,
+    `Let one request fetch while the others wait: a ${term('flight', 'single-flight lock')}. The lock needs a short time limit, in case that one crashes.`,
     (s) => {
       let o = '';
       for (let i = 0; i < 9; i++) {
         const x = 40 + (i % 3) * 22,
           y = 110 + ((i / 3) | 0) * 20,
           k = ease(seg(s, 5.2 + i * 0.08, 6 + i * 0.08));
-        if (k < 1) o += `<circle cx="${mix(x, 86, k)}" cy="${mix(y, 226, k)}" r="7" fill="var(--ink)"/>`;
+        if (k < 1) o += `<circle cx="${mix(x, 86, k)}" cy="${mix(y, 176, k)}" r="${7 - 4 * k}" fill="var(--ink)"/>`;
       }
       return (
         lines() +
@@ -231,23 +309,25 @@ const SCENES: Scene[] = [
         (s < 5 ? txt(62, 94, 'Waiting', 14) : '') +
         go(s, 0.8, 1.8, A, B, '1 request', 1) +
         go(s, 2.6, 3.6, B, A, 'Asha', 1) +
-        go(s, 3.9, 4.9, A, [86, 225], 'Asha', 1)
+        go(s, 3.9, 4.9, A, [86, 200], 'Asha', 1)
       );
     },
   ],
   [
     '',
-    6,
-    'If the whole cache goes down, all the traffic lands on the database, and it can go down too.',
+    8.5,
+    'The whole cache goes down. At 90% hits the database had 100 requests a second. Now it gets all 1,000, ten times more, and can go down too.',
     (s) => {
-      const x = s > 0.9;
-      return (
-        lines() +
-        (x ? rain(s, 1, 60, 0.08, A, B, 28) : rain(s, -0.8, 30, 0.1, A, C, 14)) +
-        app(s) +
-        box(86, s, x ? [] : [U1, U2, U3], x ? 'dead' : 'ok') +
-        db(284, s, s > 2.2 ? 'stress' : 'ok') +
-        (x ? tag(s, 0.9, 86, 150, 'Down') : '')
+      const x = s > 2.6;
+      return J(
+        lines(),
+        rain(s, -0.8, 28, 0.12, A, C, 14),
+        rain(s, -0.5, 4, 1, A, B, 4),
+        x && rain(s, 2.7, 60, 0.08, A, B, 28),
+        app(s),
+        box(86, s, x ? [] : [U1, U2, U3], x ? 'dead' : 'ok'),
+        db(284, s, s > 4 ? 'stress' : 'ok', x ? '1,000 a second' : '100 a second'),
+        x && tag(s, 2.6, 86, 150, 'Down'),
       );
     },
   ],
@@ -281,7 +361,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `No spare? Then protect the database. Let in only what it can handle, and refuse the rest at once. That is ${term('shed', 'load shedding')}.`,
+    `Until a cache is back and filled, protect the database. Let in only what it can handle, and refuse the rest at once. That is ${term('shed', 'load shedding')}.`,
     (s) => {
       const n = range(24);
       const inside = n.filter((i) => i % 4 === 0 && s > 1.5 + i * 0.2).length;
@@ -316,14 +396,14 @@ const SCENES: Scene[] = [
   [
     'Recap',
     10,
-    'In an interview, never stop at “add a cache”. Say how copies get fresh, and what happens when the cache is empty or down.',
+    'In an interview, never stop at “add a cache”. Say the hit rate you expect, how copies get fresh, and what happens when the cache is down.',
     recap([
-      ['Good for', 'read often, changed rarely'],
-      ['On a miss', 'read, then save a copy'],
+      ['Worth it if', 'many reads, few changes'],
       ['90% to 95%', 'halves database reads'],
-      ['Every copy', 'needs a time limit'],
-      ['Data changed', 'delete the copy'],
+      ['On a write', 'database first, then delete'],
+      ['Every copy', 'has a TTL as a safety net'],
       ['Popular key', 'one fetches, others wait'],
+      ['Cache down', 'replica, or refuse the rest'],
     ]),
   ],
 ];

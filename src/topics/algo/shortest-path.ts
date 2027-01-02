@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
 import { mix, recap, tag, txt, type Point, type Scene } from '../../draw';
-import { ALERT, dot, fade, grow, J, range } from '../../stories/kit';
+import { ALERT, dot, fade, grow, J, left, range } from '../../stories/kit';
 import { arc, ball, cell, during, follow, move } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -180,6 +180,59 @@ const tri = (c: (k: string) => string, time: (k: string) => string, on: (a: stri
     ),
   );
 
+/** A street grid for two searches. Both take the best square from a list. Only what “best” means is different. */
+const GW = 12;
+const GH = 5;
+const START = 2 * GW + 4;
+const GOAL = 2 * GW + 10;
+const WALL = [1, 2, 3].map((r) => r * GW + 7);
+const spread = (guess: boolean) => {
+  const far = (i: number) => (guess ? Math.abs((i % GW) - (GOAL % GW)) + Math.abs(Math.floor(i / GW) - Math.floor(GOAL / GW)) : 0);
+  const cost: Record<number, number> = { [START]: 0 };
+  const from: Record<number, number> = {};
+  const open = [START];
+  const done: number[] = [];
+  while (open.length) {
+    // The smallest total first. When two are equal, the one with the smaller guess.
+    open.sort((a, b) => cost[a] + far(a) - cost[b] - far(b) || far(a) - far(b));
+    const i = open.shift()!;
+    done.push(i);
+    if (i === GOAL) break;
+    const [r, c] = [Math.floor(i / GW), i % GW];
+    for (const [y, x] of [
+      [r, c + 1],
+      [r - 1, c],
+      [r + 1, c],
+      [r, c - 1],
+    ]) {
+      const n = y * GW + x;
+      if (y < 0 || y >= GH || x < 0 || x >= GW || WALL.includes(n) || done.includes(n) || cost[i] + 1 >= (cost[n] ?? Infinity)) continue;
+      cost[n] = cost[i] + 1;
+      from[n] = i;
+      if (!open.includes(n)) open.push(n);
+    }
+  }
+  const route = [GOAL];
+  while (route[0] !== START) route.unshift(from[route[0]]);
+  return { done, route };
+};
+const PLAIN = spread(false);
+const AIMED = spread(true);
+
+/** A loop that costs less than zero. Times of B and C after each round of Bellman-Ford. */
+const RING: [string, string, number][] = [
+  ['C', 'B', -3],
+  ['B', 'C', 1],
+  ['A', 'C', 4],
+];
+const ROUNDS: Record<string, number>[] = [{ A: 0, B: Infinity, C: Infinity }];
+for (let i = 0; i < 4; i++) {
+  const t = { ...ROUNDS[i] };
+  for (const [a, b, n] of RING) t[b] = Math.min(t[b], t[a] + n);
+  ROUNDS.push(t);
+}
+const minus = (n: number) => (n === Infinity ? '∞' : `${n}`.replace('-', '−'));
+
 const SCENES: Scene[] = [
   [
     'Fewest stops is not fastest',
@@ -267,7 +320,7 @@ const SCENES: Scene[] = [
   [
     'Arrive, then look back',
     12,
-    `F is finished at 13. Each place remembers where its best time came from, so we read the route backwards. This is ${term('shortest-path-dijkstra', 'Dijkstra’s algorithm')}.`,
+    `F is finished at 13. Each place remembers where its best time came from, so read the route backwards. This is ${term('shortest-path-dijkstra', 'Dijkstra’s algorithm')}.`,
     (s) => {
       const { picture, note, end } = play(s, takes('E'), EVENTS.length, 0.3);
       if (s < end) return J(picture, strip(note));
@@ -312,6 +365,35 @@ const SCENES: Scene[] = [
       );
     },
     'heaps',
+  ],
+  [
+    'Aim at the goal',
+    10,
+    `Dijkstra spreads in all directions. ${term('shortest-path-astar', 'A*')} adds a guess of the distance left, so it heads for the goal. The guess must never be too high.`,
+    (s) => {
+      const grid = (top: number, run: typeof PLAIN, t: number, name: string) => {
+        const n = Math.max(0, Math.min(run.done.length, Math.floor((s - t) / 0.09)));
+        const end = n === run.done.length;
+        return J(
+          left(24, top - 24, name, 17),
+          s > t &&
+            `<text x="336" y="${top - 24}" text-anchor="end" style="font-size:17px;font-weight:500${end ? ';fill:var(--hotink)' : ''}">${n} squares checked</text>`,
+          range(GW * GH).map((i) => {
+            const c = WALL.includes(i)
+              ? '#8d76c4'
+              : i === START || i === GOAL
+                ? 'hot'
+                : end && run.route.includes(i)
+                  ? 'butter'
+                  : run.done.indexOf(i) >= 0 && run.done.indexOf(i) < n
+                    ? 'mint'
+                    : 'card';
+            return cell(37 + (i % GW) * 26, top + Math.floor(i / GW) * 26, i === START ? 'S' : i === GOAL ? 'G' : '', { w: 24, h: 24, z: 15, c });
+          }),
+        );
+      };
+      return J(grid(48, PLAIN, 0.5, 'Dijkstra'), grid(228, AIMED, 6, 'A*'));
+    },
   ],
   [
     'Below zero breaks it',
@@ -368,16 +450,45 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'A loop with no end',
+    11,
+    'A lap from C to B and back costs −3 + 1 = −2. Each lap is cheaper, so no shortest route exists. The sign: round V still improves.',
+    (s) => {
+      const T = 2.2;
+      const i = Math.max(0, Math.min(4, Math.floor((s - 0.6) / T) + 1));
+      const t = 0.6 + (i - 1) * T;
+      const now = ROUNDS[s > t + 1 || i === 0 ? i : i - 1];
+      const P: Record<string, Point> = { A: [56, 78], C: [56, 244], B: [286, 244] };
+      const lap = i === 0 ? null : i === 1 ? move(s, t, t + 1, P.A, [P.C[0], P.C[1] - 18]) : follow(s, [t, t + 0.5, t + 1], [P.C, P.B, P.C]);
+      return J(
+        arc([56, 108], [56, 212], 0, { color: i === 1 ? '#d9578f' : 'var(--line)', w: i === 1 ? 4 : 2.5 }),
+        arc([82, 226], [260, 226], -46, { w: i > 1 ? 4 : 2.5, color: '#d9578f' }),
+        arc([260, 262], [82, 262], -46, { w: i > 1 ? 4 : 2.5, color: '#d9578f' }),
+        cell(56, 158, 4, { w: 42, h: 28, z: 17 }),
+        cell(171, 203, '−3', { w: 42, h: 28, z: 17, c: 'alarm' }),
+        cell(171, 285, 1, { w: 42, h: 28, z: 17 }),
+        i > 0 && s < t + 1 && !!lap && fly(dot(lap[0], lap[1] + (i === 1 ? 0 : s < t + 0.5 ? -18 : 18), 9, '#d9578f')),
+        ball(...P.A, 'A', { r: 27, z: 20, c: 'lav' }),
+        ball(...P.C, 'C', { r: 27, z: 20, c: i > 2 ? 'alarm' : 'butter' }),
+        ball(...P.B, 'B', { r: 27, z: 20, c: i > 2 ? 'alarm' : 'butter' }),
+        txt(56, 302, minus(now.C), 24, ALERT),
+        txt(286, 302, minus(now.B), 24, ALERT),
+        txt(212, 62, i === 0 ? '3 places: 2 rounds' : `Round ${i}`, 22),
+        txt(212, 92, i === 0 ? 'should be enough' : i < 3 ? 'within V − 1 rounds' : 'still getting cheaper', 17, i > 2 ? ALERT : ''),
+      );
+    },
+  ],
+  [
     'Recap',
     10,
-    'In an interview, first ask about the links: all equal, all zero or more, or sometimes negative? That picks the method for you.',
+    'In an interview, first ask about the links: all equal, never below zero, or sometimes negative? Then say why Dijkstra may finish a place early.',
     recap([
       ['All links equal', 'BFS, O(V + E)'],
       ['Zero or more', 'Dijkstra, O(E log V)'],
       ['Some negative', 'Bellman-Ford, O(V × E)'],
-      ['Main step', 'finish the closest place'],
-      ['Tool', 'a min heap, skip old ones'],
-      ['Extra memory', 'O(V + E) with this heap'],
+      ['Why it is right', 'other ways cost more'],
+      ['In the heap', 'skip old entries'],
+      ['One goal', 'stop there, or use A*'],
     ]),
   ],
 ];
@@ -393,6 +504,11 @@ export const page: Page = {
     ],
   },
   words: {
+    'shortest-path-astar': [
+      'A*',
+      'Said “A star”. It picks the place with the smallest time so far plus guess. A straight line is a safe guess for roads. With a guess of 0, it is Dijkstra again.',
+    ],
+
     'shortest-path-dijkstra': [
       'Dijkstra’s algorithm',
       'Finish the closest place, try its links, repeat. Published by Edsger Dijkstra in 1959. It needs links that are never below zero.',
@@ -405,6 +521,15 @@ export const page: Page = {
     ],
   },
   questions: [
+    [
+      'You only need the route to one place. When may you stop?',
+      [
+        'Stop when that place comes out of the heap, not when you first see it.',
+        'When first seen, a better way may still be found.',
+        'In our map, F was first seen at 14, but finished at 13.',
+      ],
+    ],
+
     [
       'Why does Dijkstra’s algorithm never need to go back to a finished place?',
       [

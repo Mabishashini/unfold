@@ -1,5 +1,7 @@
 import { term } from '../content/terms';
-import { card, clamp, ease, go, pill, recap, seg, show, tag, txt, type Point, type Scene, type Story } from '../draw';
+import { card, clamp, ease, go, mix, pill, recap, seg, show, tag, txt, type Point, type Scene, type Story } from '../draw';
+import { ALERT, dot, fade, grow, J, range } from './kit';
+import { arc, cell as square, during, move } from './shapes';
 
 const PINK = '#ec7fae';
 const text = (x: number, y: number, t: string, size = 14, more = '') => `<text x="${x}" y="${y}" style="font-size:${size}px;${more}">${t}</text>`;
@@ -38,27 +40,13 @@ const SCENES: Scene[] = [
   [
     'Why queries get slow',
     7.5,
-    `You look for one user by email. With no index, the database checks row after row. That is a ${term('scan', 'full table scan')}.`,
+    `You look for one user by email. With no index, the database reads row after row: a ${term('scan', 'full table scan')}. With 10 million rows, that takes seconds.`,
     (s) => {
       const at = Math.min(6, Math.floor(Math.max(0, s - 0.8) / 0.6));
       return (
         txt(180, 34, 'Find asha@', 18) +
         TABLE.map((t, i) => cell(90, 52 + i * 33, 180, t, s > 0.8 && i === at ? 'var(--hot)' : 'var(--card)', s > 0.8 && i < at ? 0.45 : 1)).join('') +
         (s > 4.6 ? tag(s, 4.6, 180, 338, '7 rows read to find 1', 15) : '')
-      );
-    },
-  ],
-  [
-    '',
-    7.5,
-    'With ten rows, nobody notices. With 10 million rows, that one search can mean reading 10 million of them.',
-    (s) => {
-      const k = ease(seg(s, 0.6, 4.6));
-      return (
-        txt(180, 96, 'Rows read', 18) +
-        txt(180, 164, Math.round(1e7 * k ** 3).toLocaleString('en-US'), 46) +
-        `<rect x="30" y="200" width="300" height="30" rx="15" fill="var(--card)"/><rect x="30" y="200" width="${300 * clamp(k ** 3)}" height="30" rx="${Math.min(15, 150 * k ** 3)}" fill="var(--hot)"/>` +
-        (s > 5 ? tag(s, 5, 180, 282, 'To find one user', 18) : '')
       );
     },
   ],
@@ -97,20 +85,38 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    7.5,
-    'Real nodes hold hundreds of keys, so the tree stays flat. 10 million rows need only about 4 steps.',
-    (s) => {
-      const a = ease(seg(s, 0.5, 2)),
-        b = ease(seg(s, 2.6, 3.2));
-      return (
-        text(30, 86, 'Reading every row', 17, 'font-weight:500') +
-        `<rect x="30" y="100" width="${300 * a}" height="40" rx="14" fill="var(--hot)"/>` +
-        txt(180, 126, a === 1 ? '10,000,000 rows' : '', 16) +
-        text(30, 206, 'Using the index', 17, 'font-weight:500') +
-        `<rect x="30" y="220" width="${10 * b}" height="40" rx="5" fill="${PINK}"/>` +
-        (b === 1 ? text(54, 246, 'about 4 steps', 16) : '')
-      );
-    },
+    11.5,
+    `Each step reads one ${term('indexes-page', 'page')}. Say a page holds 200 keys: every level reaches 200 times more rows. Four levels cover 1.6 billion.`,
+    (s) =>
+      J(
+        txt(284, 32, 'Rows it can reach', 15),
+        (
+          [
+            ['200', 44],
+            ['40,000', 92],
+            ['8 million', 150],
+            ['1.6 billion', 204],
+          ] as [string, number][]
+        ).map(([rows, w], i) => {
+          const a = 0.3 + i * 1.8;
+          const y = 74 + i * 66;
+          if (s < a) return '';
+          const k = grow(s, a, a + 0.9);
+          const n = [1, 3, 6, 9][i];
+          const up = i ? [44, 92, 150][i - 1] : 0;
+          return J(
+            i > 0 &&
+              `<path d="M${118 - up / 2} ${y - 46}L${118 - w / 2} ${y - 20}M${118 + up / 2} ${y - 46}L${118 + w / 2} ${y - 20}" stroke="var(--line)" stroke-width="1.6" opacity="${k}"/>`,
+            range(n).map((j) => {
+              const g = w / n;
+              return `<rect x="${118 - (w / 2) * k + j * g * k + 1}" y="${y - 20}" width="${Math.max(1, g * k - 2)}" height="40" rx="5" fill="var(--${i === 0 ? 'hot' : 'lav'})"/>`;
+            }),
+            fade(s, a + 0.7, 290, y + 6, rows, 19),
+          );
+        }),
+        fade(s, 7.6, 180, 334, 'So 10 million rows need 4 steps', 17, ALERT),
+      ),
+    'memory-disk',
   ],
   [
     '',
@@ -158,36 +164,29 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    8,
-    `If the index already holds every column you asked for, the table is never opened. That is a ${term('covering', 'covering index')}.`,
-    (s) =>
-      text(30, 126, 'Index', 16, 'font-weight:500') +
-      text(212, 126, 'Table', 16, 'font-weight:500') +
-      card(30, 134, 132, ['email', 'name'], 1, 'lav') +
-      card(212, 134, 120, ['email', 'name', 'address', 'photo'], 0.4) +
-      card(46, 24, 268, ['SELECT name WHERE email = ...'], show(s, 0.4), 'mint') +
-      go(s, 1.4, 2.4, [180, 62], [96, 134], 'name ?') +
-      go(s, 3, 4, [96, 188], [96, 262], 'Asha', 1) +
-      (s > 4.2 ? tag(s, 4.2, 180, 312, 'Table not needed', 17) : ''),
-  ],
-  [
-    '',
-    8.5,
-    'Indexes are not free. Every insert has to update the table and each index, so too many of them slow down writes.',
+    11,
+    `Normally each match costs a second trip, from index to table. If the index also holds the column you ask for, that trip disappears: a ${term('covering', 'covering index')}.`,
     (s) => {
-      const names = ['Table', 'email', 'city', 'age'],
-        xs = [54, 138, 222, 306];
-      return (
-        xs.map((x) => `<path d="M180 86L${x} 190" stroke="var(--line)" stroke-width="1.4"/>`).join('') +
-        `<rect x="116" y="46" width="128" height="40" rx="18" fill="var(--mint)"/>${txt(180, 71, '1 new user', 16)}` +
-        names
-          .map(
-            (n, i) =>
-              `<rect x="${xs[i] - 36}" y="190" width="72" height="64" rx="16" fill="var(--${s > 1.6 + i * 1.1 ? 'hot' : i ? 'lav' : 'butter'})"/>${txt(xs[i], 227, n, 15)}` +
-              go(s, 0.6 + i * 1.1, 1.6 + i * 1.1, [180, 86], [xs[i], 190], '+', 1),
-          )
-          .join('') +
-        (s > 5.2 ? tag(s, 5.2, 180, 306, '1 insert, 4 writes', 18) : '')
+      const two = s > 5.6;
+      const t = two ? s - 5.4 : s;
+      const hop = two ? 0 : grow(s, 2.2, 3.2);
+      return J(
+        card(30, 20, 300, ["SELECT name WHERE email = 'asha@'"], 1, 'mint'),
+        txt(92, 104, two ? 'Index (email, name)' : 'Index (email)', 15),
+        txt(282, 104, 'Table', 15),
+        range(4).map((i) => {
+          const on = i === 1;
+          return J(
+            cell(two ? 14 : 48, 118 + i * 38, two ? 76 : 88, ['anu@', 'asha@', 'bala@', 'divya@'][i], on && t > 1.2 ? 'var(--hot)' : 'var(--lav)'),
+            two && cell(94, 118 + i * 38, 72, ['Anu', 'Asha', 'Bala', 'Divya'][i], on && t > 1.2 ? 'var(--hot)' : 'var(--lav)'),
+            cell(238, 118 + i * 38, 88, ['Divya', 'Bala', 'Asha', 'Anu'][i], !two && i === 2 && s > 3.2 ? 'var(--hot)' : 'var(--card)', two ? 0.35 : 1),
+          );
+        }),
+        dot(...move(t, 0.4, 1.2, [180, 58], [two ? 90 : 92, 92]), 7, '#d9578f', t < 1.3 ? 1 : 0),
+        hop > 0 && arc([140, 169], [236, 207], 0, { k: hop }),
+        during(s, 1.3, 5.1, txt(92, 296, '1. find the entry', 16)),
+        during(s, 3.3, 5.1, txt(276, 296, '2. read the row', 16)),
+        during(s, 7, 99, txt(180, 300, 'The name is already here', 18)),
       );
     },
   ],
@@ -221,8 +220,85 @@ const SCENES: Scene[] = [
   ],
   [
     '',
+    12.5,
+    'If 90% of rows match, the index loses. It jumps to the table row by row, up to 360 times. Reading all 40 pages in order is cheaper.',
+    (s) => {
+      const at = (i: number): Point => [45 + (i % 10) * 30, 96 + Math.floor(i / 10) * 38];
+      const n = Math.max(0, Math.floor((s - 0.6) / 0.16));
+      const jumping = s < 6.4;
+      const scan = clamp((s - 6.8) / 2.6) * 40;
+      const here = (n * 17 + Math.floor(n / 40) * 7) % 40;
+      const last = ((n - 1) * 17 + Math.floor((n - 1) / 40) * 7) % 40;
+      return J(
+        card(70, 14, 220, ['WHERE active = true'], 1, 'mint'),
+        range(40).map((i) => square(...at(i), '', { w: 25, h: 31, c: jumping ? (i === here ? 'hot' : 'card') : i < scan ? 'mint' : 'card' })),
+        jumping && n > 0 && `<path d="M${at(last)}L${at(here)}" stroke="${PINK}" stroke-width="2.5"/>`,
+        jumping && dot(...at(here), 6, '#a83a74'),
+        txt(180, 258, jumping ? 'Through the index' : 'Full scan', 18),
+        txt(180, 290, jumping ? `${Math.min(360, n * 10)} jumps` : `${Math.round(scan)} pages`, 24, jumping ? 'fill:var(--hotink)' : ''),
+        fade(s, 9.6, 180, 332, 'The database picks the scan by itself', 16),
+      );
+    },
+  ],
+  [
+    '',
+    8.5,
+    'Indexes are not free. Every insert has to update the table and each index. With three indexes, one new user means four writes.',
+    (s) => {
+      const names = ['Table', 'email', 'city', 'age'],
+        xs = [54, 138, 222, 306];
+      return (
+        xs.map((x) => `<path d="M180 86L${x} 190" stroke="var(--line)" stroke-width="1.4"/>`).join('') +
+        `<rect x="116" y="46" width="128" height="40" rx="18" fill="var(--mint)"/>${txt(180, 71, '1 new user', 16)}` +
+        names
+          .map(
+            (n, i) =>
+              `<rect x="${xs[i] - 36}" y="190" width="72" height="64" rx="16" fill="var(--${s > 1.6 + i * 1.1 ? 'hot' : i ? 'lav' : 'butter'})"/>${txt(xs[i], 227, n, 15)}` +
+              go(s, 0.6 + i * 1.1, 1.6 + i * 1.1, [180, 86], [xs[i], 190], '+', 1),
+          )
+          .join('') +
+        (s > 5.2 ? tag(s, 5.2, 180, 306, '1 insert, 4 writes', 18) : '')
+      );
+    },
+  ],
+  [
+    '',
+    11.5,
+    `Sometimes a write costs more. 44 belongs in a full page, so the page splits in two and the parent gets one more key. ${term('indexes-random', 'Random ids')} cause many splits.`,
+    (s) => {
+      const k = grow(s, 3, 4.4);
+      const done = s > 4.4;
+      const keys: [number, number, number][] = [
+        [40, 97, 55],
+        [42, 152, 105],
+        [46, 207, 275],
+        [50, 262, 325],
+      ];
+      const drop = grow(s, 4.8, 5.8);
+      const parent = grow(s, 6.4, 7.2);
+      return J(
+        txt(180, 30, 'Parent', 15),
+        `<rect x="${180 - 66 - 20 * parent}" y="42" width="${132 + 40 * parent}" height="48" rx="14" fill="var(--lav)"/>`,
+        txt(mix(150, 124, parent), 72, '40', 18),
+        txt(mix(210, 236, parent), 72, '60', 18),
+        parent > 0 && `<g opacity="${parent}">${square(180, 66, 44, { w: 40, h: 36, c: 'hot', z: 18 })}</g>`,
+        `<path d="M${mix(180, 130, k)} 90L${mix(180, 80, k)} 172" stroke="var(--line)" stroke-width="1.6"/>`,
+        done && `<path d="M196 90L${mix(196, 276, k)} 172" stroke="var(--line)" stroke-width="1.6"/>`,
+        k === 0
+          ? '<rect x="64" y="172" width="232" height="76" rx="16" fill="var(--butter)"/>'
+          : `<rect x="${mix(64, 20, k)}" y="172" width="${mix(116, 120, k)}" height="76" rx="16" fill="var(--butter)"/><rect x="${mix(180, 190, k)}" y="172" width="${mix(116, 162, k)}" height="76" rx="16" fill="var(--butter)"/>`,
+        keys.map(([n, a, b]) => square(mix(a, b, k), 210, n, { w: 44, h: 48, z: 18 })),
+        s > 0.4 &&
+          square(mix(180, 222, drop), mix(300, 210, drop) + (s > 1.4 && s < 3 ? Math.sin(s * 14) * 3 : 0) * (1 - drop), 44, { w: 44, h: 48, z: 18, c: 'hot' }),
+        during(s, 1.2, 4, txt(180, 346, 'The page is full', 17, ALERT)),
+        during(s, 7.4, 99, txt(180, 306, '1 insert, 3 pages written', 18, ALERT)),
+      );
+    },
+  ],
+  [
+    '',
     8,
-    `Do not guess. ${term('explain', 'EXPLAIN')} shows the plan the database chose, before and after you add the index.`,
+    `Do not guess. ${term('explain', 'EXPLAIN')} shows the plan the database chose. Look for the scan type and how many rows it reads, before and after.`,
     (s) => {
       const k = ease(seg(s, 3.2, 4.2));
       return (
@@ -236,13 +312,13 @@ const SCENES: Scene[] = [
   [
     'Recap',
     10,
-    'In an interview, name the query first, then the index it needs, then what it costs on writes.',
+    'In an interview, name the query first, then the index with its column order, then the cost on writes. Say that you would check the plan.',
     recap([
-      ['Start from', 'the slow query'],
+      ['Why so fast', '4 pages for 10 million rows'],
       ['Helps', '=, ranges and ORDER BY'],
       ['Column order', '= first, then the range'],
-      ['Does not help', 'LIKE “%x”, LOWER(x)'],
-      ['You pay', 'on every write, and disk'],
+      ['Does not help', 'most rows match, LIKE “%x”'],
+      ['You pay', 'on every write, and in space'],
       ['Then check', 'with EXPLAIN'],
     ]),
   ],

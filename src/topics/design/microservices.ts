@@ -18,7 +18,7 @@ const SCENES: Scene[] = [
   [
     'One program',
     9.5,
-    `This shop is a ${term('microservices-mono', 'monolith')}: one program, one database. Parts call each other directly, in a few billionths of a second. Simple, and quick.`,
+    `This shop is a ${term('microservices-mono', 'monolith')}: one program, one database. Parts call each other directly, in a few billionths of a second.`,
     (s) => {
       const at: [number, number][] = [
         [116, 82],
@@ -112,7 +112,7 @@ const SCENES: Scene[] = [
   [
     'Now there is a network',
     11,
-    `Calls now cross the network. They are far slower, often near a millisecond, and they can fail. When one request needs five services, the failures add up.`,
+    `Calls now cross the network. They take near a millisecond, and they can fail. When one request needs five services, the failures add up.`,
     (s) => {
       const names = ['Gateway', 'Cart', 'Orders', 'Stock', 'Payments'];
       const k = (i: number) => s > 0.6 + i * 1.1;
@@ -139,9 +139,42 @@ const SCENES: Scene[] = [
     'breaker',
   ],
   [
+    'Not every call must wait',
+    12,
+    `The buyer does not need the email now. So Orders writes an ${term('microservices-event', 'event')} to a log such as Kafka. Email is down, and nothing is lost: it catches up later.`,
+    (s) => {
+      const writes = [0.5, 2.2, 3.9];
+      const up = s > 6.4;
+      const x = (i: number) => 76 + i * 104;
+      const mail = [7.1, 8, 8.9];
+      const stock = writes.map((a) => a + 1.7);
+      const count = (times: number[]) => times.filter((a) => s > a).length;
+      return J(
+        node(92, 42, 'Orders', { c: 'peach', w: 120, h: 50, z: 17 }),
+        node(268, 42, count(writes.map((a) => a + 0.9)) ? `order ${6 + count(writes.map((a) => a + 0.9))} placed` : 'buyer', { c: 'mint', w: 132, h: 50 }),
+        wire([154, 42], [200, 42]),
+        bar(16, 126, 328, 66, 'card'),
+        txt(180, 212, 'event log', 15),
+        writes.map((a, i) =>
+          J(
+            s > a && s < a + 0.9 && dot(...move(s, a, a + 0.9, [92, 68], [x(i), 136]), 8, '#d9578f'),
+            s > a + 0.9 && cell(x(i), 159, `order ${7 + i}`, { c: 'butter', w: 92, h: 42, z: 15 }),
+          ),
+        ),
+        node(92, 292, 'Stock', { c: 'sky', w: 120, h: 50, z: 17 }),
+        node(268, 292, up ? 'Email' : 'Email is down', { c: up ? 'lav' : 'alarm', w: 132, h: 50, z: 16 }),
+        stock.map((a, i) => s > a - 0.8 && s < a && dot(...move(s, a - 0.8, a, [x(i), 182], [92, 266]), 7, '#7b9fe0')),
+        mail.map((a, i) => s > a - 0.7 && s < a && dot(...move(s, a - 0.7, a, [x(i), 182], [268, 266]), 7, '#8d76c4')),
+        txt(92, 342, `${count(stock)} done`, 16),
+        txt(268, 342, up ? `${count(mail)} sent` : `${count(writes.map((a) => a + 0.9))} waiting`, 16, up ? '' : ALERT),
+      );
+    },
+    'event-log',
+  ],
+  [
     'Split data',
     11,
-    'One database could save the order and the payment together, or neither. Two databases cannot do that easily. The order is saved, the payment fails: now undo it.',
+    'One database saves the order and the payment together, or neither. Two databases cannot easily. If the payment fails, you must undo the order yourself.',
     (s) => {
       const fail = s > 4.4;
       const undone = s > 7.4;
@@ -171,6 +204,30 @@ const SCENES: Scene[] = [
     'saga',
   ],
   [
+    'Where to cut',
+    12,
+    'Do not cut by layer. Then one small change, such as a gift note on orders, needs three services. Cut by business area, and it needs one.',
+    (s) => {
+      const cols = ['Cart', 'Orders', 'Payments'];
+      const rows = ['screens', 'rules', 'data'];
+      const k = grow(s, 5.4, 6.8);
+      const X = (i: number) => 130 + i * 92;
+      const Y = (j: number) => 100 + j * 70;
+      const hit = (j: number) => (s < 5.2 ? s > 1.6 + j * 1.1 : s > 7.2 + j * 0.5);
+      return J(
+        // The boxes around the parts: three rows first, then three columns.
+        range(3).map((i) => k < 1 && `<g opacity="${1 - k}">${bar(82, Y(i) - 32, 268, 62, hit(i) && s < 5.2 ? 'butter' : 'lav', 0.75)}</g>`),
+        range(3).map((i) => k > 0 && `<g opacity="${k}">${bar(X(i) - 43, 66, 86, 206, i === 1 && s > 7.2 ? 'mint' : 'lav', 0.8)}</g>`),
+        cols.map((c, i) => txt(X(i), 52, c, 16)),
+        rows.map((r, j) => txt(42, Y(j) + 5, r, 15)),
+        range(9).map((n) => cell(X(n % 3), Y(Math.floor(n / 3)), '', { c: n % 3 === 1 && hit(Math.floor(n / 3)) ? 'hot' : 'card', w: 66, h: 42 })),
+        rows.map((_, j) => hit(j) && txt(X(1), Y(j) + 5, '+ note', 15)),
+        during(s, 4, 5.2, txt(180, 318, 'cut by layer: 3 releases', 19, ALERT)),
+        during(s, 8.6, 99, txt(180, 318, 'cut by business area: 1 release', 19)),
+      );
+    },
+  ],
+  [
     'The worst of both',
     9.5,
     `If services share one database, or must be released together, you pay for the network and gain little. This is a ${term('microservices-dist', 'distributed monolith')}.`,
@@ -194,16 +251,55 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Move out slowly',
+    12.5,
+    `To leave a monolith, move one part out behind a gateway. Send it 1% of calls, then more. If it misbehaves, send them back. This is the ${term('microservices-fig', 'strangler fig')}.`,
+    (s) => {
+      const share = s < 2.4 ? 0 : s < 5 ? 1 : s < 7.6 ? 10 : 100;
+      const gone = s > 9;
+      const every = share === 0 ? 0 : share === 1 ? 14 : share === 10 ? 6 : 1;
+      return J(
+        node(180, 36, 'Gateway', { c: 'butter', w: 130, h: 46, z: 17 }),
+        wire([150, 60], [110, 126]),
+        wire([210, 60], [290, 158], share === 100),
+        bar(14, 126, 206, 156, 'lav', 0.7),
+        txt(117, 306, 'old program', 16),
+        ['Catalogue', 'Cart', 'Orders', 'Payments'].map((n, i) =>
+          node(66 + (i % 2) * 102, 170 + Math.floor(i / 2) * 66, n, {
+            c: ['sky', 'mint', 'peach', 'hot'][i],
+            w: 94,
+            h: 48,
+            z: 14.5,
+            o: i === 3 && gone ? 0.25 : 1,
+          }),
+        ),
+        node(290, 188, 'Payments', { c: 'hot', w: 100, h: 56, o: show(s, 0.5) }),
+        fade(s, 0.9, 290, 238, 'new service', 15),
+        range(60).map((i) => {
+          const a = 0.3 + i * 0.2;
+          const k = (s - a) / 0.8;
+          const out = every > 0 && i % every === 0;
+          const to: [number, number] = out ? [290, 158] : [110, 126];
+          return k > 0 && k < 1 && dot(mix(out ? 210 : 150, to[0], k), mix(60, to[1], k), 6.5, out ? '#d9578f' : '#9d82e0');
+        }),
+        txt(290, 276, `${share}%`, 30),
+        txt(290, 300, 'of payment calls', 14.5),
+        fade(s, 9.2, 180, 342, 'Only now delete the old part', 17),
+      );
+    },
+    'deploys',
+  ],
+  [
     'Recap',
     11,
-    'In an interview, do not start with twenty services. Start with one well-divided program, and split off a part when you can name the reason.',
+    'In an interview, do not begin with twenty services. Begin with one tidy program, and split off a part when you can name the reason.',
     recap([
-      ['Monolith', 'quick calls, one release'],
-      ['Microservices', 'teams release alone'],
-      ['You gain', 'growing one part only'],
-      ['You pay', 'network, tracing, no joins'],
-      ['Split by', 'business area, not by table'],
-      ['Good reasons', 'team size, different load'],
+      ['Start with', 'a tidy monolith'],
+      ['Split when', 'teams block each other'],
+      ['You pay', 'network, data, tracing'],
+      ['Can it wait?', 'send an event, not a call'],
+      ['Cut by', 'business area, not layer'],
+      ['Move out', 'one part, 1% of calls first'],
     ]),
   ],
 ];
@@ -227,6 +323,15 @@ export const page: Page = {
     'microservices-def': [
       'Microservices',
       'Small programs that talk over the network, each owned by one team. “Small” is about the job it does, not the number of lines.',
+    ],
+    'microservices-event': [
+      'Event',
+      'A short note that something happened, such as “order 8 placed”. The writer does not know or wait for the readers. Each reader keeps its own place in the log.',
+      'event-log',
+    ],
+    'microservices-fig': [
+      'Strangler fig pattern',
+      'Named after a plant that grows around a tree and slowly replaces it. The old and new parts run side by side, and the gateway decides who gets each call.',
     ],
     'microservices-dist': [
       'Distributed monolith',

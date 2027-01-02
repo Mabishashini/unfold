@@ -62,6 +62,23 @@ const coin = (x: number, y: number, n: number, r = 26) =>
   ball(x, y, n, { c: COLOR[n], r, z: Math.round(r * 0.8) }) +
   `<circle cx="${x}" cy="${y}" r="${r - 5}" fill="none" stroke="var(--line)" stroke-width="1.5" opacity=".6"/>`;
 
+/** Turning one word into another. Box (r, c): the fewest edits from the first r letters to the first c letters. */
+const FROM = 'cat';
+const INTO = 'cost';
+const EDITS: number[][] = range(4).map((r) => range(5).map((c) => (r ? (c ? 0 : r) : c)));
+for (let r = 1; r < 4; r++)
+  for (let c = 1; c < 5; c++)
+    EDITS[r][c] = FROM[r - 1] === INTO[c - 1] ? EDITS[r - 1][c - 1] : 1 + Math.min(EDITS[r - 1][c - 1], EDITS[r - 1][c], EDITS[r][c - 1]);
+/** The way back from the last box, through the boxes that gave each answer. */
+const WAY: [number, number][] = [[3, 4]];
+while (WAY[0][0] || WAY[0][1]) {
+  const [r, c] = WAY[0];
+  const same = r > 0 && c > 0 && FROM[r - 1] === INTO[c - 1];
+  if (r && c && EDITS[r][c] === EDITS[r - 1][c - 1] + (same ? 0 : 1)) WAY.unshift([r - 1, c - 1]);
+  else if (c && EDITS[r][c] === EDITS[r][c - 1] + 1) WAY.unshift([r, c - 1]);
+  else WAY.unshift([r - 1, c]);
+}
+
 const SCENES: Scene[] = [
   [
     'One sum, many calls',
@@ -321,7 +338,7 @@ const SCENES: Scene[] = [
   [
     'What it costs',
     10,
-    'Each amount tries each coin once: O(amount × coins) time, and one box per amount. To pay 100, trying every order of coins could take thousands of years.',
+    'Each amount tries each coin once: O(amount × coins) time. Without the table, trying every order of coins to pay 100 could take thousands of years.',
     (s) => {
       const n = Math.floor((s - 0.4) / 0.2);
       return J(
@@ -342,16 +359,98 @@ const SCENES: Scene[] = [
     'big-o',
   ],
   [
+    'Two words, one box',
+    12,
+    `How many edits turn “cat” into “cost”? First ask about “ca” and “co”. Replace, remove or add one letter, and keep the cheapest.`,
+    (s) => {
+      const B: Record<string, Point> = { swap: [132, 128], drop: [272, 128], add: [132, 256], now: [272, 256] };
+      const look = { w: 76, h: 70, z: 30 };
+      const way = (t: number, from: Point, to: Point, label: string, at: Point, on: boolean) =>
+        s > t &&
+        J(
+          arc(from, to, 0, { k: grow(s, t, t + 0.6), w: on ? 5 : 3, color: on ? '#d9578f' : 'var(--line)' }),
+          s > t + 0.4 && txt(...at, label, 15, on ? ALERT : ''),
+        );
+      const end = s > 7.4;
+      return J(
+        txt(132, 58, '“c”', 20),
+        txt(272, 58, '“co”', 20),
+        txt(46, 135, '“c”', 20),
+        txt(46, 263, '“ca”', 20),
+        txt(46, 58, 'to →', 15, 'fill:var(--dim)'),
+        way(1.2, [172, 165], [232, 219], 'replace', [176, 206], end),
+        way(3, [272, 165], [272, 218], 'remove', [306, 196], false),
+        way(4.8, [172, 256], [231, 256], 'add', [200, 282], false),
+        cell(...B.swap, EDITS[1][1], { ...look, c: end ? 'mint' : s > 1.2 ? 'butter' : 'lav' }),
+        cell(...B.drop, EDITS[1][2], { ...look, c: s > 3 && !end ? 'butter' : 'lav' }),
+        cell(...B.add, EDITS[2][1], { ...look, c: s > 4.8 && !end ? 'butter' : 'lav' }),
+        cell(...B.now, s > 7.4 ? EDITS[2][2] : '?', { ...look, c: 'hot' }),
+        during(s, 1.6, 2.9, txt(180, 330, `${EDITS[1][1]} + 1 = ${EDITS[1][1] + 1}`, 20)),
+        during(s, 3.4, 4.7, txt(180, 330, `${EDITS[1][2]} + 1 = ${EDITS[1][2] + 1}`, 20)),
+        during(s, 5.2, 7, txt(180, 330, `${EDITS[2][1]} + 1 = ${EDITS[2][1] + 1}`, 20)),
+        s > 7.6 && tag(s, 7.6, 180, 330, 'Replace a by o: 1 edit', 19),
+      );
+    },
+  ],
+  [
+    'Fill the grid',
+    15,
+    `Equal letters are free: copy the box diagonally above. The last box is the ${term('dynamic-programming-edit', 'edit distance')}. Git uses it to guess a mistyped command.`,
+    (s) => {
+      const P = (r: number, c: number): Point => [110 + c * 54, 74 + r * 58];
+      const T = 0.72;
+      const n = Math.min(12, Math.floor((s - 0.5) / T));
+      const end = s > 0.5 + 12 * T + 0.3;
+      const back = end ? Math.floor((s - (0.5 + 12 * T + 0.3)) / 0.45) : -1;
+      return J(
+        ['–', ...INTO].map((l, c) => txt(P(0, c)[0], 34, l, 20)),
+        ['–', ...FROM].map((l, r) => txt(56, P(r, 0)[1] + 7, l, 20)),
+        range(20).map((i) => {
+          const [r, c] = [Math.floor(i / 5), i % 5];
+          const turn = (r - 1) * 4 + c - 1;
+          const given = r === 0 || c === 0;
+          const known = given || turn < n || (turn === n && s > 0.5 + n * T + 0.35);
+          const equal = !given && FROM[r - 1] === INTO[c - 1];
+          const j = WAY.findIndex(([y, x]) => y === r && x === c);
+          const on = j >= 0 && WAY.length - 1 - j <= back;
+          return cell(...P(r, c), known ? EDITS[r][c] : '', {
+            w: 48,
+            h: 50,
+            z: 21,
+            c: on ? 'hot' : !given && turn === n && !end ? 'butter' : known && equal ? 'mint' : known ? 'lav' : 'card',
+          });
+        }),
+        !end &&
+          s > 0.5 &&
+          n < 12 &&
+          (() => {
+            const [r, c] = [Math.floor(n / 4) + 1, (n % 4) + 1];
+            const q = P(r, c);
+            const equal = FROM[r - 1] === INTO[c - 1];
+            const k = grow(s, 0.5 + n * T, 0.5 + n * T + 0.3);
+            return J(
+              arc([q[0] - 42, q[1] - 44], [q[0] - 20, q[1] - 20], 0, { k }),
+              !equal && arc([q[0], q[1] - 44], [q[0], q[1] - 20], 0, { k }),
+              !equal && arc([q[0] - 42, q[1]], [q[0] - 18, q[1]], 0, { k }),
+            );
+          })(),
+        !end && txt(180, 306, 'green: equal letters, free', 17),
+        s > 11.4 && tag(s, 11.4, 180, 306, '2 edits: a to o, add s', 20),
+        fade(s, 12, 180, 344, '3 × 4 boxes: O(n × m)', 17),
+      );
+    },
+  ],
+  [
     'Recap',
-    11,
-    'In an interview, hear “fewest”, “most” or “how many ways”. Say in words what one box means, before you write any code.',
+    10,
+    'In an interview, hear “fewest”, “most” or “how many ways”. First say in words what one box means. Only then write the rule.',
     recap([
       ['Use it when', 'small questions repeat'],
-      ['One box', 'the answer to one of them'],
-      ['The rule', 'box from earlier boxes'],
+      ['Say first', 'what one box holds'],
+      ['Then the rule', 'box from earlier boxes'],
       ['Start with', 'answers you know, like 0'],
       ['Time', 'boxes × work per box'],
-      ['Memory', 'drop boxes not needed'],
+      ['Two inputs', 'a grid: O(n × m)'],
     ]),
   ],
 ];
@@ -367,6 +466,11 @@ export const page: Page = {
     ],
   },
   words: {
+    'dynamic-programming-edit': [
+      'Edit distance',
+      'The fewest letters to add, remove or replace to turn one word into another. Also called Levenshtein distance. Spell checkers use it too.',
+    ],
+
     'dynamic-programming-fib': ['Fibonacci numbers', '0, 1, 1, 2, 3, 5, 8, 13 and so on. We count from place 0, so fib(5) is 5.'],
     'dynamic-programming-memo': [
       'Memoization',
@@ -379,6 +483,24 @@ export const page: Page = {
     ],
   },
   questions: [
+    [
+      'Count the ways to pay an amount. Why does the order of the two loops matter?',
+      [
+        'Coins in the outer loop: each set of coins is counted once, so 1 + 3 and 3 + 1 are the same way.',
+        'Amounts in the outer loop: each order counts as its own way.',
+        'With coins 1, 3 and 4, amount 4 has 3 sets: 4, 1 + 3, and four 1s. It has 4 orders.',
+        'So first ask whether order matters.',
+      ],
+    ],
+    [
+      'The edit distance grid is too big for memory. What can you do?',
+      [
+        'Each box reads only its own row and the row above.',
+        'So keep two rows: memory falls from O(n × m) to the length of the shorter word.',
+        'The price: you lose the way back, so you know how many edits but not which.',
+      ],
+    ],
+
     [
       'How do you start on a dynamic programming problem?',
       [

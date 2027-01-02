@@ -1,7 +1,7 @@
 import { term } from '../../content/terms';
 import { recap, txt, type Point, type Scene } from '../../draw';
-import { ALERT, bar, dot, fade, grow, head, J, left, node, range } from '../../stories/kit';
-import { arc, ball, during, move, shape } from '../../stories/shapes';
+import { ALERT, bar, dot, fade, grow, head, J, left, node, range, wire } from '../../stories/kit';
+import { arc, ball, cell, during, move, shape } from '../../stories/shapes';
 import type { Page } from '..';
 
 const PINK = '#d9578f';
@@ -254,6 +254,40 @@ const SCENES: Scene[] = [
     'cicd',
   ],
   [
+    'How does it join them?',
+    12,
+    `Git compares both sides with B, the last ${term('git-base', 'commit they share')}. Only main changed line 1. Only gift changed line 2. So it takes both changes.`,
+    (s) => {
+      const box = (x: number, y: number, l1: string, l2: string, a: { c?: string; ring?: boolean } = {}, b: { c?: string; ring?: boolean } = {}) =>
+        J(
+          bar(x - 76, y - 42, 152, 84, 'card', 0.6),
+          l1 && cell(x, y - 20, l1, { ...a, w: 140, h: 34, z: 15 }),
+          l2 && cell(x, y + 20, l2, { ...b, w: 140, h: 34, z: 15 }),
+        );
+      const take = (a: number, p: Point, q: Point) => {
+        const [x, y] = move(s, a, a + 1, p, q);
+        return s > a && J(shape(`M${p}L${x} ${y}`, 'none', { line: PINK, w: 3 }), s > a + 0.3 && head(p, [x, y], PINK, 11));
+      };
+      return J(
+        wire([136, 100], [112, 134]),
+        wire([224, 100], [248, 134]),
+        box(180, 54, 'delivery = 50', 'wrap = no'),
+        txt(54, 59, 'B, shared', 16),
+        box(92, 184, 'delivery = 40', 'wrap = no', { c: s > 1.2 ? 'mint' : 'card', ring: s > 3.4 && s < 5.4 }),
+        box(268, 184, 'delivery = 50', 'wrap = yes', {}, { c: s > 2.4 ? 'hot' : 'card', ring: s > 5.8 && s < 7.8 }),
+        txt(38, 132, 'main', 16),
+        txt(326, 132, 'gift', 16),
+        box(180, 308, '', ''),
+        txt(58, 313, 'result', 16),
+        take(3.6, [104, 230], [132, 262]),
+        take(6, [256, 230], [228, 262]),
+        s > 4.5 && during(s, 4.5, 99, cell(180, 288, 'delivery = 40', { c: 'mint', w: 140, h: 34, z: 15 })),
+        s > 6.9 && during(s, 6.9, 99, cell(180, 328, 'wrap = yes', { c: 'hot', w: 140, h: 34, z: 15 })),
+        fade(s, 7.6, 306, 313, 'no question', 15),
+      );
+    },
+  ],
+  [
     'Conflict',
     10,
     `Usually Git joins the changes by itself. If both sides changed the same line, it stops and asks you. This is a ${term('git-conflict', 'conflict')}.`,
@@ -308,6 +342,50 @@ const SCENES: Scene[] = [
         label(g, 'gift', 'hot', true),
         command(s, 0.5, 92, 40, 'git rebase main'),
         fade(s, 8, 180, 338, 'So never rebase commits others already use', 16, ALERT),
+      );
+    },
+  ],
+  [
+    'Your copy and theirs',
+    13.5,
+    `Ravi pushed E first, so Asha’s push is ${term('git-push', 'refused')}: it would lose E. She fetches E, merges it with her C, and pushes again.`,
+    (s) => {
+      const X = [50, 130, 210, 300];
+      const [top, low] = [26, 204];
+      const row = (lane: number, r: number) => lane + [40, 100][r];
+      const at = (lane: number, i: number, r = 0): Point => [X[i], row(lane, r)];
+      const link = (a: number, p: Point, q: Point) => parent(s, a, p, q);
+      const E = move(s, 5, 6, at(top, 2), at(low, 2));
+      /** A commit on its way. It passes behind the command. */
+      const fly = ([x, y]: Point, t: string, c: string) => `<g class="move">${ball(x, y, t, { c, r: 23, z: 17 }).replace(' class="box"', '')}</g>`;
+      const tried = s > 1.4 && s < 4.4;
+      const C = s < 2.4 ? move(s, 1.4, 2.4, at(low, 2, 1), at(top, 3, 1)) : move(s, 3.6, 4.4, at(top, 3, 1), at(low, 2, 1));
+      const up = (i: number, r: number, a: number) => move(s, a, a + 1, at(low, i, r), at(top, i, r));
+      return J(
+        bar(8, top, 344, 136, 'sky', 0.7),
+        bar(8, low, 344, 136, 'butter', 0.55),
+        left(12, 18, 'Shared copy, on a server', 15),
+        left(12, 196, 'Asha’s laptop', 15),
+        [top, low].map((l) => J(link(-1, at(l, 1), at(l, 0)), commit(s, -1, at(l, 0), 'A'), commit(s, -1, at(l, 1), 'B'))),
+        link(-1, at(top, 2), at(top, 1)),
+        commit(s, -1, at(top, 2), 'E', 'lav'),
+        link(-1, at(low, 2, 1), at(low, 1)),
+        commit(s, -1, at(low, 2, 1), 'C', 'hot'),
+        tried && fly(C, 'C', s > 2.4 ? 'alarm' : 'hot'),
+        s > 2.4 && s < 3.6 && J(cross(X[3], row(top, 1), 20), txt(X[3], row(top, 0) + 4, 'refused', 16, ALERT)),
+        s > 5 && fly(E, 'E', 'lav'),
+        link(6, at(low, 2), at(low, 1)),
+        link(7.4, at(low, 3), at(low, 2)),
+        link(7.4, at(low, 3), at(low, 2, 1)),
+        commit(s, 7.2, at(low, 3), 'M', 'mint'),
+        s > 9.4 && J(fly(up(2, 1, 9.4), 'C', 'hot'), fly(up(3, 0, 9.6), 'M', 'mint')),
+        link(10.6, at(top, 2, 1), at(top, 1)),
+        link(10.6, at(top, 3), at(top, 2)),
+        link(10.6, at(top, 3), at(top, 2, 1)),
+        s > 0.6 && s < 4.6 && command(s, 0.6, 290, 183, 'git push'),
+        s > 4.6 && s < 6.8 && command(s, 4.6, 290, 183, 'git fetch'),
+        s > 6.8 && s < 9 && command(s, 6.8, 290, 183, 'git merge'),
+        command(s, 9, 290, 183, 'git push'),
       );
     },
   ],
@@ -379,12 +457,12 @@ const SCENES: Scene[] = [
     9,
     'In an interview, draw the commits and move the branch names. Merge, rebase and reset become easy to explain.',
     recap([
-      ['Commit', 'a snapshot with a parent'],
-      ['Branch', 'a name for one commit'],
-      ['Merge', 'joins, keeps both histories'],
-      ['Rebase', 'copies, one clean line'],
-      ['Revert', 'undo what is shared'],
-      ['Reset', 'undo what is only yours'],
+      ['Commit', 'all files, plus a parent'],
+      ['Branch', 'a name that moves'],
+      ['Merge', 'compare both with the base'],
+      ['Rebase', 'only commits still yours'],
+      ['Shared mistake', 'revert, never rewrite'],
+      ['Private mistake', 'reset, then reflog'],
     ]),
   ],
 ];
@@ -413,6 +491,14 @@ export const page: Page = {
     'git-rebase': ['Rebase', 'Makes your commits again on top of another commit. Good for cleaning up your own branch before others use it.'],
     'git-revert': ['Revert', 'A new commit that undoes an older one. It is safe on shared branches, because history only grows.'],
     'git-reset': ['Reset', 'Moves the branch. --soft keeps your changes staged, the normal kind keeps them in your files, and --hard throws them away.'],
+    'git-base': [
+      'Merge base',
+      'The newest commit that both branches have in their history. Comparing three versions, both sides and the base, is called a three-way merge.',
+    ],
+    'git-push': [
+      'Refused push',
+      'Git accepts a normal push only if the shared branch can simply move forward. A force push skips this rule and can throw away the work of others.',
+    ],
   },
   questions: [
     [
@@ -443,12 +529,13 @@ export const page: Page = {
       ],
     ],
     [
-      'You ran git reset --hard and lost a commit. Can you get it back?',
+      'A test broke somewhere in the last 1,000 commits. How do you find the commit?',
       [
-        'Usually, yes. Git keeps commits for some time even when no branch points to them.',
-        'git reflog lists where HEAD has been. Find the id there.',
-        'Then make a branch at that id, or reset to it.',
-        'Edits that were never added or committed are gone.',
+        'Use git bisect. Mark one good commit and one bad commit.',
+        'Git checks out the one in the middle. You test it and say good or bad, and half of the commits are ruled out.',
+        '1,000 commits need about 10 tests, because each test halves what is left.',
+        'With a script, git bisect run does all the steps alone.',
+        'Small commits that all build make this work much better.',
       ],
     ],
   ],

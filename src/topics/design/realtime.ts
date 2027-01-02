@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
 import { clamp, mix, recap, srv, txt, type Scene } from '../../draw';
-import { ALERT, bar, dot, fade, head, J, node, range, wire } from '../../stories/kit';
+import { ALERT, bar, dot, fade, grow, head, J, node, range, wire } from '../../stories/kit';
 import { during, move, shape } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -72,7 +72,7 @@ const SCENES: Scene[] = [
   [
     'Long polling',
     11.5,
-    `Better: the server does not say no. It keeps the question open until there is news, or about 30 seconds have passed. Then the app asks again.`,
+    `Better: the server does not say no. It holds the question until there is news, or about 30 seconds pass. Then the app asks again.`,
     (s) => {
       const h = 120 * clamp((s - 1.2) / 3.6);
       const h2 = 74 * clamp((s - 6.8) / 2.2);
@@ -92,7 +92,7 @@ const SCENES: Scene[] = [
   [
     'Server-sent events',
     11.5,
-    `With ${term('realtime-sse', 'server-sent events')}, one answer never ends. The server adds a line whenever something happens. If it breaks, the browser reconnects and says what it saw last.`,
+    `With ${term('realtime-sse', 'server-sent events')}, one answer never ends. The server keeps adding lines. If it breaks, the browser reconnects and says what it saw last.`,
     (s) => {
       const cut = s > 6 && s < 7.6;
       const msg = (a: number, y: number, t: string) => {
@@ -159,9 +159,38 @@ const SCENES: Scene[] = [
     'chat',
   ],
   [
+    'Is anyone there?',
+    12,
+    `In a tunnel, a phone goes silent without a goodbye, and the server still thinks the line is open. So it sends a small ${term('realtime-ping', 'ping')} every 30 seconds.`,
+    (s) => {
+      const cut = s > 3.6;
+      const closed = s > 8.4;
+      const clock = Math.round(30 + 30 * clamp((s - 0.5) / 5) + 10 * clamp((s - 5.5) / 2.6));
+      return J(
+        cut && shape('M20 190V126Q20 76 74 76Q128 76 128 126V190Z', 'lav', { o: clamp((s - 3.6) / 0.6) }),
+        !closed && shape(`M104 150H${cut ? 128 : 264}`, 'none', { line: 'line', w: 3, o: cut ? 0 : 1 }),
+        cut && !closed && shape('M134 150H264', 'none', { line: 'line', w: 3, more: 'stroke-dasharray="6 8"' }),
+        node(74, 150, 'Phone', { c: 'mint', w: 62, h: 76, z: 14.5 }),
+        srv(306, 108, s, 'ok', '', 1),
+        txt(306, 92, closed ? 'line closed' : 'line open', 15.5, closed ? ALERT : ''),
+        s > 0.5 && s < 1.5 && dot(...move(s, 0.5, 1.4, [264, 150], [108, 150]), 9, '#8d76c4'),
+        s > 1.6 && s < 2.6 && dot(...move(s, 1.6, 2.5, [108, 150], [264, 150]), 9, '#d9578f'),
+        s > 5.5 && s < 6.6 && dot(...move(s, 5.5, 6.3, [264, 150], [140, 150]), 9, '#8d76c4', 1 - clamp((s - 6.2) / 0.4)),
+        during(s, 0.5, 1.5, txt(190, 128, 'ping', 16)),
+        during(s, 1.6, 3, txt(190, 128, 'pong', 16, ALERT)),
+        during(s, 5.5, 7, txt(196, 128, 'ping', 16)),
+        cut && txt(74, 214, 'tunnel', 15),
+        txt(180, 268, `${clock} s`, 30),
+        during(s, 1.8, 5.4, txt(180, 300, 'an answer: the phone is there', 17)),
+        during(s, 6.8, 99, txt(180, 300, 'no answer within 10 seconds', 17, ALERT)),
+        during(s, 8.6, 99, txt(180, 328, 'close it, and free its memory', 17)),
+      );
+    },
+  ],
+  [
     'The price of open lines',
     12,
-    `Open lines live on one server. So news must reach the server that holds Asha. And when a server restarts, everyone on it reconnects at once.`,
+    `Each open line lives on one server. So news goes to all servers, often with ${term('realtime-pubsub', 'Redis')}, and the one that holds Asha passes it on.`,
     (s) => {
       const down = s > 5.4;
       const xs = [70, 180, 290];
@@ -196,18 +225,75 @@ const SCENES: Scene[] = [
         during(s, 5.4, 99, txt(180, 250, 'restarting', 15, ALERT)),
       );
     },
+  ],
+  [
+    'Everyone comes back',
+    12,
+    `A server that held 50,000 lines restarts. If all reconnect in one second, the next server falls too. So each app waits a ${term('realtime-jitter', 'random time')}, up to 10 seconds.`,
+    (s) => {
+      const calm = s > 5.4;
+      const k = calm ? grow(s, 5.8, 8.6) : grow(s, 0.8, 1.8);
+      const x = (i: number) => 52 + i * 29;
+      const noise = [1.04, 0.95, 1.02, 0.98, 1.06, 0.93, 1.01, 1.05, 0.97, 0.99];
+      return J(
+        txt(180, 36, calm ? 'Each app waits a random time' : 'Everyone at once', 18, calm ? '' : ALERT),
+        shape('M34 225H330', 'none', { line: '#a83a74', w: 2, more: 'stroke-dasharray="6 6"' }),
+        txt(240, 215, 'most it can take: 10,000', 15, ALERT),
+        shape('M34 268H330', 'none', { line: 'line', w: 2 }),
+        calm
+          ? range(10).map((i) => {
+              const q = clamp(k * 10 - i);
+              return bar(x(i) - 11, 268 - 21.5 * noise[i] * q, 22, 21.5 * noise[i] * q, 'mint');
+            })
+          : J(bar(x(0) - 11, 268 - 215 * k, 22, 215 * k, 'alarm'), s > 1.9 && txt(x(0) + 46, 76, '50,000', 19, ALERT)),
+        calm && s > 8.6 && txt(180, 150, 'about 5,000 in each second', 18),
+        range(5).map((i) => txt(x(i * 2), 290, `${i * 2}`, 14.5)),
+        txt(180, 312, 'seconds after the restart', 15),
+        during(s, 2.8, 5.4, txt(180, 344, 'This server falls as well', 17, ALERT)),
+        during(s, 9, 99, txt(180, 344, 'Nobody notices', 17)),
+      );
+    },
     'idem',
   ],
   [
+    'When polling wins',
+    12,
+    'A million people follow one match, and all see the same score. So let apps ask every 2 seconds. A CDN keeps the answer, and your server hardly works.',
+    (s) => {
+      const beat = ((s - 0.6) % 2) / 2;
+      const n = Math.floor(Math.max(0, s - 0.6) / 2);
+      return J(
+        range(70).map((i) => {
+          const a = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+          const b = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1;
+          const t = ((s * 0.8 + b) % 1) * 2;
+          const k = t < 1 ? t : 2 - t;
+          return s > 0.3 + b && dot(mix(16 + a * 328, 60 + a * 240, k), mix(22, 122, k), 5, t < 1 ? '#9d82e0' : '#ec7fae');
+        }),
+        node(180, 148, `CDN: ${['2 - 0', '2 - 1', '3 - 1', '3 - 1', '3 - 2', '3 - 2', '3 - 2'][Math.min(6, n)]}`, { c: 'mint', w: 250, h: 52, z: 18 }),
+        wire([180, 175], [180, 234]),
+        s > 0.6 && beat < 0.5 && dot(180, mix(176, 234, beat < 0.25 ? beat * 4 : 2 - beat * 4), 8, '#d9578f'),
+        srv(180, 236, s, 'ok', '', 0.9),
+        txt(74, 224, '500,000', 20),
+        txt(74, 246, 'a second', 15),
+        txt(74, 266, 'end at the CDN', 15),
+        fade(s, 2.6, 286, 262, '1 in 2 seconds', 17, ALERT),
+        fade(s, 2.6, 286, 284, 'from each city', 15),
+        fade(s, 6.5, 180, 344, 'The cost: a score up to 4 seconds old', 16.5),
+      );
+    },
+    'cdn',
+  ],
+  [
     'Recap',
-    10,
-    'In an interview, ask who needs to speak. Only the server? Server-sent events are simpler. Both, and often? WebSocket.',
+    11,
+    'In an interview, first ask who needs to speak, and how late news may be. When the app is closed, none of these work: use push notifications.',
     recap([
-      ['Polling', 'simple, news may be late'],
-      ['Long polling', 'hold the question open'],
-      ['SSE', 'server speaks, over HTTP'],
-      ['WebSocket', 'both speak, any time'],
-      ['App is closed', 'use push notifications'],
+      ['Same for all', 'polling, through a CDN'],
+      ['Server speaks', 'SSE, over plain HTTP'],
+      ['Both speak', 'WebSocket'],
+      ['Many servers', 'publish news to all of them'],
+      ['Silent lines', 'ping, then close'],
       ['On reconnect', 'random wait, then catch up'],
     ]),
   ],
@@ -232,6 +318,15 @@ export const page: Page = {
       'Server-sent events',
       'Also called SSE. Plain text over a normal HTTP answer. Browsers have it built in as EventSource, which reconnects and sends the last event id. The server must give each event an id, and keep recent events, to fill the gap. AI chat apps often stream words this way.',
     ],
+    'realtime-ping': [
+      'Ping and pong',
+      'WebSocket has these two tiny messages built in. They also stop proxies from closing a line that looks unused. Many proxies do that after about a minute.',
+    ],
+    'realtime-pubsub': [
+      'Publish and subscribe',
+      'Every server listens to a channel. A message sent to the channel reaches all of them. Redis does not keep these messages, so save them elsewhere if people must catch up. With many servers, keep a table of who is where.',
+    ],
+    'realtime-jitter': ['Jitter', 'A random wait, so that many machines do not act at the same moment. If the try fails, the next wait is longer.', 'idem'],
     'realtime-ws': [
       'WebSocket',
       'A standard way to keep one two-way connection open, over the same ports as the web. After the start, it is no longer HTTP. Reconnecting and catching up are your job.',

@@ -86,6 +86,53 @@ const NEAR: Point[] = [
 const SIX = [-2.123, -0.69, 1.223, 0.61];
 const FIVE = [-9.46, -6.19, 4.89, 4.88];
 
+/** Delivery zones: the corners of each one, and which group of the tree it is in. */
+const ZONES: { at: Point[]; group: number }[] = [
+  {
+    group: 0,
+    at: [
+      [34, 70],
+      [98, 52],
+      [128, 92],
+      [82, 128],
+    ],
+  },
+  {
+    group: 0,
+    at: [
+      [40, 152],
+      [112, 140],
+      [132, 196],
+      [60, 222],
+    ],
+  },
+  {
+    group: 1,
+    at: [
+      [206, 66],
+      [318, 52],
+      [306, 104],
+      [248, 142],
+    ],
+  },
+  {
+    group: 1,
+    at: [
+      [226, 220],
+      [230, 166],
+      [300, 112],
+      [328, 176],
+    ],
+  },
+];
+/** The smallest upright rectangle around some points: left, top, width and height. */
+const around = (points: Point[], room = 0) => {
+  const [xs, ys] = [points.map((p) => p[0]), points.map((p) => p[1])];
+  const [x, y] = [Math.min(...xs) - room, Math.min(...ys) - room];
+  return [x, y, Math.max(...xs) + room - x, Math.max(...ys) + room - y];
+};
+const HER: Point = [286, 128];
+
 const SCENES: Scene[] = [
   [
     'A chemist near me',
@@ -420,16 +467,52 @@ const SCENES: Scene[] = [
     'cab',
   ],
   [
+    'Areas, not points',
+    13,
+    `Which delivery zone is Asha in? A zone is a shape, so one geohash cannot name it. An ${term('geo-rtree', 'R-tree')} groups shapes into rectangles and skips whole groups.`,
+    (s) => {
+      const box = ([x, y, w, h]: number[], a: number, line: string, o = 1) =>
+        s > a &&
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="${line}" stroke-width="2.5" stroke-dasharray="6 5" opacity="${show(s, a) * o}"/>`;
+      const skip = s > 5;
+      return J(
+        ZONES.map(({ at, group }, i) => {
+          const c = s > 9.6 && i === 3 ? 'mint' : s > 9.6 && i === 2 ? 'card' : i % 2 ? 'sky' : 'butter';
+          return shape(`M${at.join('L')}Z`, c, { line: '#8d76c4', w: 2, o: skip && group === 0 ? 0.25 : 1 });
+        }),
+        ZONES.map(({ at, group }, i) => box(around(at), 1 + i * 0.3, '#8d76c4', skip && group === 0 ? 0.25 : 1)),
+        [0, 1].map((g) =>
+          box(
+            around(
+              ZONES.filter((z) => z.group === g).flatMap((z) => z.at),
+              10,
+            ),
+            2.8 + g * 0.4,
+            '#d9578f',
+            skip && g === 0 ? 0.3 : 1,
+          ),
+        ),
+        s > 0.3 && pin(...HER, '#4b2340', 1),
+        during(s, 0.3, 2.6, txt(180, 282, 'Four zones, one customer', 18)),
+        during(s, 3, 4.7, txt(180, 282, 'Rectangles around rectangles', 18)),
+        during(s, 5, 7, txt(180, 282, 'Left group: not here, skip it', 18, ALERT)),
+        during(s, 7.2, 9.3, txt(180, 282, 'Right group: in both rectangles', 18)),
+        during(s, 9.6, 99, txt(180, 282, 'Check those 2 shapes exactly', 18)),
+        fade(s, 10.4, 180, 316, 'She is in the green one', 18),
+      );
+    },
+  ],
+  [
     'Recap',
     10.5,
-    'In an interview, name the edge problem before you are asked. Then say that PostGIS or Redis already does this, and when you would use it.',
+    'In an interview, name the edge problem before you are asked. Use Redis for points that move, and PostGIS for shapes and for joins with other tables.',
     recap([
       ['The trouble', 'two numbers, one index'],
       ['Geohash', 'same start means near'],
       ['Near, yet unlike', 'two sides of an edge'],
       ['The fix', '9 big boxes, then measure'],
       ['Quadtree', 'small squares where full'],
-      ['Moving things', 'fixed boxes are easier'],
+      ['Moving, or areas', 'fixed boxes, or an R-tree'],
     ]),
   ],
 ];
@@ -457,6 +540,10 @@ export const page: Page = {
       'Quadtree',
       'A tree in which every square is either whole or cut into four. Databases such as PostGIS use a related tree, the R-tree, which groups things into rectangles that fit them.',
       'trees',
+    ],
+    'geo-rtree': [
+      'R-tree',
+      'A balanced tree of rectangles, kept on disk like a B-tree. Rectangles may overlap, so a search may follow more than one branch. PostGIS and SQLite offer it. It works for points too.',
     ],
   },
   questions: [

@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
 import { clamp, mix, recap, show, srv, tag, txt, type Scene } from '../../draw';
-import { ALERT, bar, dot, fade, grow, J, left, node, range, wire } from '../../stories/kit';
+import { ALERT, bar, dot, fade, grow, J, left, node, range, store, wire } from '../../stories/kit';
 import { axes, cell, cells, during, mark, move, plot, shape, spotX } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -362,9 +362,46 @@ const SCENES: Scene[] = [
     'shard',
   ],
   [
+    'Two stores, one truth',
+    14,
+    `An app saves to the database, then to search. If the second save fails, they stay different. Better: save once, and let a worker copy each ${term('search-index-cdc', 'change')}, with retries.`,
+    (s) => {
+      const good = s > 6;
+      const t = good ? s - 6 : s;
+      const row = (x: number, name: string) => node(x, 176, name, { c: 'card', w: 112, h: 34, z: 14 });
+      const inDb = good || t > 1.5;
+      const found = good && t > 5.3;
+      const blocked = good ? t > 2.6 && t < 3.9 : t > 1.8;
+      return J(
+        txt(180, 26, good ? 'One save, then a worker' : 'Two saves from the app', 17),
+        wire([160, 78], [92, 126], !good || t > 0.3),
+        !good && wire([200, 78], [268, 126], true),
+        good && J(wire([84, 246], [84, 286]), wire([84, 286], [130, 286], t > 1.2), wire([230, 286], [276, 286]), wire([276, 286], [276, 246], found)),
+        node(180, 58, 'App', { c: 'mint', w: 110, h: 42 }),
+        store(84, 130, s, { label: '' }),
+        store(276, 130, s, { label: '', color: 'lav', mood: blocked ? 'dead' : 'ok' }),
+        txt(84, 222, 'Database', 15),
+        txt(276, 222, 'Search index', 15),
+        inDb && row(84, 'shoes ₹599'),
+        row(276, found ? 'shoes ₹599' : 'shoes ₹499'),
+        good && node(180, 286, 'Worker', { c: t > 1.8 && !found ? 'hot' : 'butter', w: 100, h: 42 }),
+        t > 0.4 && t < 1.5 && dot(...move(t, 0.4, 1.4, [160, 78], [92, 126]), 8, '#4b2340'),
+        !good && t > 0.8 && t < 1.9 && dot(...move(t, 0.8, 1.8, [200, 78], [268, 126]), 8, '#4b2340'),
+        good && t > 1.3 && t < 1.9 && dot(...move(t, 1.3, 1.8, [84, 250], [128, 286]), 8, '#d9578f'),
+        good && t > 2 && t < 2.8 && dot(...move(t, 2, 2.7, [232, 286], [276, 250]), 8, '#d9578f'),
+        good && t > 4.4 && t < 5.3 && dot(...move(t, 4.4, 5.2, [232, 286], [276, 250]), 8, '#d9578f'),
+        during(s, 2, 5.7, txt(180, 300, 'Search is down for a moment', 17, ALERT)),
+        during(s, 3.2, 5.7, txt(180, 328, 'and keeps the old price', 17, ALERT)),
+        during(s, 8.7, 10.1, txt(180, 340, 'Failed. Keep it, try again', 17, ALERT)),
+        during(s, 11.3, 99, txt(180, 340, 'Same again, a moment later', 17)),
+      );
+    },
+    'event-log',
+  ],
+  [
     'Recap',
     10.5,
-    'In an interview, keep the database as the truth and feed the search index from it. Say that results may be a second or so behind.',
+    'In an interview, keep the database as the truth and feed the search index from its changes. Say that results may be a second or so behind.',
     recap([
       ['Inverted index', 'from word to pages'],
       ['Same cleaning', 'for pages and searches'],
@@ -394,6 +431,11 @@ export const page: Page = {
     'search-index-an': [
       'Analysis',
       'Splitting text into words and cleaning them. Cutting endings is called stemming. It can go wrong: “university” and “universe” may become the same word. Every language needs its own rules. Many systems now keep small words such as “in”, so that phrases still work.',
+    ],
+    'search-index-cdc': [
+      'Change data capture',
+      'Reading every change from the database’s own log, in order, for example with Debezium. The other common way is an outbox: a table of events saved in the same transaction as the data.',
+      'event-log',
     ],
     'search-index-idf': [
       'IDF',
@@ -432,6 +474,15 @@ export const page: Page = {
         'Work in two rounds: find about 1,000 by words, then score only those with a slower, smarter model.',
         'Add search by meaning for pages that use different words, and mix the two lists.',
         'Measure with real searches that people have rated, not by feeling.',
+      ],
+    ],
+    [
+      'Someone opens page 1,000 of the results, ten on each. Why is that slow?',
+      [
+        'No shard knows which of its results will make that page. So each must send its best 10,000, and the merge sorts them all to show ten.',
+        'With 5 shards, that is 50,000 entries for 10 results. Elasticsearch stops at 10,000 by default.',
+        'Instead, remember the score and id of the last result shown, and ask for the next ten after it.',
+        'Or do not offer it. People change their words long before page 1,000.',
       ],
     ],
     [

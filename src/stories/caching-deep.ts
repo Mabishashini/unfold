@@ -1,125 +1,245 @@
-import {
-  A,
-  B,
-  C,
-  U1,
-  U2,
-  U3,
-  app,
-  big,
-  box,
-  db,
-  ease,
-  face,
-  go,
-  mix,
-  pill,
-  rain,
-  recap,
-  seg,
-  srv,
-  tag,
-  txt,
-  type Point,
-  type Scene,
-  type Story,
-} from '../draw';
+import { term } from '../content/terms';
+import { A, B, C, U1, U2, U3, app, big, card, go, mix, pill, rain, recap, srv, tag, txt, type Point, type Scene, type Story } from '../draw';
+import { box, db } from './caching';
+import { ALERT, bar, fade, grow, J, left, node, range, wire } from './kit';
+import { cell, during } from './shapes';
 
-/* --- eviction: one entry leaves, user:4 comes in --- */
-const leave = (s: number, name: string, meta: string[], v: number, pre?: (s: number) => number) => {
-  const k = ease(seg(s, 2.8, 3.7)),
-    n = ease(seg(s, 3.9, 4.6));
-  return (
-    big(
-      box(
-        0,
-        s,
-        meta.map((m, i) =>
-          i === v
-            ? n
-              ? { t: 'user:4', v: 'new', hot: 1, dy: (1 - n) * -60, o: n }
-              : { t: 'user:' + (i + 1), v: m, hot: s > 1.5 || (pre && pre(s) === i), dx: k * 190, o: 1 - k }
-            : { t: 'user:' + (i + 1), v: m, hot: s < 1.5 && pre && pre(s) === i },
-        ),
-        'ok',
-        '',
-      ),
-    ) +
-    (n ? '' : pill(180, 34, 'user:4', 1)) +
-    txt(180, 322, name, 24)
-  );
-};
-const deepLines = (x?: number) => `<path d="M${A}L${C}M${A}L${B}${x ? 'M156 242H238' : ''}" stroke="var(--line)" stroke-width="1.4"/>`;
+/** Lines from the app to the cache and to the database, and the one between those two. */
+const paths = (toCache: boolean, toDb: boolean, between: boolean) =>
+  `<path d="${toCache ? `M${A}L${C}` : ''}${toDb ? `M${A}L${B}` : ''}${between ? 'M156 242H238' : ''}" stroke="var(--line)" stroke-width="1.4"/>`;
 const CR: Point = [156, 242],
   DL: Point = [238, 242];
+
+// ---------- LRU as a hash map and a linked list ----------
+/** The order of the list before and after each step, newest first. */
+const ORDERS = [
+  ['u1', 'u2', 'u3', 'u4'],
+  ['u3', 'u1', 'u2', 'u4'],
+  ['u5', 'u3', 'u1', 'u2'],
+];
+const slotX = (i: number) => 54 + i * 84;
+/** Where `key` is in the list at second `s`. Nothing when it is not in the list. */
+const inList = (key: string, s: number) => {
+  const at = ORDERS.map((o) => o.indexOf(key));
+  const [a, b] = [grow(s, 2.8, 4), grow(s, 7.4, 8.6)];
+  if (at[0] < 0) return b > 0 ? { x: mix(-30, slotX(0), b), y: 236, o: b } : null;
+  const x = mix(slotX(at[0]), slotX(at[1]), a);
+  // The entry that was used jumps over the others on its way to the front.
+  const y = 236 - (key === 'u3' ? 58 * Math.sin(a * Math.PI) : 0);
+  if (at[2] < 0) return b < 1 ? { x: x + 20 * b, y: y + 70 * b, o: 1 - b } : null;
+  return { x: mix(x, slotX(at[2]), b), y, o: 1 };
+};
+
+// ---------- a loop that is one page too long ----------
+const LOOP = range(12).map((i) => (i % 4) + 1);
+/** What the cache holds after each read, and whether that read was a hit. */
+const replay = (rule: 'LRU' | 'MRU') => {
+  const used: number[] = [];
+  const slots: (number | 0)[] = [0, 0, 0];
+  return LOOP.map((page) => {
+    const hit = slots.includes(page);
+    if (hit) used.splice(used.indexOf(page), 1);
+    else if (slots.includes(0)) slots[slots.indexOf(0)] = page;
+    else slots[slots.indexOf(rule === 'LRU' ? used.shift()! : used.pop()!)] = page;
+    used.push(page);
+    return { slots: [...slots], hit };
+  });
+};
+const RUNS = { LRU: replay('LRU'), MRU: replay('MRU') };
+
+// ---------- Redis picks a few at random ----------
+/** Seconds since each key was used. */
+const AGES = range(30).map((i) => 3 + Math.floor((Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * 94));
+const PICKS = [
+  [3, 8, 16, 21, 29],
+  [1, 11, 14, 24, 27],
+];
+const oldest = (ids: number[]) => ids.reduce((a, b) => (AGES[b] > AGES[a] ? b : a));
+
+/** Two servers on top, with the cache and the database below. */
+const two = (s: number, a: string, b: string, price: string, value: string, hot: unknown) =>
+  J(
+    wire([86, 72], [86, 180]),
+    wire([86, 72], [270, 192]),
+    wire([284, 72], [284, 190]),
+    wire([284, 72], [100, 180]),
+    node(86, 46, a, { c: 'mint', w: 124, h: 52 }),
+    node(284, 46, b, { c: 'mint', w: 124, h: 52 }),
+    box(86, s, price ? [{ t: 'price', v: price, hot }] : []),
+    db(284, s, 'ok', value),
+  );
+
 const SCENES: Scene[] = [
   [
-    'Eviction rules',
-    6.5,
-    'The cache is full, so who leaves? LRU removes the entry unused for longest. A good default for most apps.',
-    (s) => leave(s, 'LRU, least recently used', ['2 s ago', '40 s ago', '9 s ago'], 1),
-  ],
-  [
-    '',
-    6.5,
-    'LFU removes the entry used the fewest times. Good for steady favourites, but old favourites can stay too long.',
-    (s) => leave(s, 'LFU, least frequently used', ['9 uses', '5 uses', '1 use'], 2),
+    'Who leaves?',
+    11.5,
+    'How LRU is built: a hash map finds the entry, and a linked list keeps the order. A used entry moves to the front. The last one leaves.',
+    (s) => {
+      const keys = ['u1', 'u2', 'u3', 'u4', 'u5'];
+      const mapX = (k: string) => 54 + (k === 'u5' ? 3 : keys.indexOf(k)) * 84;
+      return J(
+        txt(180, 78, 'Hash map: key to place', 16),
+        keys.map((k) => {
+          const p = inList(k, s);
+          if (!p || p.o < 0.2) return '';
+          const lit = (k === 'u3' && s > 1.6 && s < 5) || (k === 'u5' && s > 7.4);
+          return `<g opacity="${p.o}">${J(wire([mapX(k), 128], [p.x, p.y - 27], lit), cell(mapX(k), 108, k, { w: 62, h: 40, c: lit ? 'hot' : 'butter' }))}</g>`;
+        }),
+        range(3).map((i) => wire([slotX(i) + 32, 236], [slotX(i + 1) - 32, 236])),
+        keys.map((k) => {
+          const p = inList(k, s);
+          return !!p && cell(p.x, p.y, k, { w: 62, h: 50, c: (k === 'u3' && s > 2.4 && s < 5) || (k === 'u5' && s > 7.4) ? 'hot' : 'lav', o: p.o });
+        }),
+        txt(54, 290, 'newest', 15),
+        txt(306, s > 7.2 && s < 8.8 ? 332 : 290, s > 7.2 && s < 8.8 ? '' : 'oldest', 15),
+        during(s, 0.4, 5.2, pill(180, 34, 'GET u3')),
+        during(s, 5.8, 99, pill(180, 34, 'SET u5', 1)),
+        during(s, 4.2, 5.6, txt(180, 330, 'u3 is now the newest', 17)),
+        fade(s, 8.9, 180, 330, 'Each step: a few pointers', 17, ALERT),
+      );
+    },
     'hash-tables',
   ],
   [
     '',
-    6.5,
-    'FIFO removes whoever arrived first, even if it is still popular. Very simple to build.',
-    (s) => leave(s, 'FIFO, first in first out', ['came 1st', 'came 2nd', 'came 3rd'], 0),
-  ],
-  [
-    '',
-    6.5,
-    'Random just picks one. It needs no bookkeeping, and often does better than you would expect.',
-    (s) => leave(s, 'Random', ['', '', ''], 1, (s) => Math.floor(s * 9) % 3),
-  ],
-  [
-    '',
-    6.5,
-    'MRU removes the entry used most recently. It helps when you read a long list in a loop, over and over.',
-    (s) => leave(s, 'MRU, most recently used', ['2 s ago', '40 s ago', '9 s ago'], 0),
-  ],
-  [
-    '',
-    7,
-    'CLOCK gives a second chance. Used lately? Clear the mark and move on. The first one without a mark leaves.',
-    (s) => leave(s, 'CLOCK, second chance', [s < 1.1 ? 'marked' : 'cleared', 'no mark', 'marked'], 1, (s) => (s < 1.4 ? 0 : 1)),
-  ],
-  [
-    '',
-    6.5,
-    'Shortest TTL removes the entry that was about to expire anyway. Redis offers this rule too.',
-    (s) => leave(s, 'Shortest TTL', ['50 s left', '8 s left', '30 s left'], 1),
-  ],
-  [
-    '',
-    7,
-    'Segmented LRU has two areas. New entries are on trial, and a second use moves them to safety. Trial entries leave first.',
-    (s) => leave(s, 'Segmented LRU', ['safe', 'safe', 'on trial'], 2),
-  ],
-  [
-    '',
-    7.5,
-    'ARC keeps a recent side and a frequent side, and shifts the space between them as traffic changes.',
+    12,
+    'LRU has a weak spot. A nightly report reads every row once, and each row pushes out a favourite. In the morning, every read misses.',
     (s) => {
-      const f = 0.5 + 0.24 * Math.sin((s - 0.5) * 1.3),
-        w = 300 * f;
-      return `<rect x="30" y="110" width="300" height="110" rx="20" fill="var(--butter)" stroke="none"/><path d="M50 110h${w - 20}v110h${-(w - 20)}a20 20 0 0 1-20-20v-70a20 20 0 0 1 20-20z" fill="var(--lav)" stroke="none"/><g style="color:var(--ink)">${face(30 + w / 2, 152, 'ok', s)}${face(30 + w + (300 - w) / 2, 152, 'ok', s)}</g>${txt(30 + w / 2, 196, 'Recent', 15)}${txt(30 + w + (300 - w) / 2, 196, 'Frequent', 15)}${txt(180, 322, 'ARC, adaptive replacement', 22)}`;
+      const fav = ['home', 'login', 'cart', 'offers'];
+      const x = (i: number) => 54 + i * 84;
+      const morning = s > 7.6;
+      return J(
+        txt(180, 40, morning ? 'Morning' : s < 1.8 ? 'Evening' : 'Night: the report runs', 20),
+        bar(10, 116, 340, 92, 'lav'),
+        txt(180, 102, 'Cache', 15),
+        range(4).map((i) => {
+          const a = 2 + i * 1.3;
+          const k = grow(s, a, a + 0.9);
+          return J(
+            k < 1 && cell(x(i), 162 - 80 * k, fav[i], { w: 76, h: 56, c: 'mint', o: 1 - k }),
+            k > 0 && cell(x(i), mix(262, 162, k), `row ${i + 1}`, { w: 76, h: 56, o: k }),
+          );
+        }),
+        fav.map((f, i) => {
+          const a = 8 + i * 0.3;
+          return s > a && J(pill(x(i), mix(300, 240, grow(s, a, a + 0.5)), `${f} ?`), s > a + 0.7 && txt(x(i), 282, 'miss', 16, ALERT));
+        }),
+        fade(s, 10, 180, 326, 'Full of rows nobody reads again', 17),
+      );
     },
   ],
   [
     '',
-    7.5,
-    'W-TinyLFU guards the door. A newcomer gets in only if it is asked for more often than the one it would replace.',
+    12.5,
+    `${term('caching-deep-lfu', 'LFU')} drops the entry with the fewest uses, so one-time reads go first. But last month’s star stays forever, unless its count fades with time.`,
     (s) => {
-      const k = ease(seg(s, 0.6, 1.6)),
-        b = ease(seg(s, 3.6, 4.8));
-      return (
+      const halvings = Math.max(0, Math.min(5, Math.floor((s - 5.6) / 0.8)));
+      const star = Math.floor(900 / 2 ** halvings);
+      const gone = grow(s, 1.6, 2.6);
+      const row = (y: number, name: string, n: number, c: string, o = 1) =>
+        `<g opacity="${o}">${J(left(24, y, name, 17), bar(24, y + 12, 250, 36, 'card'), bar(24, y + 12, Math.max(6, (250 * Math.sqrt(n)) / 30), 36, c), txt(314, y + 37, `${n}`, 21))}</g>`;
+      return J(
+        txt(180, 32, 'Times used', 17),
+        row(70, 'Last month’s star', star, star < 60 ? 'alarm' : 'lav'),
+        row(158, 'Today’s song', 60, 'mint'),
+        gone < 1 && `<g transform="translate(${gone * 60} 0)">${row(246, 'Read once', 1, 'alarm', 1 - gone)}</g>`,
+        during(s, 3, 5.1, txt(180, 282, 'Not used any more, yet it stays', 17, ALERT)),
+        during(s, 5.6, 10, txt(180, 282, 'Halve the count now and then', 17)),
+        during(s, 10.1, 99, txt(180, 282, 'Now the star can leave', 17, ALERT)),
+      );
+    },
+  ],
+  [
+    '',
+    12.5,
+    'A job reads pages 1 to 4 in a loop, with room for 3. LRU always drops the page needed next. MRU, which drops the newest, gets hits.',
+    (s) => {
+      const n = Math.min(11, Math.floor((s - 0.4) / 0.85));
+      const lane = (rule: 'LRU' | 'MRU', y: number) => {
+        const now = n >= 0 ? RUNS[rule][n] : { slots: [0, 0, 0], hit: false };
+        const hits = RUNS[rule].slice(0, n + 1).filter((r) => r.hit).length;
+        return J(
+          bar(16, y - 46, 328, 92, 'card', 0.6),
+          txt(54, y + 7, rule, 20),
+          now.slots.map((p, i) => cell(124 + i * 54, y, p || '', { w: 46, h: 54, z: 20, c: p && p === LOOP[n] ? (now.hit ? 'mint' : 'alarm') : 'lav' })),
+          txt(302, y - 2, `${hits}`, 25, hits ? '' : ALERT),
+          txt(302, y + 22, hits === 1 ? 'hit' : 'hits', 15),
+        );
+      };
+      return J(
+        LOOP.map((p, i) => cell(21 + i * 28.9, 62, p, { w: 26, h: 34, z: 15, c: i === n ? 'hot' : 'butter', o: i < n ? 0.4 : 1 })),
+        txt(180, 30, 'Pages read, in order', 16),
+        lane('LRU', 156),
+        lane('MRU', 266),
+        fade(s, 10.3, 180, 342, 'Same reads, same space', 16),
+      );
+    },
+  ],
+  [
+    '',
+    12,
+    'An exact order costs memory. So Redis looks at a few random keys, 5 by default, and drops the one unused for longest. That is close to LRU.',
+    (s) => {
+      const turn = s < 5.6 ? 0 : 1;
+      const t = s - turn * 5.1;
+      const picks = PICKS[turn];
+      const out = oldest(picks);
+      const before = oldest(PICKS[0]);
+      return J(
+        txt(180, 30, 'Seconds since each key was used', 16),
+        AGES.map((age, i) => {
+          const [x, y] = [40 + (i % 6) * 56, 66 + Math.floor(i / 6) * 48];
+          if (turn && i === before) return cell(x, y, '', { w: 48, h: 40, o: 0.35 });
+          const seen = picks.includes(i) && t > 0.5 + picks.indexOf(i) * 0.3;
+          const k = i === out ? grow(t, 3.4, 4.3) : 0;
+          return cell(x, y + 40 * k, age, { w: 48, h: 40, c: i === out && t > 2.6 ? 'alarm' : seen ? 'hot' : 'card', ring: seen, o: 1 - k });
+        }),
+        t > 2.6 && during(s, 2.6 + turn * 5.1, turn ? 99 : 5, txt(180, 322, `The oldest of these 5: ${AGES[out]} s`, 18)),
+      );
+    },
+  ],
+  [
+    '',
+    12,
+    `${term('caching-deep-slru', 'Segmented LRU')} fixes the nightly report. New entries wait in a trial area, and only a second use moves them to safety.`,
+    (s) => {
+      const k = grow(s, 2.6, 3.6);
+      const rows = range(4);
+      return J(
+        bar(16, 46, 328, 96, 'mint'),
+        txt(180, 34, 'Safe', 17),
+        bar(16, 204, 328, 96, 'card', 0.7),
+        txt(180, 192, 'On trial', 17),
+        ['home', 'login'].map((t, i) => cell(70 + i * 84, 94, t, { w: 76, h: 54 })),
+        during(s, 1.4, 3.6, txt(292, 192, 'used again', 15, ALERT)),
+        cell(mix(290, 238, k), mix(252, 94, k), 'cart', { w: 76, h: 54, c: s > 1.4 && s < 4.4 ? 'hot' : 'card' }),
+        rows.map((i) => {
+          const a = 4.4 + i * 1.2;
+          const into = grow(s, a, a + 0.6);
+          const out = grow(s, a + 2, a + 2.7);
+          return (
+            into > 0 &&
+            out < 1 &&
+            cell(mix(mix(-20, 70, into), 340, out) + grow(s, a + 1, a + 1.5) * 90 * (1 - out), 252, `row ${i + 1}`, {
+              w: 76,
+              h: 54,
+              c: 'butter',
+              o: into * (1 - out),
+            })
+          );
+        }),
+        fade(s, 5, 180, 332, 'Read once, so they never get up', 17),
+      );
+    },
+  ],
+  [
+    '',
+    9,
+    `W-TinyLFU guards the door. A newcomer gets in only if it is asked for more often than the one it would replace. ${term('caching-deep-caffeine', 'Caffeine')} uses it.`,
+    (s) => {
+      const k = grow(s, 0.3, 1);
+      const b = grow(s, 4, 5);
+      return J(
         big(
           box(
             0,
@@ -132,19 +252,50 @@ const SCENES: Scene[] = [
             'ok',
             '',
           ),
-        ) +
-        pill(mix(180, 340, b), mix(-20, 36, k) - b * 60, 'user:4, seen 2×', 1, 1 - b) +
-        (s > 4.4 ? tag(s, 4.4, 180, 34, 'Rejected', 18) : '') +
-        txt(180, 322, 'W-TinyLFU', 24)
+        ),
+        b < 1 && `<g opacity="${k * (1 - b)}">${pill(180 + 70 * b, 36 - 20 * b, 'user:4, seen 2×', 1)}</g>`,
+        during(s, 2.2, 4.2, txt(180, 322, '2 is less than 6', 20)),
+        during(s, 5, 99, txt(180, 322, 'Not let in', 20, ALERT)),
+      );
+    },
+  ],
+  [
+    '',
+    11.5,
+    `A Redis trap: by default it evicts nothing. At its memory limit, new writes fail. For a cache, set a limit and a ${term('caching-deep-policy', 'policy')} such as allkeys-lru.`,
+    (s) => {
+      const fixed = s > 5.6;
+      const n = grow(s, 8, 8.8);
+      return J(
+        card(40, 14, 280, [fixed ? 'maxmemory-policy allkeys-lru' : 'maxmemory-policy noeviction'], 1, fixed ? 'mint' : 'butter'),
+        `<g transform="translate(0 20)">${big(
+          box(
+            0,
+            s,
+            [
+              { t: 'user:1', v: '2 s ago' },
+              n
+                ? { t: 'user:4', v: 'new', hot: 1, dx: (1 - n) * -40, o: n }
+                : { t: 'user:2', v: '40 s ago', hot: s > 6.6, dx: 60 * grow(s, 7, 7.9), o: 1 - grow(s, 7, 7.9) },
+              { t: 'user:3', v: '9 s ago' },
+            ],
+            'ok',
+            '',
+          ),
+        )}</g>`,
+        during(s, 0.6, 5.2, pill(180, 104, 'SET user:4')),
+        during(s, 5.9, 8, pill(180, 104, 'SET user:4')),
+        during(s, 2.2, 5.2, tag(s, 2.2, 180, 322, 'Error: out of memory', 18)),
+        during(s, 8.8, 99, txt(180, 328, 'OK', 20)),
       );
     },
   ],
   [
     'Ways to read and write',
     7,
-    'Cache-aside had the app do the work. With read-through, the cache fetches missing data itself.',
+    'With cache-aside, your code reads the database on a miss. With read-through, the cache does that, and the app only ever asks the cache.',
     (s) =>
-      deepLines(1) +
+      paths(true, false, true) +
       app(s) +
       box(86, s, s > 4 ? [U1] : []) +
       db(284, s) +
@@ -156,9 +307,9 @@ const SCENES: Scene[] = [
   [
     '',
     7,
-    'Write-through saves to the cache and the database before saying done. Fresh reads, slower writes.',
+    'Write-through saves to the cache and the database before saying done. Reads stay fresh, but every write waits for two stores.',
     (s) =>
-      deepLines(1) +
+      paths(true, false, true) +
       app(s) +
       box(86, s, s > 1.4 ? [{ t: 'price', v: '₹599' }] : []) +
       db(284, s, 'ok', s > 2.8 ? '₹599' : '') +
@@ -168,38 +319,51 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    7.5,
-    'Write-back says done at once and updates the database later. Very fast, but a crash in between loses data.',
-    (s) =>
-      deepLines(1) +
-      app(s) +
-      box(86, s, s > 1.4 ? [{ t: 'price', v: '₹599', hot: s < 5.4 }] : []) +
-      db(284, s, 'ok', s > 5.4 ? '₹599' : '₹499') +
-      go(s, 0.4, 1.4, A, C, '₹599', 1) +
-      (s > 1.6 ? tag(s, 1.6, 180, 128, 'Done', 20) : '') +
-      go(s, 4.4, 5.4, CR, DL, 'later', 1),
+    12,
+    'Write-back says done at once and saves later. Three quick changes become one database write. But if the cache dies first, the last change is gone.',
+    (s) => {
+      const n = s < 1.2 ? 100 : s < 2.4 ? 101 : s < 3.6 ? 102 : s < 7.4 ? 103 : 104;
+      const dead = s > 8.6;
+      return J(
+        paths(true, false, true),
+        app(s),
+        box(86, s, dead ? [] : [{ t: 'views', v: `${n}`, hot: s > 1.2 && (s < 5.6 || s > 7.4) }], dead ? 'dead' : 'ok'),
+        db(284, s, 'ok', `views: ${s > 5.6 ? 103 : 100}`),
+        [0.4, 1.6, 2.8, 6.6].map((a) => go(s, a, a + 0.8, A, C, '+1', 1)),
+        go(s, 4.6, 5.6, CR, DL, '103', 1),
+        during(s, 1.2, 4.2, txt(290, 130, 'Done at once', 16)),
+        during(s, 4.6, 6.4, txt(290, 130, '3 changes, 1 write', 16)),
+        dead && tag(s, 8.6, 86, 150, 'Down'),
+        during(s, 9.2, 99, txt(290, 130, '104 is lost', 18, ALERT)),
+      );
+    },
   ],
   [
     '',
-    6.5,
-    'Write-around skips the cache and goes straight to the database. Good for data that is rarely read back.',
+    9.5,
+    'Write-around saves only to the database. The cache is not filled with data nobody may read back. The price: the first read is always a miss.',
     (s) =>
-      deepLines() +
-      app(s) +
-      box(86, s, [], 'sleep') +
-      db(284, s, 'ok', s > 1.6 ? 'Saved' : '') +
-      go(s, 0.6, 1.6, A, B, 'log line', 1) +
-      go(s, 2.6, 3.6, A, B, 'log line', 1) +
-      go(s, 4.4, 5.4, A, B, 'log line', 1),
+      J(
+        paths(true, true, false),
+        app(s),
+        box(86, s, s > 7 ? [{ t: 'order:7', v: 'paid', hot: s < 8 }] : []),
+        db(284, s, 'ok', s > 1.6 ? 'order:7 paid' : ''),
+        go(s, 0.5, 1.5, A, B, 'order:7', 1),
+        go(s, 3, 3.9, A, C, 'order:7 ?'),
+        during(s, 4, 99, tag(s, 4, 60, 138, 'Miss', 17)),
+        go(s, 4.4, 5.2, A, B, '?'),
+        go(s, 5.2, 6, B, A, 'paid', 1),
+        go(s, 6.2, 7, A, [86, 200], 'paid', 1),
+      ),
   ],
   [
     '',
     7,
-    'Refresh-ahead renews a popular copy just before it expires, so nobody has to wait for it.',
+    'Refresh-ahead renews a popular copy just before it expires, so nobody waits for it. If nobody reads it again, that work was wasted.',
     (s) => {
       const k = s < 3.6 ? 1 - s / 4.2 : 1 - (s - 3.6) / 9;
       return (
-        deepLines(1) +
+        paths(true, false, true) +
         app(s) +
         box(86, s, [{ ...U1, ttl: Math.max(0, k), hot: s > 3.6 && s < 4.4 }]) +
         db(284, s) +
@@ -210,13 +374,45 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Races',
+    12,
+    'Why delete the copy instead of updating it? Two servers can reach the cache in a different order than the database. A deleted copy cannot be wrong.',
+    (s) =>
+      J(
+        two(s, 'Server 1', 'Server 2', s < 4.6 ? '₹499' : s < 7.2 ? '₹649' : '₹599', s < 1.4 ? '₹499' : s < 3 ? '₹599' : '₹649', s > 7.2),
+        go(s, 0.4, 1.4, [86, 72], [270, 192], '₹599'),
+        go(s, 2, 3, [284, 72], [284, 190], '₹649', 1),
+        go(s, 3.6, 4.6, [284, 72], [100, 180], '₹649', 1),
+        during(s, 2, 6, txt(46, 112, 'slow', 15, ALERT)),
+        go(s, 6.2, 7.2, [86, 72], [86, 180], '₹599'),
+        fade(s, 7.6, 86, 332, 'Wrong', 18, ALERT),
+      ),
+    'race-conditions',
+  ],
+  [
+    '',
+    13,
+    `One rare gap is left. A slow reader holds ₹499 while the price changes. Then it saves the old price. A TTL limits this, and a ${term('caching-deep-lease', 'lease')} prevents it.`,
+    (s) =>
+      J(
+        two(s, s > 1.5 && s < 9 ? 'Reader: ₹499' : 'Reader', 'Writer', s < 9 ? '' : '₹499', s < 4.4 ? '₹499' : '₹599', s > 9),
+        go(s, 0.4, 1.5, [270, 192], [86, 72], '₹499'),
+        during(s, 1.9, 7.6, txt(46, 112, 'paused', 15, ALERT)),
+        go(s, 3.4, 4.4, [284, 72], [284, 190], '₹599', 1),
+        go(s, 5.4, 6.4, [284, 72], [100, 180], 'delete'),
+        during(s, 6.5, 8, txt(86, 332, 'Nothing to delete', 15)),
+        go(s, 8, 9, [86, 72], [86, 180], '₹499'),
+        fade(s, 9.4, 86, 332, 'Old, until the TTL ends', 15, ALERT),
+      ),
+  ],
+  [
     'Famous problems',
     8.5,
-    'Penetration: people ask for something that does not exist, so it always misses. Remember "not found" for a short time.',
+    `Penetration: someone asks for ids that do not exist, so each request misses. Keep “not found” for a short time, or use a ${term('caching-deep-bloom', 'Bloom filter')}.`,
     (s) => {
       const f = s > 5;
       return (
-        deepLines() +
+        paths(true, true, false) +
         (f ? rain(s, 5.2, 30, 0.12, A, C, 14) : rain(s, 0.4, 40, 0.1, A, B, 24)) +
         app(s) +
         box(86, s, f ? [{ t: 'user:999', v: 'none', hot: 1 }] : []) +
@@ -228,13 +424,13 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    'Avalanche: many copies expire together and the database is flooded. Jitter gives each a slightly different timer.',
+    `Avalanche: many copies expire together and the database is flooded. ${term('jitter', 'Jitter')}: add a random part to each timer.`,
     (s) => {
       const e = s < 1.6 ? 1 - s / 1.6 : 0,
         f = s > 5.4,
         q = s - 5.4;
       return (
-        deepLines() +
+        paths(true, true, false) +
         rain(s, 1.7, 32, 0.09, A, B, 26) +
         app(s) +
         box(
@@ -254,7 +450,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    'Hot key: one celebrity profile overloads one cache machine. Keep copies of it on several machines.',
+    'Hot key: one celebrity profile overloads one cache machine. More machines do not help, until you copy that key to several.',
     (s) => {
       const f = s > 4.6,
         X = [66, 180, 294];
@@ -274,13 +470,13 @@ const SCENES: Scene[] = [
   [
     'Recap',
     10,
-    'You do not need every rule in an interview. Know LRU and LFU well, and when each one fails.',
+    'In an interview, name the rule, then the traffic that breaks it. Say what is lost if the cache dies, and how old a copy can be.',
     recap([
-      ['Not sure?', 'LRU is the usual default'],
-      ['Old favourites', 'are where LFU gets stuck'],
-      ['Must not lose it', 'never use write-back alone'],
-      ['Not found', 'remember that answer too'],
-      ['Same TTL', 'add a random part'],
+      ['LRU', 'hash map and linked list'],
+      ['One big scan', 'ruins LRU, not LFU'],
+      ['Using Redis', 'set a limit and a policy'],
+      ['Write-back', 'only if losing some is fine'],
+      ['On change', 'delete, do not update'],
       ['One hot key', 'copy it to more machines'],
     ]),
   ],

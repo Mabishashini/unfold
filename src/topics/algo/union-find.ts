@@ -1,7 +1,7 @@
 import { term } from '../../content/terms';
 import { mix, recap, tag, txt, type Point, type Scene } from '../../draw';
-import { ALERT, dot, fade, grow, J, range } from '../../stories/kit';
-import { arc, ball, during, follow, move } from '../../stories/shapes';
+import { ALERT, dot, fade, grow, J, left, range } from '../../stories/kit';
+import { arc, ball, cell, during, follow, move, spotX } from '../../stories/shapes';
 import type { Page } from '..';
 
 /** An arrow from a member to its parent, from edge to edge. */
@@ -38,6 +38,38 @@ const STAR: Point[] = [
   [222, 210],
   [306, 210],
 ];
+
+/** The same two groups, higher up, with the list of parents below them. */
+const HIGH = (v: number): Point => [AT[v][0], 34 + (AT[v][1] - 66) * 0.84];
+const LIST = (v: number): Point => [spotX(v - 1, 7, 47), 284];
+
+/** One member, drawn in pink, and the equal groups that it joins. Each one doubles the group. */
+const SEAT: Record<string, Point> = { a: [226, 48], b: [86, 128], c: [226, 128], d: [314, 128], e: [46, 208], f: [132, 208], g: [226, 208], p: [46, 288] };
+const OVER: Record<string, string> = { b: 'a', c: 'a', d: 'a', e: 'b', f: 'b', g: 'c', p: 'e' };
+const CAME: Record<string, number> = { p: 0, e: 1, b: 2, f: 2, a: 3, c: 3, d: 3, g: 3 };
+
+/** Cables between five towns, and what Kruskal’s algorithm does with each of them, shortest first. */
+const TOWN: Record<string, Point> = { A: [44, 60], B: [176, 60], C: [62, 168], D: [190, 168], E: [122, 262] };
+const COSTS: [string, number][] = [
+  ['AB', 4],
+  ['AC', 2],
+  ['BC', 5],
+  ['BD', 3],
+  ['CD', 7],
+  ['CE', 6],
+  ['DE', 8],
+];
+const SORTED = [...COSTS].sort((a, b) => a[1] - b[1]);
+/** Before each cable: the root of every town. After the last one there is one more entry. */
+const ROOTS: Record<string, string>[] = [Object.fromEntries(Object.keys(TOWN).map((t) => [t, t]))];
+const TAKEN: boolean[] = SORTED.map(([e], i) => {
+  const now = ROOTS[i];
+  const [p, q] = [now[e[0]], now[e[1]]];
+  ROOTS.push(Object.fromEntries(Object.entries(now).map(([t, r]) => [t, r === q ? p : r])));
+  return p !== q;
+});
+const PAINT: Record<string, string> = { A: 'mint', B: 'butter', C: 'sky', D: 'peach', E: 'lav' };
+const TOTAL = (n: number) => SORTED.slice(0, n).reduce((sum, [, c], i) => sum + (TAKEN[i] ? c : 0), 0);
 
 const SCENES: Scene[] = [
   [
@@ -98,6 +130,38 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'In code: one list',
+    14,
+    `All the arrows fit in one list. Place 4 holds 3, the parent of 4. A root holds itself. To join two groups, change one number.`,
+    (s) => {
+      const parent = (v: number) => (v === 5 && s > 10.2 ? 1 : (UP[v] ?? v));
+      const t = (v: number) => 0.4 + v * 0.35;
+      const step = s < 5 ? -1 : Math.min(2, Math.floor((s - 5) / 1.3));
+      const walk = [4, 3, 1].slice(0, step + 1);
+      const finding = s > 5 && s < 9.2;
+      return J(
+        Object.entries(UP).map(([a, b]) => up(HIGH(+a), HIGH(b), finding && walk.includes(+a), 1, 21)),
+        s > 9.6 && up(HIGH(5), HIGH(1), true, grow(s, 9.6, 10.4), 21),
+        Object.keys(AT).map((v) => ball(...HIGH(+v), v, { r: 20, z: 17, c: finding && walk.includes(+v) ? 'hot' : 'lav' })),
+        left(18, 236, 'parent of each', 15),
+        range(7).map((i) => {
+          const v = i + 1;
+          const [x, y] = LIST(v);
+          const from: Point = [(HIGH(v)[0] + HIGH(UP[v] ?? v)[0]) / 2, (HIGH(v)[1] + HIGH(UP[v] ?? v)[1]) / 2];
+          const k = grow(s, t(v), t(v) + 0.7);
+          return J(
+            txt(x, y + 40, `${v}`, 15, 'fill:var(--dim)'),
+            cell(x, y, '', { w: 43, h: 44, c: finding && walk.includes(v) ? 'hot' : v === 5 && s > 9.6 ? 'butter' : 'card' }),
+            k > 0 && (k < 1 ? fly(txt(mix(from[0], x, k), mix(from[1], y, k) + 7, `${parent(v)}`, 20)) : txt(x, y + 7, `${parent(v)}`, 20)),
+          );
+        }),
+        during(s, 5, 9, txt(226, 236, `root of 4: ${walk.join(' → ')}`, 16, ALERT)),
+        during(s, 9.8, 99, txt(226, 236, 'join: 5 now holds 1', 16, ALERT)),
+      );
+    },
+    'arrays-lists',
+  ],
+  [
     'A careless join',
     10,
     'But if we join without thinking, the arrows can form one long chain. To find the root of 6, we must take 5 hops.',
@@ -123,7 +187,7 @@ const SCENES: Scene[] = [
   [
     'Small under big',
     9,
-    `First fix: always put the smaller group under the bigger one. This is ${term('union-find-size', 'union by size')}. The chains stay short.`,
+    `First fix: always put the smaller group under the bigger one. This is ${term('union-find-size', 'union by size')}. Fewer members move away from the root.`,
     (s) => {
       const k = grow(s, 2.6, 4);
       const A: Record<number, Point> = { 1: [124, 70], 2: [44, 170], 3: [124, 170], 4: [204, 170] };
@@ -139,10 +203,36 @@ const SCENES: Scene[] = [
         ball(...B6, 6, { ...big, c: join ? 'mint' : 'butter' }),
         txt(124, 30, join ? 'size 6' : 'size 4', 18),
         during(s, 0, 2.6, txt(292, 30, 'size 2', 18)),
-        fade(s, 5.6, 128, 270, 'a million members:', 17),
-        s > 6.2 && tag(s, 6.2, 128, 308, 'at most 19 hops', 19),
+        s > 5.6 && tag(s, 5.6, 128, 290, 'Only 5 and 6 go deeper', 18),
       );
     },
+  ],
+  [
+    'Why chains stay short',
+    11,
+    'You move one hop further only when your group joins one at least as big. So it doubles or more. In a million: 19 hops at most.',
+    (s) => {
+      const T = 2.5;
+      const at = (n: number) => 0.5 + (n - 1) * T;
+      const stage = [1, 2, 3].filter((n) => s > at(n) + 1).length;
+      return J(
+        Object.entries(OVER).map(([a, b]) => {
+          // Inside a group that arrives, the arrows are already there. The arrow from our group is new.
+          const n = CAME[b];
+          const joins = CAME[a] < n;
+          return joins ? up(SEAT[a], SEAT[b], true, grow(s, at(n) + 0.6, at(n) + 1.2), 21) : s > at(n) + 0.3 && up(SEAT[a], SEAT[b], false, 1, 21);
+        }),
+        Object.keys(SEAT).map((v) => {
+          const n = CAME[v];
+          const k = n ? grow(s, at(n), at(n) + 0.4) : 1;
+          return k > 0 && ball(...SEAT[v], '', { r: 20 * k, c: v === 'p' ? 'hot' : n > stage ? 'butter' : 'mint' });
+        }),
+        txt(250, 270, `${2 ** stage} member${stage ? 's' : ''}`, 20),
+        txt(250, 298, `pink: ${stage} hop${stage === 1 ? '' : 's'}`, 20, ALERT),
+        s > 7.6 && tag(s, 7.6, 196, 336, '19 doublings: 524,288', 18),
+      );
+    },
+    'big-o',
   ],
   [
     'Shorten the path',
@@ -166,16 +256,103 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'The cheapest network',
+    13,
+    `Link all towns for the least money. Try cables from cheapest to dearest, and skip one if both ends share a root. This is ${term('union-find-kruskal', 'Kruskal’s algorithm')}.`,
+    (s) => {
+      const T = 1.55;
+      const i = Math.min(SORTED.length, Math.floor((s - 0.6) / T));
+      const late = s > 0.6 + i * T + 0.8;
+      const n = Math.max(0, i + (late ? 1 : 0));
+      const root = ROOTS[Math.min(SORTED.length, n)];
+      return J(
+        COSTS.map(([e]) => {
+          const j = SORTED.findIndex(([x]) => x === e);
+          const took = j < n && TAKEN[j];
+          const out = j < n && !TAKEN[j];
+          return `<path class="wire" d="M${TOWN[e[0]]}L${TOWN[e[1]]}" stroke="${j === i && !late ? '#d9578f' : 'var(--line)'}" stroke-width="${took || j === i ? 5 : 1.6}" opacity="${out ? 0.2 : 1}"${took || j === i ? '' : ' stroke-dasharray="4 5"'}/>`;
+        }),
+        COSTS.map(([e, c]) => {
+          const j = SORTED.findIndex(([x]) => x === e);
+          return cell((TOWN[e[0]][0] + TOWN[e[1]][0]) / 2, (TOWN[e[0]][1] + TOWN[e[1]][1]) / 2, c, { w: 25, h: 23, z: 15, o: j < n && !TAKEN[j] ? 0.35 : 1 });
+        }),
+        Object.keys(TOWN).map((t) => ball(...TOWN[t], t, { r: 22, z: 18, c: PAINT[root[t]] })),
+        SORTED.map(([e, c], j) => {
+          const y = 40 + j * 38;
+          return J(
+            cell(260, y, `${e} ${c}`, {
+              w: 62,
+              h: 32,
+              z: 16,
+              c: j === i ? 'hot' : j < n ? (TAKEN[j] ? 'mint' : 'card') : 'card',
+              o: j < n && !TAKEN[j] ? 0.5 : 1,
+            }),
+            j < n && left(298, y + 5, TAKEN[j] ? 'take' : 'skip', 15, TAKEN[j] ? '' : ALERT),
+          );
+        }),
+        txt(122, 332, `total ${TOTAL(n)}`, 22),
+        txt(266, 332, 'colour = root', 15),
+      );
+    },
+    'greedy',
+  ],
+  [
+    'It cannot undo',
+    12,
+    'Two cables are cut, and the groups come apart. But the arrows still show one root, because they never saved which cable made them.',
+    (s) => {
+      const L: Point[] = [
+        [56, 96],
+        [56, 220],
+        [144, 96],
+        [144, 220],
+      ];
+      const R: Point[] = [
+        [270, 72],
+        [222, 158],
+        [314, 158],
+        [314, 246],
+      ];
+      const cut = [grow(s, 2.6, 3.2), grow(s, 4, 4.6)];
+      const apart = s > 4.6;
+      const cable = (a: number, b: number, k = 0) => {
+        const [[x, y], [u, v]] = [L[a], L[b]];
+        const g = (1 - k * 0.5) / 2 + k * 0.12;
+        return k === 0
+          ? `<path class="wire" d="M${x} ${y}L${u} ${v}" stroke="var(--line)" stroke-width="5"/>`
+          : `<path class="wire" d="M${x} ${y}L${mix(x, u, g)} ${y}M${u} ${v}L${mix(u, x, g)} ${v}" stroke="#d9578f" stroke-width="5" opacity="${1 - k * 0.5}"/>`;
+      };
+      const asked = s > 6;
+      return J(
+        txt(100, 34, 'real cables', 17),
+        txt(268, 34, 'the arrows', 17),
+        `<path d="M184 20V290" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 5"/>`,
+        cable(0, 1),
+        cable(2, 3),
+        cable(0, 2, cut[0]),
+        cable(1, 3, cut[1]),
+        up(R[1], R[0], false, 1),
+        up(R[2], R[0], asked, 1),
+        up(R[3], R[2], asked, 1),
+        L.map((p, i) => ball(...p, i + 1, { ...big, c: apart && i > 1 ? 'butter' : 'sky' })),
+        R.map((p, i) => ball(...p, i + 1, { ...big, c: asked && i !== 1 ? 'hot' : 'sky' })),
+        during(s, 4.8, 99, txt(100, 280, 'two groups', 17)),
+        during(s, 6.4, 99, txt(268, 290, 'root of 4: still 1', 17, ALERT)),
+        s > 8.2 && tag(s, 8.2, 180, 332, 'Build it again, or use BFS', 19),
+      );
+    },
+  ],
+  [
     'Recap',
     10,
-    'In an interview, think of this when links are only added and the question is “same group?” If links are removed too, it does not fit.',
+    'In an interview, think of this when links only get added and the question is “same group?” Say both fixes, and why one alone gives O(log n).',
     recap([
-      ['Find', 'follow arrows to the root'],
-      ['Union', 'point one root at the other'],
-      ['Keep it flat', 'by size, and compression'],
-      ['Cost', 'almost O(1) each, O(n) space'],
-      ['Same root?', 'a new link makes a loop'],
-      ['Needs a route?', 'use BFS instead'],
+      ['Find', 'follow parents to the root'],
+      ['Join', 'change one parent'],
+      ['Keep it flat', 'small under big, shorten'],
+      ['Cost', 'almost O(1) per step'],
+      ['Same root?', 'the new link makes a loop'],
+      ['Does not fit', 'cut links, or find a route'],
     ]),
   ],
 ];
@@ -191,6 +368,12 @@ export const page: Page = {
     ],
   },
   words: {
+    'union-find-kruskal': [
+      'Kruskal’s algorithm',
+      'Published by Joseph Kruskal in 1956. The result is a minimum spanning tree: the cheapest set of links that joins everything, with no loops.',
+      'greedy',
+    ],
+
     'union-find-root': ['Root', 'The member at the top of a group. It stands for the whole group. Two members with the same root are connected.'],
     'union-find-size': [
       'Union by size',
@@ -202,6 +385,16 @@ export const page: Page = {
     ],
   },
   questions: [
+    [
+      'Cables are only cut, never added. Can you still use union find?',
+      [
+        'If you know all the cuts in advance, yes: work backwards in time.',
+        'Start with the network after the last cut.',
+        'Then put the cables back one by one, from the last cut to the first. Each one is now a join.',
+        'If you must answer before the next cut is known, this trick does not work.',
+      ],
+    ],
+
     [
       'How do you join all cities with the cheapest total length of road?',
       [

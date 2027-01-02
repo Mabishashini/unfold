@@ -63,6 +63,54 @@ const ALPHABET: [string, string][] = [
   ['ui', 'built'],
 ];
 
+/** Minutes to build each part. A part starts when the last thing it needs is ready. */
+const TAKES: Record<string, number> = { types: 2, db: 3, ui: 4, api: 6, app: 3, tests: 5 };
+const BEGIN: Record<string, number> = {};
+/** The part that each one waited for the longest. */
+const LATEST: Record<string, string> = {};
+for (const p of GOOD.order) {
+  BEGIN[p] = 0;
+  for (const [a, b] of NEEDS)
+    if (b === p && BEGIN[a] + TAKES[a] > BEGIN[p]) {
+      BEGIN[p] = BEGIN[a] + TAKES[a];
+      LATEST[p] = a;
+    }
+}
+const LONGEST = Math.max(...PARTS.map((p) => BEGIN[p] + TAKES[p]));
+const CHAIN = [PARTS.find((p) => BEGIN[p] + TAKES[p] === LONGEST)!];
+while (LATEST[CHAIN[0]]) CHAIN.unshift(LATEST[CHAIN[0]]);
+
+/** Depth first search: the path we stand on after each step, and the parts finished so far. It stops at the first loop. */
+type Dive = { path: string[]; done: string[]; loop: string };
+const dive = (links: [string, string][]) => {
+  const log: Dive[] = [];
+  const done: string[] = [];
+  let loop = '';
+  const go = (p: string, path: string[]) => {
+    const here = [...path, p];
+    log.push({ path: here, done: [...done], loop });
+    for (const [a, b] of links) {
+      if (a !== p || loop || done.includes(b)) continue;
+      if (here.includes(b)) {
+        loop = b;
+        log.push({ path: here, done: [...done], loop });
+        return;
+      }
+      go(b, here);
+    }
+    if (loop) return;
+    done.push(p);
+    log.push({ path, done: [...done], loop });
+  };
+  for (const p of PARTS) if (!done.includes(p) && !loop) go(p, []);
+  return log;
+};
+const DEEP = dive(NEEDS);
+const CAUGHT = dive(LOOP);
+/** What must be built again when one part changes: everything its arrows lead to. */
+const AFTER: [string, number][] = [['db', 0]];
+for (const [p, d] of AFTER) for (const [a, b] of NEEDS) if (a === p && !AFTER.some(([q]) => q === b)) AFTER.push([b, d + 1]);
+
 const SCENES: Scene[] = [
   [
     'Which part first?',
@@ -175,6 +223,34 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'The longest chain',
+    12,
+    `Each part starts when the last thing it needs is ready. The chain db, api, app, tests takes 17 minutes. More computers cannot beat this ${term('topo-sort-critical', 'critical path')}.`,
+    (s) => {
+      const U = 15.4;
+      const X0 = 78;
+      const now = Math.max(0, Math.min(LONGEST, (s - 0.6) / 0.4));
+      const end = s > 0.6 + LONGEST * 0.4 + 0.4;
+      return J(
+        range(4).map((i) => `<path d="M${X0 + i * 5 * U} 40V302" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 5" opacity=".6"/>`),
+        range(4).map((i) => txt(X0 + i * 5 * U, 28, `${i * 5}`, 15)),
+        txt(36, 28, 'minute', 15),
+        GOOD.order.map((p, i) => {
+          const y = 62 + i * 43;
+          const w = Math.min(TAKES[p], now - BEGIN[p]) * U;
+          const key = end && CHAIN.includes(p);
+          return J(
+            txt(36, y + 6, p, 16),
+            now > BEGIN[p] && bar(X0 + BEGIN[p] * U, y - 16, w, 32, key ? 'hot' : 'mint'),
+            now >= BEGIN[p] + TAKES[p] && txt(X0 + (BEGIN[p] + TAKES[p] / 2) * U, y + 6, `${TAKES[p]}`, 16),
+          );
+        }),
+        !end && `<path d="M${X0 + now * U} 40V302" stroke="#d9578f" stroke-width="3"/>`,
+        end && tag(s, 0.6 + LONGEST * 0.4 + 0.4, 180, 330, `${CHAIN.map((p) => TAKES[p]).join(' + ')} = ${LONGEST} minutes`, 20),
+      );
+    },
+  ],
+  [
     'A circle has no start',
     10,
     `Now api also needs app. Each waits for the other, so neither reaches 0. Parts left over at the end mean there is a ${term('topo-sort-cycle', 'cycle')}.`,
@@ -198,14 +274,79 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Or go deep first',
+    14,
+    'Depth first search also gives an order. Follow the arrows to the end. When nothing is left after a part, put it at the front of the line.',
+    (s) => {
+      const T = 0.95;
+      const i = Math.min(DEEP.length - 1, Math.floor((s - 0.5) / T));
+      const { path, done } = i < 0 ? { path: [] as string[], done: [] as string[] } : DEEP[i];
+      const t = 0.5 + i * T;
+      return J(
+        NEEDS.map(([a, b]) => arrow(a, b, 1, path.includes(a) && path[path.indexOf(a) + 1] === b)),
+        PARTS.map((p) => box(p, done.includes(p) ? 'mint' : p === path.at(-1) ? 'hot' : path.includes(p) ? 'butter' : 'lav')),
+        done.map((p, j) => {
+          const k = j === done.length - 1 ? grow(s, t, t + 0.7) : 1;
+          const g = node(mix(AT[p][0], X(5 - j), k), mix(AT[p][1], 330, k), p, { c: 'mint', w: mix(W, 54, k), h: 36, z: 15 });
+          return k < 1 ? `<g class="move">${g}</g>` : g;
+        }),
+      );
+    },
+    'graphs',
+  ],
+  [
+    'Name the loop',
+    11,
+    'Which parts form the circle? In the same search, an arrow back to a part still on the current path closes a loop. Good tools print that path.',
+    (s) => {
+      const T = 1.1;
+      const i = Math.max(0, Math.min(CAUGHT.length - 1, Math.floor((s - 0.5) / T)));
+      const { path, done, loop } = CAUGHT[i];
+      const ring = loop ? path.slice(path.indexOf(loop)) : [];
+      const end = s > 0.5 + (CAUGHT.length - 1) * T + 0.8;
+      const last = 0.5 + (CAUGHT.length - 1) * T;
+      return J(
+        LOOP.map(([a, b]) => {
+          const back = loop !== '' && a === path.at(-1) && b === loop;
+          const on = path.includes(a) && path[path.indexOf(a) + 1] === b;
+          const both = (a === 'api' && b === 'app') || (a === 'app' && b === 'api');
+          return J(arrow(a, b, 1, on, both ? 20 : 0), back && arrow(a, b, grow(s, last, last + 0.7), true, 20));
+        }),
+        PARTS.map((p) =>
+          box(p, end && ring.includes(p) ? 'alarm' : done.includes(p) ? 'mint' : p === path.at(-1) ? 'hot' : path.includes(p) ? 'butter' : 'lav'),
+        ),
+        !end && txt(180, 332, done.length ? 'yellow = on the path, green = done' : 'yellow = on the path', 16),
+        end && tag(s, last + 0.8, 180, 332, [...ring, loop].join(' → '), 21),
+      );
+    },
+  ],
+  [
+    'Change one part',
+    10,
+    'Now you edit db. Follow the arrows: only api, app and tests must be built again. The rest is reused. Make and Bazel save time this way.',
+    (s) => {
+      const level = (p: string) => AFTER.find(([q]) => q === p)?.[1] ?? 9;
+      const t = (d: number) => 1 + d * 1.5;
+      return J(
+        NEEDS.map(([a, b]) => arrow(a, b, 1, false)),
+        NEEDS.map(([a, b]) => level(a) < 9 && arrow(a, b, grow(s, t(level(a)) + 0.4, t(level(a)) + 1.4), true)),
+        PARTS.map((p) => box(p, s > t(level(p)) ? (level(p) ? 'hot' : 'butter') : s > 7 && level(p) === 9 ? 'mint' : 'lav')),
+        during(s, 1, 99, txt(334, 50, 'edit', 16, ALERT)),
+        during(s, 7, 99, txt(54, 176, 'both reused', 15)),
+        s > 7 && tag(s, 7, 180, 332, 'Build 4 parts, not 6', 20),
+      );
+    },
+    'cicd',
+  ],
+  [
     'Recap',
     10,
-    'In an interview, hear “before”, “depends on” or “prerequisite”, and think of this. Always say what happens if there is a cycle.',
+    'In an interview, hear “before”, “depends on” or “prerequisite” and think of this. Say what happens with a cycle before they ask.',
     recap([
-      ['Input', 'one-way links, no cycle'],
-      ['Count', 'how many each waits for'],
-      ['Take a zero', 'then lower its neighbours'],
+      ['The idea', 'build what waits for 0'],
+      ['Or with DFS', 'finished last goes first'],
       ['Some left over', 'there is a cycle'],
+      ['Least time', 'the longest chain'],
       ['Cost', 'O(V + E) time, O(V) space'],
       ['Used for', 'builds, courses, pipelines'],
     ]),
@@ -223,6 +364,11 @@ export const page: Page = {
     ],
   },
   words: {
+    'topo-sort-critical': [
+      'Critical path',
+      'The longest chain of work that must happen one after another. To finish sooner, make something on this chain faster. Speeding up anything else changes nothing.',
+    ],
+
     'topo-sort-order': [
       'Topological order',
       'A list of all the parts in which each one comes after everything it needs. There is often more than one right order.',
@@ -244,11 +390,21 @@ export const page: Page = {
       ],
     ],
     [
-      'How can depth first search give the same kind of order?',
+      'Kahn’s algorithm or depth first search: which would you choose?',
       [
-        'Visit everything a node leads to first. Then add the node to a list.',
-        'At the end, reverse the list.',
-        'If you meet a node that is still on the current path, there is a cycle.',
+        'Both cost O(V + E).',
+        'Kahn’s shows which parts can run at the same time, and has no deep recursion.',
+        'Depth first search can name the loop, because it holds the current path.',
+        'In depth first search, a plain visited set is not enough. You need: new, on the path, finished.',
+      ],
+    ],
+    [
+      'Every task has a length, and you have plenty of workers. How soon can all of it be done?',
+      [
+        'Go through the tasks in topological order.',
+        'Start of a task = the latest finish among the tasks it needs.',
+        'The answer is the largest finish time: the longest chain.',
+        'In a graph with loops this does not work, and the longest simple path is a very hard problem.',
       ],
     ],
     [

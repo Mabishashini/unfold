@@ -1,7 +1,7 @@
 import { term } from '../../content/terms';
 import { clamp, recap, tag, txt, type Point, type Scene } from '../../draw';
 import { ALERT, bar, dot, fade, grow, J, left, node, range, wire } from '../../stories/kit';
-import { during, follow, move, shape } from '../../stories/shapes';
+import { axes, during, follow, move, plot, shape } from '../../stories/shapes';
 import type { Page } from '..';
 
 /** total = price + 2 * 5, cut into tokens: text, colour, place in the row, width. */
@@ -82,6 +82,30 @@ const SCENES: Scene[] = [
       );
     },
     'trees',
+  ],
+  [
+    'Does it make sense?',
+    12,
+    `You cannot subtract 5 from a name. Java checks the ${term('compilers-type', 'types')} in every line before anything runs. Python finds out only when it reaches that line.`,
+    (s) => {
+      const code = ['read order', 'save order', 'send email', 'name - 5', 'say thanks'];
+      const y = (i: number) => 92 + i * 42;
+      const j = clamp((s - 0.5) / 2.6) * 3;
+      const p = clamp((s - 4.8) / 3) * 3;
+      const col = (x: number, title: string, at: number, done: (i: number) => string) =>
+        J(
+          bar(x - 80, 50, 160, 232, 'card', 0.7),
+          txt(x, 36, title, 18),
+          code.map((t, i) => node(x, y(i), t, { c: done(i), w: 138, h: 34, z: 16 })),
+          at >= 0 && `<rect x="${x - 74}" y="${y(0) - 20 + at * 42}" width="148" height="40" rx="18" fill="none" stroke="#a83a74" stroke-width="2.5"/>`,
+        );
+      return J(
+        col(94, 'Java: checking', s > 0.5 ? j : -1, (i) => (i === 3 && s > 3.1 ? 'alarm' : j > i + 0.5 && i < 3 ? 'butter' : 'card')),
+        col(266, 'Python: running', s > 4.8 ? p : -1, (i) => (i === 3 && s > 7.8 ? 'alarm' : p > i + 0.5 && i < 3 ? 'mint' : 'card')),
+        s > 3.3 && during(s, 3.3, 99, J(txt(94, 310, 'stopped before', 15, ALERT), txt(94, 331, 'the run', 15, ALERT))),
+        s > 8 && during(s, 8, 99, J(txt(266, 310, 'stopped halfway, the', 15, ALERT), txt(266, 331, 'email is already sent', 15, ALERT))),
+      );
+    },
   ],
   [
     'Improve, then write',
@@ -194,6 +218,64 @@ const SCENES: Scene[] = [
     'docker',
   ],
   [
+    'Bytecode, step by step',
+    12,
+    `Java’s and Python’s bytecode work on a small ${term('compilers-stack', 'stack')} of values. Price is 50. Put 50, put 10, add them: 60 is left, and goes into total.`,
+    (s) => {
+      const steps = ['push price', 'push 10', 'add', 'store total'];
+      const at = [0.5, 2.7, 4.9, 7.6];
+      const now = at.filter((a) => s >= a).length - 1;
+      const X = 266;
+      const val = (x: number, y: number, t: string, c = 'butter', o = 1) => node(x, y, t, { c, w: 92, h: 44, z: 20, o });
+      const a = move(s, 0.7, 1.7, [X, 40], [X, 206]);
+      const b = move(s, 2.9, 3.9, [X, 40], [X, 156]);
+      const join = grow(s, 5.1, 6.1);
+      const out = move(s, 7.8, 9, [X, 206], [X, 306]);
+      return J(
+        steps.map((t, i) => node(92, 66 + i * 62, t, { c: i === now ? 'hot' : i < now ? 'lav' : 'card', w: 150, h: 46, z: 17 })),
+        shape(`M${X - 56} 96V234H${X + 56}V96`, 'none', { line: 'line', w: 3 }),
+        fade(s, 0.2, X, 258, 'stack', 16),
+        bar(X - 56, 280, 112, 52, 'card'),
+        txt(X, 352, 'total', 16),
+        s > 0.7 && join < 1 && val(a[0], a[1], '50'),
+        s > 2.9 && join < 1 && val(b[0], b[1] + 50 * join, '10', 'butter', 1 - join),
+        join >= 1 && val(out[0], out[1], '60', 'mint'),
+        fade(s, 5, 92, 322, s < 7.6 ? 'takes two, puts one' : '', 15),
+      );
+    },
+    'stacks-queues',
+  ],
+  [
+    'When is translating worth it?',
+    11,
+    'Say one call takes 10 ms interpreted, but 1 ms as machine code. Translating it costs 90 ms. After 10 calls you are even. Later, machine code wins.',
+    (s) => {
+      const k = clamp((s - 0.5) / 5.5);
+      const [x, y, w, h] = [48, 284, 290, 224];
+      const even: Point = [x + w / 2, y - h / 2];
+      return J(
+        axes(x, y, w, h, '', 'total time'),
+        plot(x, y, w, h, (t) => t, k, '#8d76c4'),
+        plot(x, y, w, h, (t) => (90 + t * 20) / 200, k),
+        [0, 5, 10, 15, 20].map((n) => txt(x + (n / 20) * w, 306, `${n}`, 15)),
+        txt(x + w / 2, 332, 'number of calls', 15),
+        k > 0.5 &&
+          during(
+            s,
+            3.3,
+            99,
+            J(
+              shape(`M${even[0]} ${even[1]}V${y}`, 'none', { line: '#a83a74', w: 2, more: 'stroke-dasharray="6 6"' }),
+              `<circle cx="${even[0]}" cy="${even[1]}" r="9" fill="var(--card)" stroke="#a83a74" stroke-width="3"/>`,
+              txt(even[0] - 48, even[1] - 24, 'even: 100 ms', 15, ALERT),
+            ),
+          ),
+        fade(s, 5, 246, 82, 'interpret', 16),
+        fade(s, 5, 272, 190, 'translate first', 16, ALERT),
+      );
+    },
+  ],
+  [
     'Getting faster while running',
     10.5,
     `The Java VM counts what runs often. Busy functions are then turned into real machine code. This is ${term('compilers-jit', 'JIT')}, used by Java and by JavaScript in browsers.`,
@@ -218,16 +300,55 @@ const SCENES: Scene[] = [
     'garbage-collection',
   ],
   [
+    'A fast guess can fail',
+    12,
+    `The JIT saw only numbers, so it wrote quick code for them, behind a check. Then text arrives. The check fails, and the slow code ${term('compilers-deopt', 'takes over')}.`,
+    (s) => {
+      const items: [string, number, boolean][] = [
+        ['7', 0.4, true],
+        ['12', 2, true],
+        ['3', 3.6, true],
+        ['“ten”', 5.6, false],
+      ];
+      const lit = items.find(([, a]) => s > a + 0.9 && s < a + 1.9);
+      const bad = s > 6.5;
+      return J(
+        wire([180, 110], [180, 140]),
+        shape('M180 196V218H92V240', 'none', { line: lit?.[2] ? '#d9578f' : 'line', w: 2.5 }),
+        shape('M180 196V218H268V240', 'none', { line: bad ? '#d9578f' : 'line', w: 2.5 }),
+        node(180, 168, 'is it a number?', { c: bad ? 'alarm' : lit ? 'hot' : 'butter', w: 150, h: 56, z: 17 }),
+        node(92, 274, 'quick code', { c: 'mint', w: 148, h: 68, z: 17, sub: 'numbers only' }),
+        node(268, 274, 'slow code', { c: bad ? 'hot' : 'lav', w: 148, h: 68, z: 17, sub: 'handles anything' }),
+        txt(110, 212, 'yes', 15),
+        txt(250, 212, 'no', 15),
+        items.map(([t, a, ok]) => {
+          const p = follow(
+            s,
+            [a, a + 0.9, a + 1.1, a + 1.5],
+            [
+              [40, 62],
+              [180, 62],
+              [180, 62],
+              [180, 104],
+            ],
+          );
+          return s > a && s < a + 1.5 && node(p[0], p[1], t, { c: ok ? 'card' : 'hot', w: t.length * 9 + 30, h: 40, z: 18 });
+        }),
+        fade(s, 7.6, 180, 340, 'right answer, only slower', 17),
+      );
+    },
+  ],
+  [
     'Recap',
     8,
     'In an interview, avoid “Python is interpreted, Java is compiled”. Both make bytecode. What differs is what happens next.',
     recap([
-      ['Tokens', 'letters become words'],
-      ['Tree', 'what belongs together'],
-      ['Compiler', 'translate all, then run'],
-      ['Interpreter', 'work it out as it runs'],
+      ['The order', 'tokens, tree, types, code'],
+      ['Type errors', 'before, or during the run'],
+      ['Ahead of time', 'quick start, one machine'],
       ['Bytecode', 'one file, many machines'],
-      ['JIT', 'compile the busy parts'],
+      ['JIT', 'compile only busy parts'],
+      ['Its price', 'slow start, more memory'],
     ]),
   ],
 ];
@@ -253,6 +374,19 @@ export const page: Page = {
     'compilers-jit': [
       'JIT',
       'Just in time: compiling during the run. It knows what really happens, such as which types are used, so it can choose quick code.',
+    ],
+    'compilers-type': [
+      'Type',
+      'What kind of value it is: a number, text, a list. Python has optional type hints, and tools such as mypy check them before you run the code.',
+    ],
+    'compilers-stack': [
+      'Stack',
+      'The value you put on last comes off first. Other virtual machines, such as Lua’s, use numbered slots instead.',
+      'stacks-queues',
+    ],
+    'compilers-deopt': [
+      'Deoptimisation',
+      'Leaving quick code when its guess was wrong, and going back to the interpreter. The function can be compiled again later with a better guess.',
     ],
   },
   questions: [
@@ -282,6 +416,16 @@ export const page: Page = {
         'After many calls, the JIT compiles the busy parts to machine code.',
         'Caches and connection pools are also empty.',
         'Fix: warm it up with test requests before sending real users, or compile ahead of time.',
+      ],
+    ],
+    [
+      'JIT or ahead of time: which one would you choose for a small cloud function?',
+      [
+        'Ahead of time, as in Go or Rust: it starts at full speed, and a function may live only for seconds.',
+        'A JIT needs time to warm up, and memory for its compiler and its code.',
+        'For a server that runs for weeks, a JIT can use what it learned from real traffic.',
+        'Java can do both: GraalVM can build a native program ahead of time.',
+        'Measure start time and steady speed separately.',
       ],
     ],
   ],

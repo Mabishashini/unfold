@@ -1,7 +1,7 @@
 import { term } from '../../content/terms';
-import { clamp, recap, tag, txt, type Point, type Scene } from '../../draw';
+import { clamp, ease, recap, tag, txt, type Point, type Scene } from '../../draw';
 import { ALERT, bar, dot, fade, J, left, node, range } from '../../stories/kit';
-import { arc, cell, cells, during, follow, move, spotX } from '../../stories/shapes';
+import { arc, cell, cells, during, follow, mark, move, spotX } from '../../stories/shapes';
 import type { Page } from '..';
 
 const LIST = [7, 3, 9, 4, 8, 5];
@@ -67,6 +67,78 @@ const SCENES: Scene[] = [
       );
     },
     'big-o',
+  ],
+  [
+    'Full, so it moves',
+    11.3,
+    'An array that can grow keeps spare room at its end, so most adds are one step. When it is full, everything is copied to a bigger one.',
+    (s) => {
+      const at = (i: number) => spotX(i, 8, 42);
+      const old = 1 - 0.7 * clamp((s - 8.2) / 0.6);
+      const look = { w: 39, h: 46, z: 19 };
+      const [u, w] = follow(
+        s,
+        [1.8, 2.6, 7.1, 7.9],
+        [
+          [320, 110],
+          [at(4), 110],
+          [at(4), 110],
+          [at(4), 258],
+        ],
+      );
+      return J(
+        left(14, 66, 'Room for 4', 17),
+        `<g opacity="${old}">${J(
+          range(4).map((i) => cell(at(i), 110, '', look)),
+          LIST.slice(0, 3).map((v, i) => cell(at(i), 110, v, { ...look, c: 'sky' })),
+          s > 0.3 && cell(...move(s, 0.3, 1.1, [320, 110], [at(3), 110]), 4, { ...look, c: 'sky' }),
+        )}</g>`,
+        s > 1.8 && during(s, 2.5, 3.4, txt(at(4), 78, 'no room', 16, ALERT)),
+        during(
+          s,
+          3,
+          99,
+          J(
+            left(262, 218, 'Room for 8', 17),
+            range(8)
+              .map((i) => cell(at(i), 258, '', look))
+              .join(''),
+          ),
+        ),
+        LIST.slice(0, 4).map((v, i) => {
+          const a = 3.8 + i * 0.8;
+          return s > a && cell(...move(s, a, a + 0.7, [at(i), 160], [at(i), 258]), v, { ...look, c: 'mint' });
+        }),
+        s > 1.8 && cell(u, w, 8, { ...look, c: 'butter' }),
+        fade(s, 8.2, 262, 116, 'old one is freed', 15, 'fill:var(--dim)'),
+        s > 8.6 && tag(s, 8.6, 180, 328, '4 copies, then 1 add', 19),
+      );
+    },
+  ],
+  [
+    'Why double?',
+    12,
+    `Add 16 numbers, starting with room for 1. Doubling makes 15 copies in all. Growing by one place makes 120. So an add is ${term('arrays-lists-amortised', 'O(1) on average')}.`,
+    (s) => {
+      const n = Math.min(16, Math.floor((s - 0.4) / 0.5) + 1);
+      // Adds that find the array full when the room doubles: number 2, 3, 5 and 9.
+      const dbl = (i: number) => ([2, 3, 5, 9].includes(i) ? i - 1 : 0);
+      const sum = (f: (i: number) => number) => range(Math.max(0, n)).reduce((t, i) => t + f(i + 1), 0);
+      const stack = (f: (i: number) => number, base: number, c: string) =>
+        range(Math.max(0, n)).flatMap((i) => range(f(i + 1)).map((j) => bar(22 + i * 20, base - 11 - j * 11.5, 17, 10, c)));
+      const ground = (y: number) => `<path d="M18 ${y + 2}H344" stroke="var(--line)" stroke-width="2"/>`;
+      return J(
+        stack(dbl, 120, 'mint'),
+        ground(120),
+        left(210, 42, 'Double the room', 16),
+        left(210, 72, `${sum(dbl)} copies`, 22),
+        stack((i) => i - 1, 322, 'hot'),
+        ground(322),
+        left(20, 172, 'One more place', 16),
+        left(20, 202, `${sum((i) => i - 1)} copies`, 22, ALERT),
+        txt(180, 346, '16 adds, from left to right', 15),
+      );
+    },
   ],
   [
     'Joined by links',
@@ -157,6 +229,82 @@ const SCENES: Scene[] = [
     'memory-disk',
   ],
   [
+    'Turn a list around',
+    12,
+    'To reverse a list, turn each link to point back. But save the next item first. Turn without saving, and the rest of the list is lost.',
+    (s) => {
+      const at = (i: number) => 92 + i * 74;
+      const t = (s - 0.4) / 2.3;
+      const i = Math.min(3, Math.max(0, Math.floor(t)));
+      const part = t < 0 ? 0 : t - i;
+      const turned = (j: number) => j < i || (j === i && part > 0.62);
+      const over = s > 9.6;
+      return J(
+        txt(24, 172, 'none', 15, 'fill:var(--dim)'),
+        range(4).map((j) => {
+          const from = at(j);
+          const back = turned(j);
+          // While a link turns, it swings from the next item to the one before.
+          const k = j === i ? ease(clamp((part - 0.38) / 0.28)) : back ? 1 : 0;
+          if (j === 3 && k === 0) return '';
+          if (k === 0) return arc([from + 23, 166], [from + 51, 166], 0, { color: '#8d76c4' });
+          if (k === 1) return arc([from - 23, 166], [from - (j ? 49 : 47), 166], 0);
+          const a = Math.PI * k;
+          return arc([from + 23 * Math.cos(a), 166 - 30 * Math.sin(a)], [from + 50 * Math.cos(a), 166 - 62 * Math.sin(a)], 0);
+        }),
+        LIST.slice(0, 4).map((v, j) => cell(at(j), 166, v, { w: 44, h: 50, z: 21, c: turned(j) ? 'mint' : j === i ? 'hot' : 'lav' })),
+        !over && mark(at(i), 198, 'now'),
+        !over && i < 3 && part > 0.06 && mark(at(i + 1), 198, 'saved'),
+        !over && i > 0 && mark(at(i - 1), 198, 'before'),
+        !over &&
+          txt(180, 60, part < 0.38 ? (i < 3 ? '1. Save the next one' : '1. Nothing left to save') : part < 0.8 ? '2. Turn the link' : '3. Move on', 20, ALERT),
+        s > 9.6 && tag(s, 9.6, 180, 60, '4 is the new first item', 19),
+        s > 9.6 && fade(s, 9.6, 180, 290, 'One walk, no second list', 17),
+      );
+    },
+  ],
+  [
+    'Links both ways',
+    10.5,
+    `With links both ways, an item knows both neighbours and can leave at once. An ${term('arrays-lists-lru', 'LRU cache')} moves each used item to the front like this.`,
+    (s) => {
+      const at = (i: number) => 38 + i * 71;
+      const Y = 196;
+      const [u, w] = follow(
+        s,
+        [1.6, 2.6, 4.4, 5.4, 6.2],
+        [
+          [at(3), Y],
+          [at(3), 92],
+          [at(3), 92],
+          [at(0), 92],
+          [at(0), Y],
+        ],
+      );
+      const two = (a: number, b: number, k = 1) =>
+        k > 0 && arc([a + 22, Y - 10], [b - 23, Y - 10], 0, { color: '#8d76c4', k }) + arc([b - 22, Y + 10], [a + 23, Y + 10], 0, { color: '#d9578f', k });
+      const box = (x: number, y: number, v: number, c: string) => cell(x, y, v, { w: 42, h: 56, z: 22, c });
+      const front = s < 6.4 ? 1 : 0;
+      return J(
+        two(at(1), at(2)),
+        s < 1.6 && two(at(2), at(3)),
+        s < 1.6 && two(at(3), at(4)),
+        two(at(2), at(4), clamp((s - 2.8) / 0.9)),
+        two(at(0), at(1), clamp((s - 6.4) / 0.7)),
+        box(at(1), Y, 7, 'lav'),
+        box(at(2), Y, 3, 'lav'),
+        box(at(4), Y, 4, 'lav'),
+        box(u, w, 9, s > 0.4 ? 'hot' : 'lav'),
+        during(s, 0.4, 1.5, txt(at(3), 146, '9 is used', 17, ALERT)),
+        mark(at(front), 234, 'newest'),
+        mark(at(4), 234, 'oldest'),
+        fade(s, 3, at(3), 168, 'joined', 15, ALERT),
+        s > 7.6 && tag(s, 7.6, 180, 322, 'No search: O(1)', 20),
+      );
+    },
+    'caching-deep',
+  ],
+  [
     'Recap',
     9,
     'In an interview, start with an array. Choose links when you already hold the spot and change the list there often.',
@@ -164,8 +312,9 @@ const SCENES: Scene[] = [
       ['Read item i', 'array O(1), list O(n)'],
       ['Add at front', 'array O(n), list O(1)'],
       ['Add at end', 'array O(1) on average'],
-      ['Find a value', 'both O(n) if not sorted'],
-      ['List trap', 'save next before you cut'],
+      ['Walk over all', 'array wins: memory blocks'],
+      ['List trap', 'save next before you turn'],
+      ['List in real life', 'LRU cache + hash table'],
     ]),
   ],
 ];
@@ -183,6 +332,16 @@ export const page: Page = {
   words: {
     'arrays-lists-array': ['Array', 'Items of the same size, stored next to each other. Python’s list and Java’s ArrayList are arrays that can grow.'],
     'arrays-lists-list': ['Linked list', 'A chain of separate items. Each item holds a value and the address of the next item.'],
+    'arrays-lists-amortised': [
+      'O(1) on average',
+      'Also called amortised O(1). A rare slow add is paid for by the many quick adds before it. Any single add can still be slow.',
+      'big-o',
+    ],
+    'arrays-lists-lru': [
+      'LRU cache',
+      'It keeps the items used last, and throws out the one unused for the longest time. A hash table finds the item, a two-way list keeps the order.',
+      'caching-deep',
+    ],
     'arrays-lists-pointer': ['Pointer', 'A stored memory address. Following it takes you to the thing it points at.'],
   },
   questions: [
@@ -193,6 +352,15 @@ export const page: Page = {
         'Save next first. Then point current back to previous.',
         'Move all three one step, until current is empty.',
         'O(n) time, O(1) extra memory. The new first item is previous.',
+      ],
+    ],
+    [
+      'Design an LRU cache where get and put are both O(1).',
+      [
+        'A hash table takes you from the key to its item in the list.',
+        'A list with links both ways keeps the order of use. On each get, unlink the item and put it at the front.',
+        'When it is full, remove the last item, and its key from the table too.',
+        'With links in one direction you would have to search for the item before it: O(n).',
       ],
     ],
     [

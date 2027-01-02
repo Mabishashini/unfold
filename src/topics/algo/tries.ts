@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
 import { mix, recap, tag, txt, type Point, type Scene } from '../../draw';
-import { dot, fade, grow, J, node, range } from '../../stories/kit';
+import { ALERT, dot, fade, grow, J, node, range } from '../../stories/kit';
 import { ball, cell, during, follow, move } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -36,6 +36,22 @@ const trie = ({ show = () => true, c = () => 'lav', o = () => 1, on = () => fals
   );
 /** A real hash function, FNV-1a, with 11 slots. */
 const slot = (w: string) => [...w].reduce((h, l) => Math.imul(h ^ l.charCodeAt(0), 16777619) >>> 0, 2166136261) % 11;
+
+/** Each word with how often people pick it. A node keeps the best two below it. */
+const PICKS: Record<string, number> = { car: 90, card: 60, care: 40, cat: 75 };
+const SPOT: Record<string, Point> = { ca: [180, 56], car: [122, 168], cat: [284, 168], card: [66, 282], care: [196, 282] };
+const best = (k: string) =>
+  Object.keys(PICKS)
+    .filter((w) => w.startsWith(k))
+    .sort((a, b) => PICKS[b] - PICKS[a])
+    .slice(0, 2);
+/** A few words, drawn large, for taking some of them out. */
+const LARGE: Record<string, Point> = { '': [180, 26], c: [180, 88], ca: [180, 156], car: [106, 226], cat: [254, 226], card: [50, 302], care: [162, 302] };
+
+/** Routes in a router, written in bits: the port for each beginning. */
+const ROUTES: Record<string, string> = { '0': 'C', '10': 'A', '1011': 'B' };
+const BITS: Record<string, Point> = { '': [214, 34], '0': [146, 98], '1': [282, 98], '10': [226, 164], '101': [282, 230], '1011': [226, 296] };
+const ADDRESS = '10110010';
 
 const SCENES: Scene[] = [
   [
@@ -133,9 +149,43 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Best words first',
+    12,
+    'Thousands of words may start with “ca”. So each node keeps the most picked words below it. Now one read gives the answer.',
+    (s) => {
+      // The leaves are ready first. Then each node takes the best two from below.
+      const ready: Record<string, number> = { card: 0.5, care: 0.8, cat: 1.1, car: 4, ca: 7.4 };
+      const up = (t: number, from: string, to: string, word: string) =>
+        s > t &&
+        s < t + 1.2 &&
+        fly(true, node(...move(s, t, t + 1.2, SPOT[from], [SPOT[to][0], SPOT[to][1] + 26]), `${word} ${PICKS[word]}`, { c: 'butter', w: 84, h: 32, z: 16 }));
+      return J(
+        ['car', 'cat', 'card', 'care'].map((k) => line(SPOT[k.slice(0, -1)], SPOT[k], false, 1, 30)),
+        up(2.6, 'card', 'car', 'card'),
+        up(2.6, 'care', 'car', 'care'),
+        up(5.8, 'car', 'ca', 'car'),
+        up(5.8, 'car', 'ca', 'card'),
+        up(6, 'cat', 'ca', 'cat'),
+        Object.keys(SPOT).map((k) => {
+          const on = s > ready[k];
+          const leaf = k !== 'ca' && k !== 'car';
+          return node(...SPOT[k], k, {
+            w: k === 'ca' || k === 'car' ? 126 : 100,
+            h: 60,
+            z: 19,
+            c: k === 'ca' && s > 9.2 ? 'mint' : on && !leaf ? 'hot' : 'lav',
+            sub: !on ? '' : leaf ? `${PICKS[k]} picks` : `best: ${best(k).join(', ')}`,
+          });
+        }),
+        s > 1.4 && s < 4 && fade(s, 1.4, 122, 124, '90 picks', 15),
+        s > 9.2 && tag(s, 9.2, 180, 336, '“ca” gives car, cat in 1 read', 18),
+      );
+    },
+  ],
+  [
     'Why not a hash table?',
     11,
-    `A ${term('tries-hash', 'hash table')} finds a full word just as fast. But similar words land in unrelated slots. To find “ca...”, you must check them all.`,
+    `A ${term('tries-hash', 'hash table')} finds a full word just as fast. But similar words land in unrelated slots, so “ca...” means checking them all.`,
     (s) => {
       const Y = (i: number) => 26 + i * 30.5;
       const at = Math.floor((s - 5.2) / 0.3);
@@ -159,7 +209,7 @@ const SCENES: Scene[] = [
   [
     'The price',
     11,
-    'The time to find a word depends on its length, not on how many words there are. The price is memory: 26 slots per node, mostly empty.',
+    'Finding a word takes one step per letter, however many words there are. The price: 26 slots per node, 208 bytes, mostly empty.',
     (s) => {
       const spot = (i: number): Point => [48 + (i % 7) * 44, 104 + Math.floor(i / 7) * 46];
       const k = grow(s, 5.6, 6.8);
@@ -177,22 +227,117 @@ const SCENES: Scene[] = [
               : k < 1 && cell(...p, String.fromCharCode(97 + i), { c: 'card', o: (s > 2.5 ? 0.4 : 1) * (1 - k) }))
           );
         }),
-        during(s, 2.8, 5.5, txt(180, 306, '2 used, 24 empty', 20)),
+        during(s, 2.8, 5.5, txt(180, 306, '26 × 8 bytes, 2 slots used', 20)),
         s > 7 && tag(s, 7, 180, 272, 'Keep only the used ones', 19),
         fade(s, 7.8, 180, 320, 'a small map in each node', 17),
       );
     },
   ],
   [
+    'Take a word out',
+    13,
+    'Delete “care”: remove its mark, then the nodes nobody needs. Delete “car”: remove only the mark, because “card” still passes through.',
+    (s) => {
+      const gone = grow(s, 3.6, 4.4);
+      const marks = ['car', 'cat', 'card', 'care'].filter((k) => !(k === 'care' && s > 3) && !(k === 'car' && s > 9));
+      const path = s < 5.4 ? ['', 'c', 'ca', 'car', 'care'] : ['', 'c', 'ca', 'car'];
+      const start = s < 5.4 ? 0.5 : 6.4;
+      const on = (k: string) => path.includes(k) && s > start + path.indexOf(k) * 0.6 && !(s > 4.4 && s < 6.4) && s < 10.4;
+      return J(
+        Object.keys(LARGE).map(
+          (k) =>
+            k !== '' && !(k === 'care' && gone === 1) && line(LARGE[k.slice(0, -1)], LARGE[k], on(k), k === 'care' ? 1 - gone : 1, 24, k.length > 1 ? 24 : 12),
+        ),
+        Object.keys(LARGE).map((k) => {
+          if (k === 'care' && gone === 1) return '';
+          const [x, y] = LARGE[k];
+          return ball(x, y, k.slice(-1), {
+            r: k ? 24 : 12,
+            z: 20,
+            c: marks.includes(k) ? 'butter' : on(k) ? 'hot' : 'lav',
+            ring: marks.includes(k),
+            o: k === 'care' ? 1 - gone : 1,
+          });
+        }),
+        during(s, 0.3, 5.6, txt(64, 60, 'delete “care”', 18)),
+        during(s, 6, 99, txt(64, 60, 'delete “car”', 18)),
+        during(s, 3.1, 5.6, txt(270, 308, 'not needed: gone', 16, ALERT)),
+        during(s, 9.1, 99, txt(262, 308, 'mark gone, node stays', 16, ALERT)),
+      );
+    },
+  ],
+  [
+    'Join the chains',
+    9,
+    `“cat” and “caterpillar” make a long chain with no branches. A ${term('tries-radix', 'radix tree')} joins each chain into one node. Redis uses one for its streams.`,
+    (s) => {
+      const word = 'caterpillar';
+      const k = grow(s, 4.2, 5.8);
+      const p = (i: number): Point => (i < 6 ? [40 + i * 56, 100] : [320 - (i - 6) * 56, 186]);
+      const to = (i: number): Point => (i < 3 ? [70 + i * 16, 143] : [200 + (i - 3) * 13, 143]);
+      const at = (i: number): Point => [mix(p(i)[0], to(i)[0], k), mix(p(i)[1], to(i)[1], k)];
+      const shown = Math.floor((s - 0.3) / 0.26);
+      return J(
+        k === 0 && range(10).map((i) => i < shown && line(p(i), p(i + 1), false, 1, 22)),
+        k === 1 && line([118, 143], [184, 143], false, 1, 0),
+        k === 1 && node(86, 143, 'cat', { c: 'butter', w: 88, h: 58, z: 24 }),
+        k === 1 && node(252, 143, 'erpillar', { c: 'butter', w: 148, h: 58, z: 24 }),
+        k < 1 &&
+          [...word].map((l, i) => {
+            const end = i === 2 || i === 10;
+            return i <= shown && fly(k > 0, ball(...at(i), l, { r: 22, z: mix(19, 24, k), c: end ? 'butter' : 'lav', ring: end && k === 0 }));
+          }),
+        during(s, 3.3, 4.4, txt(180, 268, '11 nodes', 24)),
+        s > 6 && tag(s, 6, 180, 268, '2 nodes, same letters', 21),
+      );
+    },
+  ],
+  [
+    'Inside a router',
+    10,
+    'Routers use this to send data on. Walk down the bits of the address and remember the last mark you passed. The longest match wins.',
+    (s) => {
+      const T = 1.6;
+      const i = Math.max(0, Math.min(5, Math.floor((s - 0.6) / T) + 1));
+      const here = ADDRESS.slice(0, Math.min(4, i));
+      const on = (k: string) => i > 0 && here.startsWith(k);
+      const last = Object.keys(ROUTES)
+        .filter((k) => on(k))
+        .at(-1);
+      const end = s > 0.6 + 4 * T;
+      return J(
+        txt(54, 24, 'address', 16),
+        [...ADDRESS].map((b, j) =>
+          cell(54, 52 + j * 36, b, { w: 44, h: 33, z: 18, c: j < Math.min(4, i) ? (j === i - 1 && !end ? 'hot' : 'mint') : j === 4 && end ? 'alarm' : 'card' }),
+        ),
+        Object.keys(BITS).map((k) => k !== '' && line(BITS[k.slice(0, -1)], BITS[k], on(k), 1, 23, k.length > 1 ? 23 : 12)),
+        Object.keys(BITS).map((k) =>
+          ball(...BITS[k], k.slice(-1), { r: k ? 23 : 12, z: 19, c: k !== '' && on(k) ? (k in ROUTES ? 'butter' : 'hot') : 'lav', ring: k in ROUTES }),
+        ),
+        Object.entries(ROUTES).map(([k, port]) =>
+          txt(BITS[k][0] + (k === '0' ? 0 : -56), BITS[k][1] + (k === '0' ? 44 : 6), `port ${port}`, 16, on(k) ? ALERT : ''),
+        ),
+        txt(
+          212,
+          350,
+          last === undefined ? 'ring = a route ends here' : end ? 'no way on, so port B' : `best so far: port ${ROUTES[last]}`,
+          18,
+          end ? ALERT : '',
+        ),
+      );
+    },
+    'ip',
+  ],
+  [
     'Recap',
     10,
-    'In an interview, think of a trie when many words share beginnings: suggestions, spell check, or a word search on a board.',
+    'In an interview, hear “starts with” or “many words on a board” and think of a trie. Then offer the memory fix before they ask.',
     recap([
-      ['A path', 'spells a beginning'],
-      ['A mark', 'says a word ends here'],
+      ['Say first', 'one path per beginning'],
       ['Find or add', 'O(length of the word)'],
-      ['All with “ca”', 'walk, then read below'],
-      ['Memory', 'up to one node a letter'],
+      ['Top 5 fast', 'keep the best in each node'],
+      ['Common bug', 'no mark at the word end'],
+      ['Memory fix', 'small maps, joined chains'],
       ['Whole words only', 'a hash set is simpler'],
     ]),
   ],
@@ -209,6 +354,11 @@ export const page: Page = {
     ],
   },
   words: {
+    'tries-radix': [
+      'Radix tree',
+      'A trie in which every chain without branches is one node holding several letters. Adding a word may have to split a node in two.',
+    ],
+
     'tries-trie': [
       'Trie',
       'Usually said “try”. A tree where each step adds one letter. Also called a prefix tree, because a prefix is the beginning of a word.',
@@ -220,6 +370,25 @@ export const page: Page = {
     ],
   },
   questions: [
+    [
+      'Why not keep the words in a sorted list and use binary search?',
+      [
+        'It works: all words with one beginning sit side by side.',
+        'Finding the first one takes O(L × log n) letter checks. A trie takes O(L), where L is the length.',
+        'The list uses less memory and is fast to read, so it is good when words rarely change.',
+        'Adding a word in the middle of the list means moving all the later ones. A trie only adds a few nodes.',
+      ],
+    ],
+    [
+      'Find all words from a list on a board of letters. Why is a trie better than one search per word?',
+      [
+        'Put all the words in one trie, then walk the board and the trie together.',
+        'If the letters so far are no beginning of any word, stop at once.',
+        'Words that share a beginning share that part of the walk.',
+        'When a word is found, remove its mark, so that it is not reported twice.',
+      ],
+    ],
+
     [
       'Design search suggestions that show the 5 most popular words. How does a trie help?',
       [

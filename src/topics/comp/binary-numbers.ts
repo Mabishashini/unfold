@@ -1,7 +1,7 @@
 import { term } from '../../content/terms';
 import { clamp, mix, recap, seg, txt, type Scene } from '../../draw';
-import { bar, fade, grow, J, left, node, range } from '../../stories/kit';
-import { cell, during, shape, spotX } from '../../stories/shapes';
+import { ALERT, bar, dot, fade, grow, J, left, node, range } from '../../stories/kit';
+import { arc, ball, cell, during, move, shape, spotX } from '../../stories/shapes';
 import type { Page } from '..';
 
 const PLACES = [128, 64, 32, 16, 8, 4, 2, 1];
@@ -24,11 +24,18 @@ const volts = (t: number) => {
   return y + Math.sin(t * 23) * 7 + Math.sin(t * 41 + 1) * 6;
 };
 
+/** Eight places with room on the left, where a ninth would be. */
+const spot = (i: number) => 74 + i * 36;
+/** The steps from 0 to -5: first the minus place, then every other place that holds a 1. */
+const HOPS = [0, -128, -64, -32, -16, -8, -6, -5];
+/** One tenth, built from the places after the point. */
+const TENTH = [0, 0, 0, 1, 1, 0, 0, 1];
+
 const SCENES: Scene[] = [
   [
     'High or low',
     9,
-    `A wire in a chip carries a high or a low voltage. Call them 1 and 0. Each one is a ${term('binary-numbers-bit', 'bit')}.`,
+    `A wire in a chip carries a high or a low voltage: a 1 or a 0. That is one ${term('binary-numbers-bit', 'bit')}. With two levels, small noise changes nothing.`,
     (s) => {
       const t = seg(s, 0.3, 6.5) * 8;
       return J(
@@ -114,6 +121,114 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Overflow',
+    10.5,
+    `This byte holds 255. Add 1, and the carry runs left through every place. There is no ninth place, so it is lost. This is ${term('binary-numbers-overflow', 'overflow')}.`,
+    (s) => {
+      const k = Math.max(0, (s - 1.6) / 0.5);
+      const done = Math.floor(k);
+      const fall = grow(s, 5.8, 7);
+      return J(
+        fade(s, 0.1, spot(7), 56, 'add 1', 16),
+        `<rect x="18" y="125" width="32" height="50" rx="10" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/>`,
+        range(8).map((i) => cell(spot(i), 150, 7 - i < done ? 0 : 1, { w: 32, h: 50, z: 20, c: 7 - i < done ? 'card' : 'hot', ring: k > 0 && 7 - i === done })),
+        fall < 1 && ball(k >= 8 ? 34 : spot(7) - k * 36.5, 94 + fall * 150, '1', { c: 'butter', r: 15, o: 1 - fall * 0.8 }),
+        txt(200, 262, done >= 8 ? '0' : '255', 54),
+        fade(s, 7, 200, 312, '255 + 1 = 0 in one byte', 17, ALERT),
+      );
+    },
+  ],
+  [
+    'Below zero',
+    11.5,
+    `For numbers that can be negative, the first place counts as minus 128. The other places add to it. This is ${term('binary-numbers-twos', 'two’s complement')}.`,
+    (s) => {
+      const on = [0, 1, 2, 3, 4, 6, 7];
+      const k = Math.max(0, (s - 0.5) / 1.1);
+      const n = Math.min(7, Math.floor(k));
+      const q = n < 7 ? clamp((k - n) / 0.7) : 1;
+      const X = (v: number) => 180 + v * 1.25;
+      const now = n < 7 && q > 0 ? n : -1;
+      const a = X(HOPS[n]);
+      const b = X(HOPS[Math.min(7, n + 1)]);
+      const at = q >= 1 ? HOPS[Math.min(7, n + 1)] : HOPS[n];
+      return J(
+        PLACES.map((v, i) =>
+          J(
+            txt(col(i), 46, i ? String(v) : '−128', 15, i ? '' : ALERT),
+            cell(col(i), 86, i === 5 ? 0 : 1, {
+              w: 34,
+              h: 48,
+              z: 19,
+              c: i === 5 ? 'card' : i ? (on.indexOf(i) <= n ? 'hot' : 'peach') : 'alarm',
+              ring: now >= 0 && on[now] === i,
+            }),
+          ),
+        ),
+        shape(`M${X(-128)} 222H${X(127)}`, 'none', { line: 'line', w: 3 }),
+        [-128, -64, 0, 64, 127].map((v) =>
+          J(shape(`M${X(v)} 215V229`, 'none', { line: 'line', w: 2 }), txt(v === -128 ? 30 : X(v), 254, String(v).replace('-', '−'), 14)),
+        ),
+        now >= 0 && Math.abs(a - b) > 6 && arc([a, 214], [b, 214], n ? -Math.min(44, Math.abs(a - b) * 0.55) : 70, { k: q }),
+        dot(mix(a, b, n < 7 ? grow(q, 0, 1) : 1), 222, 9, '#d9578f'),
+        txt(180, 320, String(at).replace('-', '−'), 42),
+      );
+    },
+  ],
+  [
+    'Why this trick',
+    11,
+    'Add 5 and −5 like plain numbers. Every place becomes 0, and the last carry drops off. So one adder handles both signs.',
+    (s) => {
+      const k = Math.max(0, (s - 1) / 0.8);
+      const done = Math.min(8, Math.floor(k));
+      const rows = ['00000101', '11111011'];
+      const fall = grow(s, 7.5, 8.5);
+      const step = Math.min(8, done + grow(k - done, 0.55, 1));
+      return J(
+        left(14, 99, '5', 20),
+        left(14, 161, '−5', 20),
+        txt(28, 128, '+', 20),
+        rows.flatMap((r, j) =>
+          [...r].map((b, i) => cell(spot(i) + 4, 92 + j * 62, b, { w: 32, h: 48, z: 19, c: b === '1' ? 'hot' : 'card', ring: k > 0 && 7 - i === done })),
+        ),
+        shape('M60 194H350', 'none', { line: 'line', w: 3 }),
+        range(8).map((i) => 7 - i < done && cell(spot(i) + 4, 236, 0, { w: 32, h: 48, z: 19, c: 'mint' })),
+        k > 0.5 && fall < 1 && ball(Math.max(36, spot(7) + 4 - step * 36.5), 44 + fall * 60, '1', { c: 'butter', r: 14, o: 1 - fall }),
+        k > 0.5 && s < 7.5 && left(14, 24, 'carry', 15),
+        fade(s, 7.9, 204, 312, '5 + (−5) = 0', 24),
+      );
+    },
+    'cpu',
+  ],
+  [
+    'After the point',
+    12,
+    `Places after the point are halves, quarters, eighths. They can come close to 0.1, but never reach it. So 0.1 + 0.2 is ${term('binary-numbers-float', 'slightly off')}.`,
+    (s) => {
+      const n = Math.min(8, Math.floor((s - 0.4) / 0.85) + 1);
+      const sum = TENTH.reduce((t, b, i) => t + (i < n && b ? 2 ** -(i + 1) : 0), 0);
+      const X = (v: number) => 24 + v * 2500;
+      const last = TENTH.reduce((t, b, i) => t + (i < n - 1 && b ? 2 ** -(i + 1) : 0), 0);
+      const w = mix(last, sum, n < 1 ? 0 : clamp((s - 0.4 - (n - 1) * 0.85) / 0.5));
+      return J(
+        TENTH.map((b, i) =>
+          J(
+            txt(col(i), 42, `1/${2 ** (i + 1)}`, 13.5),
+            cell(col(i), 80, i < n ? b : '', { w: 35, h: 46, z: 19, c: i < n && b ? 'hot' : 'card', ring: i === n - 1 && s < 7.2 }),
+          ),
+        ),
+        bar(24, 170, 312, 44, 'card'),
+        bar(24, 170, w * 2500, 44, 'hot'),
+        shape(`M${X(0.1)} 156V228`, 'none', { line: '#a83a74', w: 3 }),
+        txt(X(0.1), 146, '0.1', 18),
+        txt(180, 262, `so far ${sum}`, 20),
+        fade(s, 8, 180, 306, '0.1 + 0.2 gives', 16),
+        fade(s, 8, 180, 334, '0.30000000000000004', 20, ALERT),
+      );
+    },
+  ],
+  [
     'Letters',
     10.5,
     `A letter is stored as an agreed number. In ${term('binary-numbers-utf8', 'UTF-8')}, the most common text format, a capital A is 65.`,
@@ -135,45 +250,41 @@ const SCENES: Scene[] = [
       ),
   ],
   [
-    'Colours',
-    9.5,
-    'A dot on a screen is often three bytes: how much red, green and blue light. That gives about 16.7 million colours.',
+    'Bits as switches',
+    11.5,
+    `Linux keeps read, write and run as three bits, so 5 means 101. To test one of them, ${term('binary-numbers-and', 'AND')} keeps a 1 only where both rows have 1.`,
     (s) => {
-      const stops = [
-        [0, 0, 0],
-        [247, 168, 200],
-        [70, 160, 220],
-      ];
-      const [a, b] = s < 3.8 ? [0, 1] : [1, 2];
-      const k = s < 3.8 ? grow(s, 0.3, 2) : grow(s, 3.8, 5.6);
-      const rgb = range(3).map((i) => Math.round(mix(stops[a][i], stops[b][i], k)));
+      const file = [1, 0, 1];
+      const second = s > 5.6;
+      const a = second ? 5.6 : 0.8;
+      const ask = second ? [0, 1, 0] : [1, 0, 0];
+      const X = (i: number) => 140 + i * 82;
+      const y = move(s, a, a + 0.9, [0, 330], [0, 186])[1];
+      const scan = Math.floor((s - a - 1.2) / 0.5);
+      const over = s > a + 2.9;
       return J(
-        `<rect x="20" y="60" width="130" height="240" rx="26" fill="rgb(${rgb})"/>`,
-        rgb.map((v, i) => {
-          const y = 84 + i * 82;
-          const c = ['#e5484d', '#4caf72', '#4a86e8'][i];
-          return J(
-            left(176, y, ['Red', 'Green', 'Blue'][i], 17),
-            `<text x="342" y="${y}" text-anchor="end" style="font-size:19px;font-weight:600">${v}</text>`,
-            `<rect x="176" y="${y + 12}" width="166" height="24" rx="12" fill="var(--card)"/>`,
-            `<rect x="176" y="${y + 12}" width="${Math.max(24, (166 * v) / 255).toFixed(1)}" height="24" rx="12" fill="${c}" opacity="${v ? 1 : 0.3}"/>`,
-          );
-        }),
-        fade(s, 6.2, 180, 340, 'Only the three numbers changed', 16),
+        ['read', 'write', 'run'].map((t, i) => J(txt(X(i), 30, t, 16), toggle(X(i), 76, file[i]), txt(X(i), 134, String(file[i]), 20))),
+        left(14, 82, 'File: 5', 17),
+        left(14, 192, second ? 'Write?' : 'Read?', 17),
+        s > a && ask.map((b, i) => cell(X(i), y, b, { w: 58, h: 46, z: 20, c: b ? 'butter' : 'card', ring: scan === i })),
+        shape('M104 222H344', 'none', { line: 'line', w: 3 }),
+        left(14, 262, 'AND', 17),
+        range(3).map((i) => scan >= i && cell(X(i), 256, file[i] & ask[i], { w: 58, h: 46, z: 20, c: file[i] & ask[i] ? 'mint' : 'card' })),
+        over && fade(s, a + 2.9, 222, 324, second ? 'all 0: not allowed' : 'not 0: allowed', 20),
       );
     },
   ],
   [
     'Recap',
-    8,
-    'The bits do not say what they mean. The program decides whether 01000001 is 65, the letter A or part of a colour.',
+    8.5,
+    'In an interview, ask how big the numbers can get. A signed 32-bit number stops at 2,147,483,647. Above that, use 64 bits.',
     recap([
-      ['Bit', '0 or 1'],
-      ['Byte', '8 bits, 0 to 255'],
-      ['Next place', 'worth twice as much'],
-      ['One more bit', 'twice the patterns'],
       ['n bits', '2ⁿ patterns'],
-      ['Letter or colour', 'an agreed number'],
+      ['Overflow', 'no place for the carry'],
+      ['Negative', 'first place is minus'],
+      ['0.1', 'only the nearest value'],
+      ['Money', 'count whole paise'],
+      ['x AND 1', 'tells odd from even'],
     ]),
   ],
 ];
@@ -196,6 +307,22 @@ export const page: Page = {
     ],
     'binary-numbers-byte': ['Byte', 'Eight bits together. Most computers give every byte in memory its own address.', 'memory-disk'],
     'binary-numbers-utf8': ['UTF-8', 'A way to store any writing system. English letters take 1 byte, Tamil and Hindi letters take 3, and most emoji take 4.'],
+    'binary-numbers-overflow': [
+      'Overflow',
+      'A result that needs more places than there are. Many older systems count seconds since 1970 in 32 bits. That count overflows in January 2038.',
+    ],
+    'binary-numbers-twos': [
+      'Two’s complement',
+      'The usual way to store whole numbers with a sign. To change the sign, flip every bit and add 1. One byte then covers −128 to 127.',
+    ],
+    'binary-numbers-float': [
+      'Floating point',
+      'The common format for numbers with a fraction. It keeps a fixed number of bits, so it stores the nearest value it can. For money, count whole paise or use a decimal type.',
+    ],
+    'binary-numbers-and': [
+      'AND, OR, XOR',
+      'They work on two numbers, place by place. AND gives 1 if both are 1. OR gives 1 if at least one is. XOR gives 1 if they differ.',
+    ],
   },
   questions: [
     [
@@ -208,12 +335,12 @@ export const page: Page = {
       ],
     ],
     [
-      'How does a computer store negative numbers?',
+      'In binary search, why can (low + high) / 2 fail on a very large array?',
       [
-        'Almost always as two’s complement: the highest place counts as negative.',
-        'In one byte that place is -128, so the range is -128 to 127.',
-        'To change the sign, flip every bit and add 1.',
-        'The gain: the same adding circuit works for positive and negative numbers.',
+        'With signed 32-bit numbers, low + high can pass 2,147,483,647.',
+        'The sum overflows, often to a negative number, and the index is wrong.',
+        'Write low + (high - low) / 2 instead. It gives the same middle and never leaves the range.',
+        'Java’s own library had this bug for years.',
       ],
     ],
     [
@@ -223,6 +350,24 @@ export const page: Page = {
         'One tenth cannot be made from a limited number of those, just as 1/3 never ends in decimal.',
         'So the computer stores the nearest value, and tiny errors add up.',
         'For money, store whole paise, or use a decimal type.',
+      ],
+    ],
+    [
+      'How do you check, without a loop, that a positive number is a power of two?',
+      [
+        'A power of two has exactly one 1, such as 1000.',
+        'Subtracting 1 turns it into 0111, so the two share no 1.',
+        'So n AND (n - 1) is 0 only for a power of two.',
+        'In general, n AND (n - 1) removes the lowest 1. Repeat it to count the 1s.',
+      ],
+    ],
+    [
+      'Every number in a list appears twice, except one. Find it with almost no extra memory.',
+      [
+        'XOR all the numbers together.',
+        'A number XOR itself is 0, so each pair cancels, in any order.',
+        'What is left is the single number. One pass, one variable.',
+        'A hash set also works, but needs O(n) memory.',
       ],
     ],
   ],

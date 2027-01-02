@@ -37,4 +37,12 @@ export const CACHING_WORDS: [group: string, words: [word: string, meaning: strin
       ['Belady’s rule', 'Remove whatever is needed furthest in the future. Impossible to run live, but it shows the best possible score.'],
     ],
   ],
+  [
+    'More eviction rules',
+    [
+      ['FIFO', 'Removes whatever arrived first, even if it is still popular.'],
+      ['CLOCK', 'A cheap stand-in for LRU. Recently used entries carry a mark and get a second chance.'],
+      ['ARC', 'Keeps a recent part and a frequent part, and moves the border between them as traffic changes.'],
+    ],
+  ],
 ];

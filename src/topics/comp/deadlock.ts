@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
 import { clamp, recap, tag, txt, type Point, type Scene } from '../../draw';
-import { ALERT, bar, fade, grow, head, J, node, wire } from '../../stories/kit';
+import { ALERT, bar, fade, grow, head, J, left, node, range, wire } from '../../stories/kit';
 import { arc, axes, during, plot, shape } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -156,6 +156,31 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Why order works',
+    10.5,
+    'Why is no circle possible? Whoever holds lock 2 may only ask for a higher number. All arrows go up. A circle needs one going down.',
+    (s) => {
+      const at = (i: number): Point => [56 + i * 82, 262 - i * 62];
+      const up: [number, number, number][] = [
+        [0, 1, 0.5],
+        [1, 3, 2],
+        [2, 3, 3.5],
+      ];
+      const no = grow(s, 5.4, 6.8);
+      return J(
+        up.map(([a, b, t]) => {
+          const [p, q] = [at(a), at(b)];
+          return arc([p[0] - 6, p[1] - 26], [q[0] - (b - a === 1 ? 40 : 30), q[1] - (b - a === 1 ? 4 : 24)], b - a === 1 ? -22 : -56, { k: grow(s, t, t + 1) });
+        }),
+        arc([308, 102], [94, 278], -150, { k: no, color: '#8d76c4', dash: '7 7' }),
+        range(4).map((i) => J(node(at(i)[0], at(i)[1], `lock ${i + 1}`, { c: ['mint', 'lav', 'butter', 'peach'][i], w: 72, h: 44, z: 16 }))),
+        fade(s, 4.4, 92, 60, 'always up', 18),
+        s > 6.8 &&
+          during(s, 6.8, 99, J(shape('M237 236L261 260M261 236L237 260', 'none', { line: '#d9578f', w: 5 }), txt(262, 306, 'down: not allowed', 16, ALERT))),
+      );
+    },
+  ],
+  [
     'Fix 2: give up and retry',
     12,
     `Do not wait forever. After a ${term('deadlock-timeout', 'timeout')}, let go of what you hold, pause for a random time, and try again.`,
@@ -180,6 +205,141 @@ const SCENES: Scene[] = [
         fade(s, 6.2, 180, 334, 'A random pause makes a new clash unlikely', 16),
       );
     },
+  ],
+  [
+    'Why a random pause?',
+    11,
+    `If both pause for the same time, they clash again and again: busy, but stuck. That is a ${term('deadlock-livelock', 'livelock')}. Random pauses let one go first.`,
+    (s) => {
+      const k = clamp((s - 0.4) / 3.8);
+      const k2 = clamp((s - 5) / 3.8);
+      const row = (y: number, now: number, tries: [number, number, string][]) =>
+        J(
+          shape(`M62 ${y}H340`, 'none', { line: 'line', w: 2 }),
+          tries.map(([a, w, c]) => now > a && bar(62 + a * 278, y - 15, Math.min(w, now - a) * 278, 30, c)),
+        );
+      const half = (y: number, title: string, now: number, a: [number, number, string][], b: [number, number, string][]) =>
+        J(
+          bar(10, y, 340, 148, 'card', 0.6),
+          left(24, y + 28, title, 16),
+          left(24, y + 65, 'A', 16),
+          left(24, y + 113, 'B', 16),
+          row(y + 60, now, a),
+          row(y + 108, now, b),
+          now > 0 && now < 1 && shape(`M${62 + now * 278} ${y + 38}V${y + 132}`, 'none', { line: '#d9578f', w: 2.5 }),
+        );
+      const clash: [number, number, string][] = [0, 0.27, 0.54, 0.81].map((a) => [a, 0.14, 'alarm']);
+      return J(
+        half(14, 'Same pause', k, clash, clash),
+        k >= 1 && fade(s, 4.3, 262, 42, 'four clashes', 16, ALERT),
+        s > 4.8 &&
+          during(
+            s,
+            4.8,
+            99,
+            half(
+              184,
+              'Random pause',
+              k2,
+              [
+                [0, 0.14, 'alarm'],
+                [0.24, 0.26, 'mint'],
+              ],
+              [
+                [0, 0.14, 'alarm'],
+                [0.58, 0.26, 'mint'],
+              ],
+            ),
+          ),
+        k2 >= 1 && fade(s, 8.9, 262, 212, 'both done', 16),
+      );
+    },
+    'breaker',
+  ],
+  [
+    'One big lock?',
+    10.5,
+    'One lock for everything cannot deadlock. But four one-second payments with no shared account now take 4 seconds, not 1. With little traffic, that is fine.',
+    (s) => {
+      const t = clamp((s - 0.5) / 6.4) * 4;
+      const x = (v: number) => 30 + v * 74;
+      const cols = ['mint', 'lav', 'butter', 'peach'];
+      const part = (y: number, title: string, start: (i: number) => number) =>
+        J(
+          left(30, y - 10, title, 16),
+          bar(26, y, 304, 122, 'card', 0.6),
+          range(4).map((i) => {
+            const from = start(i);
+            return J(
+              t < from && shape(`M${x(0) + 4} ${y + 18 + i * 28}H${x(t)}`, 'none', { line: 'line', w: 2, more: 'stroke-dasharray="3 7"' }),
+              from > 0 && t >= from && shape(`M${x(0) + 4} ${y + 18 + i * 28}H${x(from) - 6}`, 'none', { line: 'line', w: 2, more: 'stroke-dasharray="3 7"' }),
+              t > from && bar(x(from), y + 7 + i * 28, Math.min(1, t - from) * 74 - 2, 22, cols[i]),
+            );
+          }),
+        );
+      return J(
+        part(34, 'One lock for all', (i) => i),
+        part(200, 'A lock for each account', () => 0),
+        t > 1 && fade(s, 2.2, 218, 266, 'all done after 1 second', 15),
+        range(5).map((i) => txt(x(i), 344, i === 4 ? '4 s' : `${i}`, 14)),
+        fade(s, 1.2, 236, 57, 'the others wait', 15),
+      );
+    },
+  ],
+  [
+    'No lock in sight',
+    13,
+    `Two requests share a ${term('deadlock-pool', 'pool')} of two database connections. Each holds one and needs a second. Nobody gets it. With one more, somebody can always finish.`,
+    (s) => {
+      const third = grow(s, 5.2, 6.2);
+      const one = s > 8.4;
+      const two = s > 10.6;
+      const R1: Point = [90, 66];
+      const R2: Point = [270, 66];
+      const slot = (x: number, c: string, n: number) => node(x, 226, `${n}`, { c, w: 76, h: 60, z: 22 });
+      const line = (a: number, p: Point, x: number, held: boolean) => {
+        const k = grow(s, a, a + 0.7);
+        const from: Point = [p[0] + (x === p[0] ? 0 : Math.sign(x - p[0]) * 24), 98];
+        const to: Point = [x + (x === p[0] ? 0 : Math.sign(p[0] - x) * 18), 192];
+        const now: Point = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k];
+        return (
+          k > 0.1 &&
+          J(
+            shape(`M${from}L${now}`, 'none', { line: held ? '#d9578f' : 'line', w: 3, more: held ? '' : 'stroke-dasharray="7 7"' }),
+            head(from, now, held ? '#d9578f' : '#8d76c4', 11),
+          )
+        );
+      };
+      const has = s > 6.8;
+      return J(
+        bar(20, 180, 320, 108, 'card', 0.7),
+        slot(90, s > 1.2 && !one ? 'mint' : 'butter', 1),
+        slot(270, s > 1.8 && !two ? 'lav' : 'butter', 2),
+        third > 0
+          ? `<g transform="translate(0 ${(1 - third) * 110})" opacity="${third}">${slot(180, has ? (one ? (s > 9.2 && !two ? 'lav' : 'butter') : 'mint') : 'butter', 3)}</g>`
+          : fade(s, 3, 180, 231, 'none left', 15, ALERT),
+        !one && line(0.5, R1, 90, true),
+        !two && line(1.1, R2, 270, true),
+        !one && line(2.6, R1, 180, has),
+        !two && line(3.2, R2, 180, s > 9.2),
+        node(90, 66, 'Request 1', {
+          c: 'mint',
+          w: 140,
+          h: 60,
+          z: 16,
+          sub: one ? 'done' : has ? 'has two' : s > 3 ? 'waits' : s > 1.2 ? 'has one' : 'needs two',
+        }),
+        node(270, 66, 'Request 2', {
+          c: 'lav',
+          w: 140,
+          h: 60,
+          z: 16,
+          sub: two ? 'done' : s > 9.2 ? 'has two' : s > 3.6 ? 'waits' : s > 1.8 ? 'has one' : 'needs two',
+        }),
+        txt(180, 312, third > 0.5 ? 'three connections' : 'two connections', 16),
+      );
+    },
+    'sql',
   ],
   [
     'What databases do',
@@ -224,14 +384,14 @@ const SCENES: Scene[] = [
   [
     'Recap',
     8,
-    'In an interview, first offer one order for all locks. Then add timeouts and retries as a safety net.',
+    'In an interview, offer one order for all locks and say why it works. Then add timeouts and retries as a safety net.',
     recap([
       ['Deadlock', 'a circle of waiting'],
-      ['The sign', 'stuck, but processor idle'],
-      ['Best fix', 'always lock in one order'],
-      ['Safety net', 'timeout, let go, retry'],
-      ['Databases', 'cancel one, you retry'],
-      ['Hold locks', 'briefly, few at a time'],
+      ['The sign', 'stuck, processor idle'],
+      ['Best fix', 'one order for all locks'],
+      ['Why it works', 'no arrow ever goes back'],
+      ['Safety net', 'timeout, random retry'],
+      ['Hidden ones', 'pools can deadlock too'],
     ]),
   ],
 ];
@@ -250,6 +410,12 @@ export const page: Page = {
     'deadlock-lock': ['Lock', 'Only one thread can hold it. Others that want it must wait. Here it protects the balance of an account.', 'race-conditions'],
     'deadlock-deadlock': ['Deadlock', 'A group where each one holds something and waits for something held by another in the group. It never ends by itself.'],
     'deadlock-timeout': ['Timeout', 'The longest time you agree to wait. In Java, tryLock can take one.', 'idem'],
+    'deadlock-livelock': ['Livelock', 'Threads keep reacting to each other and use the processor, but no work gets done. In a deadlock, they only sleep.'],
+    'deadlock-pool': [
+      'Connection pool',
+      'A fixed set of open database connections that requests borrow and give back, because opening a new one is slow.',
+      'sql',
+    ],
   },
   questions: [
     [
@@ -267,7 +433,7 @@ export const page: Page = {
       [
         'Take a thread dump. In Java, jstack shows each thread, its locks, and reports a deadlock it finds.',
         'Look for threads blocked on locks that each other hold.',
-        'Also check other causes: a full connection pool, or a slow service with no timeout.',
+        'Also check the connection pool. If each request needs two connections, a pool can deadlock: 10 requests need at least 10 × (2 − 1) + 1 = 11.',
         'A restart helps now. The real fix is the order of the locks.',
       ],
     ],
@@ -278,6 +444,15 @@ export const page: Page = {
         'Example: two threads both give up and retry at the same moment, again and again.',
         'Random pauses fix most of these.',
         'Starvation is different again: one thread never gets its turn while others do.',
+      ],
+    ],
+    [
+      'You cannot know in advance which locks you will need. How do you stay safe?',
+      [
+        'Ask for the extra lock with a timeout. If it fails, release everything and start again.',
+        'Or learn what you need first, release, then lock all of it in order and check that nothing changed.',
+        'Or use one bigger lock, and accept that more work has to wait.',
+        'In a database, keep transactions short, touch rows in the same order, and retry when yours is cancelled.',
       ],
     ],
   ],

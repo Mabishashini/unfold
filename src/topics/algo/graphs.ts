@@ -99,6 +99,47 @@ const walk = (i: number, path: number[]) => {
 };
 walk(0, []);
 
+/** A small map: 1 is land, 0 is water. */
+const MAP = ['110010', '010011', '000000', '011001', '001100'];
+const COLS = MAP[0].length;
+/** What the island count does: look at a square, or spread to one. `isle` is the number of the island. */
+type Visit = { at: number; isle: number; start: boolean };
+const VISITS: Visit[] = [];
+{
+  const isle: Record<number, number> = {};
+  let count = 0;
+  const land = (r: number, c: number) => MAP[r]?.[c] === '1';
+  for (let i = 0; i < MAP.length * COLS; i++) {
+    const [r, c] = [Math.floor(i / COLS), i % COLS];
+    if (!land(r, c) || isle[i]) {
+      VISITS.push({ at: i, isle: 0, start: false });
+      continue;
+    }
+    isle[i] = ++count;
+    VISITS.push({ at: i, isle: count, start: true });
+    const queue = [i];
+    while (queue.length) {
+      const q = queue.shift()!;
+      const [y, x] = [Math.floor(q / COLS), q % COLS];
+      for (const [v, u] of [
+        [y, x + 1],
+        [y + 1, x],
+        [y, x - 1],
+        [y - 1, x],
+      ]) {
+        const n = v * COLS + u;
+        if (!land(v, u) || isle[n]) continue;
+        isle[n] = count;
+        VISITS.push({ at: n, isle: count, start: false });
+        queue.push(n);
+      }
+    }
+  }
+}
+/** When each of those steps happens: looking is quick, spreading is slower. */
+const WHEN = VISITS.reduce<number[]>((t, v) => [...t, t.at(-1)! + (v.isle ? 0.42 : 0.13)], [0.5]);
+const ISLE = ['', 'mint', 'butter', 'hot', 'peach'];
+
 const SCENES: Scene[] = [
   [
     'A metro map',
@@ -340,7 +381,7 @@ const SCENES: Scene[] = [
   [
     'What each one holds',
     10,
-    `Both check every stop and track: ${term('graphs-cost', 'O(V + E)')}. Both keep a visited set. Besides that, BFS holds a whole wave in memory, but DFS only one path.`,
+    `Both look at every stop and track once: ${term('graphs-cost', 'O(V + E)')}. But BFS holds a whole wave in memory, while DFS holds only one path.`,
     (s) => {
       const row = Math.min(3, Math.max(0, Math.floor((s - 0.4) / 1.6)));
       const deep = DEEP[Math.max(0, Math.min(14, Math.floor((s - 0.4) / 0.45)))];
@@ -363,16 +404,71 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'A grid is a graph',
+    12,
+    'How many islands? Each square links to its four neighbours. At new land, count 1. Then BFS marks that whole island, so it counts only once.',
+    (s) => {
+      const n = WHEN.filter((t) => t <= s).length;
+      const done = VISITS.slice(0, n);
+      const now = done.at(-1);
+      const count = Math.max(0, ...done.map((v) => v.isle));
+      return J(
+        range(MAP.length * COLS).map((i) => {
+          const [r, c] = [Math.floor(i / COLS), i % COLS];
+          const isle = done.find((v) => v.at === i && v.isle)?.isle ?? 0;
+          const end = n >= VISITS.length;
+          return cell(50 + c * 52, 42 + r * 52, isle || '', {
+            w: 48,
+            h: 48,
+            z: 19,
+            c: isle ? ISLE[isle] : MAP[r][c] === '1' ? 'card' : '#a9cdf7',
+            ring: !end && now?.at === i,
+          });
+        }),
+        txt(180, 318, `${count} island${count === 1 ? '' : 's'}`, 24),
+        txt(180, 346, 'white = land not seen yet', 15),
+      );
+    },
+  ],
+  [
+    'Search from both ends',
+    12,
+    'Everyone has 100 friends, and Ravi is four steps from Asha. One search may check 100 million people. Two searches meet after two steps each.',
+    (s) => {
+      // Each step makes the fan wider. The number of people is written below it.
+      const fan = (x: number, y: number, way: number, k: number, steps: number, h: number, c: string) =>
+        k > 0 && `<path d="M${x} ${y}L${x + way * steps * 64 * k} ${y - h * k}V${y + h * k}Z" fill="var(--${c})"/>`;
+      const one = grow(s, 0.5, 3.3);
+      const two = grow(s, 5.8, 7.2);
+      const rows = (y: number) =>
+        J(
+          range(3).map((i) => `<path d="M${116 + i * 64} ${y - 62}V${y + 62}" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 5" opacity=".6"/>`),
+          ball(52, y, 'A', { r: 19, z: 17, c: 'card' }),
+          ball(308, y, 'R', { r: 19, z: 17, c: 'card' }),
+        );
+      return J(
+        fan(52, 76, 1, one, 4, 62, 'hot'),
+        rows(76),
+        during(s, 3.2, 99, txt(180, 166, 'about 100⁴ = 100,000,000', 18)),
+        fan(52, 250, 1, two, 2, 31, 'mint'),
+        fan(308, 250, -1, two, 2, 31, 'mint'),
+        rows(250),
+        s > 7.2 && `<path d="M180 219V281" stroke="#d9578f" stroke-width="4" stroke-linecap="round"/>`,
+        s > 7.5 && tag(s, 7.5, 180, 334, '2 × 100² = 20,000', 20),
+      );
+    },
+  ],
+  [
     'Recap',
     10,
-    'In an interview, hear “fewest steps” and say BFS. Say what the nodes and links are first. A grid or maze is a graph too.',
+    'In an interview, first say what the nodes and links are. Then say why: BFS for the fewest steps, DFS to follow a path to its end.',
     recap([
       ['Fewest steps', 'BFS, with a queue'],
-      ['Find a loop', 'DFS, with a stack'],
-      ['Explore it all', 'either one'],
-      ['Always', 'keep a visited set'],
+      ['Loops, order', 'DFS, with a stack'],
+      ['Mark as visited', 'when you add, not take'],
       ['Cost', 'O(V + E) time, O(V) space'],
-      ['Unequal links', 'use Dijkstra instead'],
+      ['Grid or maze', 'squares are the nodes'],
+      ['Unequal links', 'Dijkstra, not BFS'],
     ]),
   ],
 ];
@@ -407,6 +503,16 @@ export const page: Page = {
     'graphs-cost': ['O(V + E)', 'V is the number of nodes (vertices). E is the number of links (edges). The work grows with both added together.', 'big-o'],
   },
   questions: [
+    [
+      'You know both the start and the goal. How can you make BFS faster?',
+      [
+        'Run two searches, one from each end, and always grow the smaller wave.',
+        'Stop when a node of one wave was already seen by the other.',
+        'With b links per node and d steps, the work falls from about b^d to 2 × b^(d/2).',
+        'It needs a known goal, and links you can follow backwards.',
+      ],
+    ],
+
     [
       'How do you count the islands in a grid of land and water?',
       [

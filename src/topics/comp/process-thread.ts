@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
 import { clamp, mix, recap, txt, type Point, type Scene } from '../../draw';
-import { ALERT, asks, bar, dot, fade, grow, J, left, node, range, store, wire } from '../../stories/kit';
+import { ALERT, bar, dot, fade, grow, J, left, node, range, store, wire } from '../../stories/kit';
 import { cell, during, follow, move, shape } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -312,33 +312,90 @@ const SCENES: Scene[] = [
     'queue',
   ],
   [
-    'Which one?',
-    9,
-    'Ask two things. Does the work wait, or does it compute? And must one part survive when another crashes?',
-    (s) =>
-      J(
-        asks(s, [
-          ['Mostly waiting', 'threads or async'],
-          ['Heavy sums', 'one per core'],
-          ['Must not crash all', 'processes'],
-          ['Share a lot of data', 'threads'],
-        ])
-          .replace(/width="116"/g, 'width="132"')
-          .replace(/x="228"/g, 'x="220"'),
-        fade(s, 6, 180, 326, 'Async: one thread, many waits', 16),
-      ),
+    'How many threads?',
+    11.5,
+    `Each request needs 10 ms of work and 50 ms of waiting, so ${term('process-thread-size', 'six threads')} keep one core busy. Work that never waits needs one thread per core.`,
+    (s) => {
+      const t = clamp((s - 0.5) / 7.5) * 120;
+      const C = ['hot', 'butter', 'mint', 'peach', 'lav', 'sky'];
+      const X = (ms: number) => 40 + ms * 2.5;
+      const work = (ms: number, y: number, h: number, c: string) => t > ms && bar(X(ms) + 1, y, Math.min(10, t - ms) * 2.5 - 2, h, c);
+      return J(
+        left(16, 32, 'One core', 17),
+        `<text x="340" y="32" text-anchor="end" style="font-size:17px;font-weight:600">${t >= 60 ? 'always busy' : ''}</text>`,
+        bar(40, 44, 300, 40, 'card'),
+        range(12).map((i) => work(i * 10, 44, 40, C[i % 6])),
+        left(16, 116, 'Six threads', 17),
+        range(6).map((i) =>
+          J(
+            txt(24, 145 + i * 31, String(i + 1), 15),
+            bar(40, 128 + i * 31, 300, 25, 'card', 0.5),
+            [0, 60].map((f) => work(f + i * 10, 128 + i * 31, 25, C[i])),
+          ),
+        ),
+        fade(s, 5, 180, 342, '(10 + 50) ÷ 10 = 6', 20),
+      );
+    },
+    'scaling',
+  ],
+  [
+    'One thread, many waits',
+    12.5,
+    `Node.js runs your code on one thread that never waits. It starts a request, then takes the next ready one. But one long sum ${term('process-thread-loop', 'blocks everyone')}.`,
+    (s) => {
+      const L = (j: number): Point => [56, 84 + j * 46];
+      const M: Point = [180, 128];
+      const R = (j: number): Point => [304, 84 + j * 46];
+      const D = (j: number): Point => [86 + j * 62, 316];
+      // For each request: when it starts, and when its answer from the database is ready.
+      const jobs: [number, number, number][] = [
+        [0.5, 4.2, 4.3],
+        [1.3, 4.8, 5.1],
+        [2.1, 5.4, 5.9],
+        [2.9, 7.6, 99],
+      ];
+      const stuck = s > 7.2;
+      return J(
+        txt(56, 36, 'Ready', 16),
+        txt(180, 36, 'One thread', 16),
+        txt(304, 36, 'Waiting for', 15),
+        txt(304, 54, 'the database', 15),
+        bar(14, 60, 84, 232, 'card', 0.6),
+        bar(262, 60, 84, 232, 'butter', 0.5),
+        frame(132, 60, 96, 140, stuck ? 'alarm' : 'sky'),
+        strand(180, 156, 32, PINK, stuck ? 7.2 : s),
+        jobs.map(([a, ready, b], i) => {
+          const p =
+            s < a + 0.6
+              ? follow(s, [a, a + 0.3], [L(i), M])
+              : s < ready
+                ? move(s, a + 0.6, a + 0.9, M, R(i))
+                : b > 90
+                  ? move(s, ready, ready + 0.5, R(i), L(1))
+                  : s < b + 0.5
+                    ? move(s, b, b + 0.3, R(i), M)
+                    : move(s, b + 0.5, b + 0.8, M, D(i));
+          const done = b < 90 && s > b + 0.6;
+          return node(p[0], p[1], String(i + 1), { c: done ? 'mint' : 'hot', w: 50, h: 36, z: 17 });
+        }),
+        s > 5.6 && node(...(move(s, 6.9, 7.3, L(0), M) as [number, number]), '5', { c: 'lav', w: 50, h: 36, z: 17, o: grow(s, 5.6, 6) }),
+        fade(s, 7.4, 180, 222, 'long sum', 16, ALERT),
+        s > 4.8 && left(14, 322, 'Done', 15),
+        fade(s, 8.6, 180, 351, '4 is ready, but has to wait', 16),
+      );
+    },
   ],
   [
     'Recap',
     9,
-    'In an interview, start with memory: processes do not share it, threads do. Speed, safety and crashes all follow from that.',
+    'In an interview, start with memory: processes do not share it, threads do. Then ask whether the work waits or computes.',
     recap([
-      ['Process', 'own memory, strong wall'],
-      ['Thread', 'shared memory, own stack'],
+      ['Process', 'own memory, crashes alone'],
+      ['Thread', 'shared memory, needs locks'],
       ['Context switch', 'save one, load the next'],
-      ['Concurrent', 'in progress together'],
-      ['Parallel', 'running at the same time'],
-      ['Thread pool', 'few threads, many tasks'],
+      ['Mostly waiting', 'more threads, or async'],
+      ['Heavy sums', 'one thread per core'],
+      ['Thread pool', 'fixed team, one queue'],
     ]),
   ],
 ];
@@ -383,6 +440,15 @@ export const page: Page = {
       'A set of threads made once and used again. It limits how much runs at once. Java calls one an ExecutorService.',
       'queue',
     ],
+    'process-thread-size': [
+      'Size of a pool',
+      'A common start is cores × (1 + waiting time ÷ working time). Here that is 1 × (1 + 50 ÷ 10) = 6. Then measure, because the database may allow fewer connections.',
+    ],
+    'process-thread-loop': [
+      'Event loop',
+      'The loop that takes the next ready task, again and again. Long work belongs in another thread or process, so that the loop stays free. nginx workers use one too.',
+      'queue',
+    ],
   },
   questions: [
     [
@@ -420,6 +486,15 @@ export const page: Page = {
         'While one request waits for the database, the thread works on another.',
         'Node.js and nginx work this way.',
         'The danger: one long computation blocks everybody, so move it to another thread or process.',
+      ],
+    ],
+    [
+      'Why is switching between two processes usually dearer than between two threads of one process?',
+      [
+        'Both save and load registers.',
+        'Threads of one process use the same page table. Another process needs its own.',
+        'So recent address lookups (the TLB) may be lost, and the caches hold the other program’s data.',
+        'The hidden cost, filling the caches again, is often larger than the switch itself.',
       ],
     ],
   ],

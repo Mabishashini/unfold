@@ -1,7 +1,7 @@
 import { term } from '../../content/terms';
 import { mix, recap, tag, txt, type Scene } from '../../draw';
-import { fade, grow, J, left, node, range } from '../../stories/kit';
-import { cell, during, follow, mark, move, spotX } from '../../stories/shapes';
+import { ALERT, bar, fade, grow, J, left, node, range } from '../../stories/kit';
+import { arc, cell, during, follow, mark, move, spotX } from '../../stories/shapes';
 import type { Page } from '..';
 
 const LIST = [38, 12, 45, 7, 29, 16, 50, 21];
@@ -55,6 +55,11 @@ const turnTime = (t: Turn) => (t.swap ? 1.4 : 0.75);
 const ROUNDS = [TURNS[TURNS.length - 1].list, [12, 7, 16, 21, 29, 38, 50, 45], SORTED];
 const PLACED = [[21], [21, 16, 38], [21, 16, 38, 7, 45]];
 const PIVOTS = [[16, 38], [7, 45], []];
+
+/** A list made of two parts that are already in order. */
+const PARTS = [12, 21, 38, 45, 7, 16, 29, 50];
+const MARKS = [3, 1, 4, 5, 2, 4, 3, 3, 5, 1, 4, 3];
+const PILE = (v: number) => 46 + v * 52;
 
 const SCENES: Scene[] = [
   [
@@ -253,9 +258,61 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'Use the order you have',
+    13,
+    `Real data is often partly in order. So ${term('sorting-tim', 'Timsort')}, known from Python, first looks for parts that are already sorted. Then it only joins them.`,
+    (s) => {
+      const at = Math.floor((s - 0.4) / 0.6);
+      const split = grow(s, 5, 5.7);
+      const home = (i: number) => x(i) * (1 - split) + (i < 4 ? 32 + i * 40 : 208 + (i - 4) * 40) * split;
+      return J(
+        range(8).map((i) => s > 5.8 && cell(x(i), 240, '', { w: 38, o: 0.4 })),
+        PARTS.map((v, i) => {
+          const t = 6.3 + SORTED.indexOf(v) * 0.5;
+          const [u, w] = move(s, t, t + 0.5, [home(i), 110], [x(SORTED.indexOf(v)), 240]);
+          const seen = i <= at || s > 5;
+          return cell(u, w, v, { w: 38, c: s > t + 0.45 ? 'mint' : !seen ? 'card' : i < 4 ? 'sky' : 'butter' });
+        }),
+        at >= 1 && at < 8 && arc([x(at - 1), 84], [x(at), 84], -24, { tip: false }),
+        at >= 1 && at < 8 && txt(180, 180, at === 4 ? '7 after 45: a new part' : `${PARTS[at - 1]}, ${PARTS[at]}: in order`, 18, at === 4 ? ALERT : ''),
+        during(s, 5.2, 99, J(txt(92, 74, 'part 1', 16), txt(268, 74, 'part 2', 16))),
+        s > 10.8 && tag(s, 10.8, 180, 306, '1 round of joining, not 3', 19),
+      );
+    },
+  ],
+  [
+    'Sorting without comparing',
+    13.5,
+    `Marks from 1 to 5 can skip comparing. Put each in its own pile, then read the piles out. ${term('sorting-count', 'Counting sort')} is O(n), but only for small ranges.`,
+    (s) =>
+      J(
+        txt(40, 232, 'marks', 15),
+        range(5).map((i) => J(txt(PILE(i + 1), 232, `${i + 1}`, 16), bar(PILE(i + 1) - 17, 212, 34, 3, 'lav'))),
+        MARKS.map((v, i) => {
+          const before = MARKS.slice(0, i).filter((w) => w === v).length;
+          const place = MARKS.filter((w) => w < v).length + before;
+          const a = 0.4 + i * 0.45;
+          const b = 6.8 + place * 0.36;
+          const [u, w] = follow(
+            s,
+            [a, a + 0.5, b, b + 0.5],
+            [
+              [spotX(i, 12, 28), 34],
+              [PILE(v), 198 - before * 27],
+              [PILE(v), 198 - before * 27],
+              [spotX(place, 12, 28), 284],
+            ],
+          );
+          const g = cell(u, w, v, { w: 26, h: 26, z: 15, c: ['', 'sky', 'mint', 'butter', 'peach', 'lav'][v] });
+          return fly((s > a && s < a + 0.5) || (s > b && s < b + 0.5), g);
+        }),
+        fade(s, 11.4, 180, 332, '12 marks, 0 comparisons', 19),
+      ),
+  ],
+  [
     'Which one to use',
     8,
-    'Need guaranteed speed or a stable order? Merge sort. Plain numbers in memory? Quicksort. Python’s own sort uses merging.',
+    'Merge sort: steady speed, equal items stay in order. Quicksort: little extra memory, and usually very fast on plain numbers in an array.',
     (s) =>
       J(
         txt(190, 42, 'Merge', 17),
@@ -283,12 +340,12 @@ const SCENES: Scene[] = [
     10,
     'In an interview, ask: would this be easier if the data were sorted? Then say that the sort costs O(n log n).',
     recap([
-      ['Merge sort', 'cut, then join in order'],
-      ['Quicksort', 'split around a pivot'],
-      ['Usual cost', 'O(n log n) for both'],
-      ['Quicksort risk', 'O(n²) with bad pivots'],
-      ['Merge sort cost', 'O(n) extra memory'],
-      ['Stable', 'equal items keep order'],
+      ['Merge sort', 'always O(n log n), stable'],
+      ['Its price', 'O(n) extra memory'],
+      ['Quicksort', 'in place, O(n²) if unlucky'],
+      ['Avoid bad luck', 'pick a random pivot'],
+      ['Small range', 'counting sort, O(n + range)'],
+      ['Compare limit', 'O(n log n) is the best'],
     ]),
   ],
 ];
@@ -311,6 +368,14 @@ export const page: Page = {
       'big-o',
     ],
     'sorting-pivot': ['Pivot', 'The number that all the others are compared with. A random one, or the middle one of three, avoids most bad cases.'],
+    'sorting-tim': [
+      'Timsort',
+      'A stable merge sort that starts with the parts already in order. Java uses it for lists of objects too. Data that is already sorted takes only O(n).',
+    ],
+    'sorting-count': [
+      'Counting sort',
+      'Count how often each value appears, then write each value that many times. It needs one counter for every possible value.',
+    ],
     'sorting-stable': [
       'Stable sort',
       'Two items that count as equal stay in the order they had before. It matters when you sort by one thing, then by another.',
@@ -349,6 +414,7 @@ export const page: Page = {
       'Can any sort be faster than O(n log n)?',
       [
         'Not if it only compares items. That limit is proven.',
+        'Why: n items have n! possible orders, and each yes or no answer rules out at most half of them. That takes about n log n answers.',
         'Counting sort does not compare. It counts how often each value appears.',
         'It takes O(n + range), so it suits small ranges, such as ages or marks.',
       ],

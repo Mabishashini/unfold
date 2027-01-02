@@ -1,6 +1,6 @@
 import { term } from '../../content/terms';
-import { clamp, recap, tag, txt, type Scene } from '../../draw';
-import { bar, fade, J, left, range } from '../../stories/kit';
+import { clamp, ease, recap, tag, txt, type Scene } from '../../draw';
+import { ALERT, bar, dot, fade, J, left, range } from '../../stories/kit';
 import { arc, axes, ball, cells, mark, move, plot, spotX } from '../../stories/shapes';
 import type { Page } from '..';
 
@@ -65,6 +65,52 @@ const SCENES: Scene[] = [
       );
     },
     'hash-tables',
+  ],
+  [
+    'Add or multiply',
+    11,
+    'Two loops, one after the other, add up: 8 + 8 steps, still O(n). A loop inside a loop multiplies: 8 × 8 steps, O(n²).',
+    (s) => {
+      const first = Math.max(0, Math.min(16, Math.floor((s - 0.3) / 0.15)));
+      const both = Math.max(0, Math.min(64, Math.floor((s - 3.6) / 0.08)));
+      return J(
+        left(28, 32, 'One after the other', 17),
+        range(16).map((i) => bar(28 + (i % 8) * 25, 44 + Math.floor(i / 8) * 25, 21, 21, i < first ? (i < 8 ? 'mint' : 'sky') : 'card')),
+        first > 0 && txt(290, 72, `${first}`, 30),
+        fade(s, 2.8, 290, 94, 'O(n)', 17, ALERT),
+        left(28, 134, 'One inside the other', 17),
+        range(64).map((i) => {
+          const r = Math.floor(i / 8);
+          return bar(28 + (i % 8) * 25, 146 + r * 25, 21, 21, i >= both ? 'card' : r === Math.floor((both - 1) / 8) && both < 64 ? 'hot' : 'lav');
+        }),
+        both > 0 && txt(290, 244, `${both}`, 30),
+        fade(s, 8.8, 290, 268, 'O(n²)', 17, ALERT),
+      );
+    },
+  ],
+  [
+    'Why halving is so cheap',
+    11.5,
+    `Throw away half, again and again. 16 numbers are down to 1 after 4 cuts. For 32, only one cut more. This is ${term('big-o-log', 'O(log n)')}.`,
+    (s) => {
+      const y = (row: number) => 50 + row * 54;
+      return J(
+        range(6).map((row) => {
+          const n = 32 >> row;
+          const a = row === 0 ? 7 : 0.2 + (row - 1) * 1.4;
+          if (s < a) return '';
+          const k = row === 1 || row === 0 ? 1 : ease(clamp((s - a) / 0.8));
+          const cut = row === 0 ? s > 8 : s > a + 1.4;
+          return J(
+            range(n).map((i) => bar(20 + i * 10, y(row) - (1 - k) * 54, 8.5, 28, cut && row < 5 && i >= n / 2 ? 'card' : row === 0 ? 'hot' : 'lav')),
+            row > 0 && fade(s, a + 0.5, 246, y(row) + 20, n === 1 ? '1 left' : `${n} left`, 16),
+            row > 1 && fade(s, a + 0.5, 318, y(row) + 20, `cut ${row - 1}`, 16, ALERT),
+          );
+        }),
+        fade(s, 7.2, 180, 38, '32 numbers: one cut more', 17, ALERT),
+      );
+    },
+    'binary-search',
   ],
   [
     'Four common shapes',
@@ -138,16 +184,77 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'When the “slow” one wins',
+    11.5,
+    'Big O also hides the cost of a step. Say each O(n) step costs 20, and each O(n²) step costs 1. Below 20 items, O(n²) wins.',
+    (s) => {
+      const at = { x: 40, y: 312, w: 280, h: 220 };
+      const n = Math.round(clamp((s - 0.4) / 7.2) * 30);
+      const px = at.x + (n / 30) * at.w;
+      const py = (v: number) => at.y - (v / 900) * at.h;
+      const simple = n * n;
+      const other = 20 * n;
+      return J(
+        `<rect x="${at.x}" y="${at.y - at.h}" width="${(Math.min(n, 20) / 30) * at.w}" height="${at.h}" fill="var(--mint)" opacity=".6"/>`,
+        axes(at.x, at.y, at.w, at.h, 'number of items (n)'),
+        plot(at.x, at.y, at.w, at.h, (t) => (t * 600) / 900, n / 30, '#8d76c4'),
+        plot(at.x, at.y, at.w, at.h, (t) => t * t, n / 30),
+        n > 0 && `<path d="M${px} ${at.y}V${at.y - at.h}" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>`,
+        n > 0 && dot(px, py(simple), 7, '#d9578f') + dot(px, py(other), 7, '#8d76c4'),
+        txt(54, 50, `n = ${n}`, 20),
+        txt(180, 32, 'n × n', 15, ALERT),
+        txt(180, 58, `${simple}`, 22, ALERT),
+        txt(290, 32, '20 × n', 15),
+        txt(290, 58, `${other}`, 22),
+        s > 5.3 && tag(s, 5.3, 132, 120, 'Equal at 20', 17),
+      );
+    },
+    'sorting',
+  ],
+  [
+    'Best and worst case',
+    12.3,
+    `Look for a number from left to right. First place: 1 step. Not there: all 6. Big O is mostly said for the ${term('big-o-worst', 'worst case')}.`,
+    (s) => {
+      const rows: [find: number, from: number, steps: number, what: string][] = [
+        [4, 0.3, 1, 'best case'],
+        [1, 2.4, 6, 'worst case'],
+        [8, 7, 6, 'worst case, not there'],
+      ];
+      return J(
+        rows.map(([find, a, steps, what], r) => {
+          const y = 70 + r * 116;
+          const k = Math.min(steps, Math.floor((s - a) / 0.5) + 1);
+          const hit = k === steps && LIST[steps - 1] === find;
+          const end = a + steps * 0.5;
+          return J(
+            left(20, y - 36, `Find ${find}`, 17),
+            fade(s, end, 230, y - 36, what, 16, ALERT),
+            cells(
+              y,
+              LIST,
+              (i) => ({ w: 42, h: 42, z: 18, c: i >= k ? 'card' : i === k - 1 && hit ? 'mint' : i === k - 1 && s < end ? 'hot' : 'lav' }),
+              46,
+              146,
+            ),
+            k > 0 && txt(318, y + 8, `${k}`, 28),
+            k > 0 && txt(318, y + 32, k === 1 ? 'step' : 'steps', 14),
+          );
+        }),
+      );
+    },
+  ],
+  [
     'Recap',
     9,
-    'In an interview, say time and memory for your first idea. Then ask: which work am I repeating?',
+    'In an interview, say what n is. Give time and memory for your first idea. Then ask: which work am I repeating?',
     recap([
-      ['O(1)', 'same work at any size'],
-      ['O(log n)', 'double n, one more step'],
-      ['O(n)', 'double n, double work'],
-      ['O(n²)', 'double n, four times work'],
+      ['Loops in a row', 'add, keep the largest'],
+      ['Loop in a loop', 'multiply: O(n²)'],
+      ['Halving', 'O(log n): million, 20 steps'],
       ['Common trade', 'more memory, less time'],
-      ['Not a stopwatch', 'it shows growth only'],
+      ['Small n', 'the simple way may win'],
+      ['Say which case', 'worst, average or best'],
     ]),
   ],
 ];
@@ -168,9 +275,20 @@ export const page: Page = {
       'A way to describe how time or memory grows when the input grows. It is usually given for the worst case. It does not tell you seconds.',
     ],
     'big-o-set': ['Set', 'A collection that can quickly say whether it already holds a value. Most are built with a hash table.', 'hash-tables'],
+    'big-o-log': ['O(log n)', 'The number of times you can halve n until 1 is left. For a million that is about 20.', 'binary-search'],
+    'big-o-worst': ['Worst case', 'The input that makes the code do the most work. Average case means the usual cost over many inputs.'],
     'big-o-n2': ['O(n²)', 'Said “O of n squared”. Twice as much data takes about four times as many steps. Often a loop inside a loop.'],
   },
   questions: [
+    [
+      'Find out if a list holds any number twice. Compare three ways.',
+      [
+        'Compare every pair: O(n²) time, almost no extra memory.',
+        'Sort first, then equal numbers are neighbours: O(n log n) time. This changes the order of the list, or needs a copy.',
+        'Keep a set of seen numbers: O(n) time on average, O(n) extra memory.',
+        'Say which one you pick and why: how large is n, and is memory tight?',
+      ],
+    ],
     [
       'Is an O(n) program always faster than an O(n²) one?',
       [

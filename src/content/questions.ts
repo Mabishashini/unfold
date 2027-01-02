@@ -38,6 +38,15 @@ export const QUESTIONS: Record<string, [question: string, points: string[]][]> =
         'Eviction makes room and TTL limits age. They solve different problems.',
       ],
     ],
+    [
+      'A price changes. Do you update the cached copy or delete it, and in what order?',
+      [
+        'Save to the database first, then delete the key.',
+        'Deleting first lets a reader save the old price again.',
+        'Updating lets two servers write in the wrong order and leave an old value.',
+        'A small gap remains: a slow reader may save an old value after the delete. A TTL limits it, and a lease or version check closes it.',
+      ],
+    ],
   ],
   lb: [
     [
@@ -94,6 +103,15 @@ export const QUESTIONS: Record<string, [question: string, points: string[]][]> =
         'City and age together: yes, and this is the best fit.',
         'Age alone: usually not, because ages are scattered across all the cities.',
         'A range on the first column limits how much the second one helps, so put equality columns first.',
+      ],
+    ],
+    [
+      'The index exists, but the database still scans the table. Why?',
+      [
+        'Most rows match, so jumping to the table for each one costs more than reading it in order.',
+        'The query hides the column, as in LOWER(email) or LIKE “%x”.',
+        'The query skips the first column of a composite index.',
+        'The table is tiny, or its statistics are old. Update them and run EXPLAIN again.',
       ],
     ],
   ],

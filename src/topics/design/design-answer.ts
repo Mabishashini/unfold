@@ -306,7 +306,7 @@ const SCENES: Scene[] = [
   [
     'Break it yourself',
     12.5,
-    `Last, attack your own drawing. Point at each box and ask: what if this dies? A box with no answer is a ${term('spof', 'single point of failure')}.`,
+    `Next, attack your own drawing. Point at each box and ask: what if this dies? A box with no answer is a ${term('spof', 'single point of failure')}.`,
     (s) => {
       const d1 = s > 1;
       const d2 = s > 5;
@@ -334,16 +334,87 @@ const SCENES: Scene[] = [
     'repl',
   ],
   [
+    'Keep your promise',
+    12.5,
+    'You said: a saved text is never lost. But a copy is always a little behind. So say “saved” only when the copy has the text too.',
+    (s) => {
+      const safe = s > 6;
+      const t = safe ? s - 6.2 : s;
+      const main: [number, number] = [84, 196];
+      const copy: [number, number] = [276, 196];
+      const dead = safe ? t > 4 : t > 2.9;
+      const copied = safe && t > 1.9;
+      const told = safe ? t > 2.9 : t > 1.9;
+      const page = (a: number, b: number, p: [number, number], q: [number, number]) => t > a && t < b && paper(...move(t, a, b - 0.05, p, q), 'hot', 0.55);
+      return J(
+        strip(40, 45),
+        node(180, 92, 'Text service', { c: 'peach', w: 130, h: 44 }),
+        wire([150, 116], [100, 196]),
+        wire([124, 226], [236, 226]),
+        store(...main, s, { label: 'Main', mood: dead ? 'dead' : 'ok' }),
+        store(...copy, s, { label: dead ? 'now the main' : 'Copy', color: dead ? 'butter' : 'lav' }),
+        page(0.3, 1.1, [150, 116], [94, 196]),
+        safe && page(1.2, 2, [126, 226], [234, 226]),
+        !safe && t > 2 && t < 3.6 && paper(...move(t, 2, 2.9, [126, 226], [176, 226]), 'hot', 0.55),
+        !safe && t > 3 && t < 3.6 && cross(176, 226, 16),
+        t > 1.1 && !dead && paper(84, 232, 'hot', 0.55),
+        copied && paper(276, 232, 'hot', 0.55),
+        safe && t > 2 && t < 2.8 && dot(...move(t, 2, 2.7, [100, 190], [156, 116]), 7, '#3f9c75'),
+        told && node(292, 92, 'saved', { c: 'mint', w: 74, h: 38, o: show(t, safe ? 2.9 : 1.9) }),
+        dead && cross(84, 236, 14),
+        !safe && t > 3.8 && txt(180, 318, 'We said “saved”, and it is gone', 18, ALERT),
+        safe && t > 3.2 && txt(180, 318, 'The text survives', 18),
+        safe && fade(t, 4.4, 180, 344, 'The cost: each save waits for the copy', 16),
+      );
+    },
+    'repl',
+  ],
+  [
+    'Now ten times more',
+    12.5,
+    `“And with ten times the users?” Do not draw everything again. Multiply each number, and find the ${term('design-answer-bottleneck', 'first part')} that is too small.`,
+    (s) => {
+      const k = grow(s, 2, 4.2);
+      const rows: [string, number, string, string, string][] = [
+        ['Database reads', 8, '100 a second', '1,000 a second', 'mint'],
+        ['Object storage', 14, '18 TB', '180 TB', 'mint'],
+        ['Table of texts', 30, '0.2 TB', '2 TB', 'butter'],
+      ];
+      const split = grow(s, 7.6, 8.6);
+      return J(
+        strip(40, 45),
+        txt(180, 76, k > 0.5 ? '10 million texts a day' : '1 million texts a day', 18),
+        shape('M214 96V300', 'none', { line: '#a83a74', w: 2, more: 'stroke-dasharray="6 6"' }),
+        rows.map(([name, w, one, ten, c], i) => {
+          const y = 122 + i * 66;
+          const wide = w * mix(1, 10, k);
+          const over = i === 2 && k > 0.8;
+          return J(
+            left(18, y, name, 16),
+            `<text x="342" y="${y}" text-anchor="end" style="font-size:16px;font-weight:600">${k > 0.5 ? ten : one}</text>`,
+            i === 2 && split > 0
+              ? range(4).map((j) => bar(18, y + 9 + j * 8.5, mix(300, 75, split), 7, split > 0.5 ? 'mint' : 'alarm'))
+              : bar(18, y + 10, wide, 28, over ? 'alarm' : c),
+          );
+        }),
+        txt(214, 318, 'comfortable limit', 15, ALERT),
+        during(s, 4.8, 7.4, txt(180, 346, 'The table breaks first', 17, ALERT)),
+        during(s, 8.4, 99, txt(180, 346, 'Split it by text id, over 4 machines', 17)),
+      );
+    },
+    'shard',
+  ],
+  [
     'Recap',
     11,
     'Keep talking while you think. The interviewer cannot mark what you do not say, and a hint from them is help, so follow it.',
     recap([
       ['Agree', 'what it does, what it skips'],
       ['Size', 'numbers that decide things'],
-      ['API and data', 'few requests, few tables'],
-      ['Sketch', 'simplest thing that works'],
+      ['API and data', 'then the smallest sketch'],
       ['Go deep', 'two hard parts, with costs'],
       ['Break it', 'what if each box dies?'],
+      ['Ten times more', 'which part is full first?'],
     ]),
   ],
 ];
@@ -359,6 +430,10 @@ export const page: Page = {
     ],
   },
   words: {
+    'design-answer-bottleneck': [
+      'Bottleneck',
+      'The part that reaches its limit first. Making any other part bigger does not help until this one is fixed. Here: 18 billion rows of about 100 bytes are 1.8 TB. One machine can hold that, but backups, copies and index changes get slow.',
+    ],
     'design-answer-trade': [
       'Trade-off',
       'Every choice gives something and takes something. A good sentence is: “I choose A, because we need this. It costs us that. If this number changed, I would choose B.”',

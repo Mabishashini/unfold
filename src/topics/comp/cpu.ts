@@ -1,7 +1,7 @@
 import { term } from '../../content/terms';
-import { clamp, recap, txt, type Scene } from '../../draw';
-import { bar, dot, fade, grow, J, left, node, range, wire } from '../../stories/kit';
-import { cell, follow, move, shape } from '../../stories/shapes';
+import { clamp, mix, recap, seg, txt, type Scene } from '../../draw';
+import { ALERT, bar, dot, fade, grow, J, left, node, range, wire } from '../../stories/kit';
+import { arc, cell, during, follow, move, shape } from '../../stories/shapes';
 import type { Page } from '..';
 
 const CODE = ['LOAD A, price', 'LOAD B, tax', 'ADD A, B', 'STORE total, A'];
@@ -33,19 +33,41 @@ const ram = (lit: number, blank = false) =>
     ),
   );
 
+const TOKENS: [string, number, number][] = [
+  ['total', 68, 82],
+  ['=', 130, 30],
+  ['price', 190, 82],
+  ['+', 252, 30],
+  ['tax', 306, 68],
+];
+/** The part of the line that each of the four instructions comes from. */
+const FROM = [2, 4, 3, 0];
+/** The four steps of an instruction, in colours. */
+const STAGES: [string, string][] = [
+  ['fetch', 'hot'],
+  ['decode', 'butter'],
+  ['execute', 'mint'],
+  ['save', 'lav'],
+];
+
 const SCENES: Scene[] = [
   [
     'Small orders',
-    7.5,
+    8.5,
     `A processor cannot run this line directly. It becomes four small ${term('cpu-instruction', 'instructions')}, each doing one simple thing.`,
     (s) =>
       J(
-        CODE.map((t, i) => {
-          const a = 0.4 + i * 1.4;
-          const k = grow(s, a, a + 0.5);
-          return k > 0 && node(180, 120 + i * 58 + 10 * k, t, { c: 'card', w: 190, h: 46, z: 17, o: k });
+        CODE.map((_, i) => {
+          const a = 0.4 + i * 1.6;
+          const p = move(s, a, a + 0.8, [TOKENS[FROM[i]][1], 78], [180, 134 + i * 58]);
+          const k = grow(s, a + 0.7, a + 1.1);
+          return s > a && k < 1 && dot(p[0], p[1], 9, '#d9578f', 1 - k);
         }),
-        node(180, 52, 'total = price + tax', { c: 'mint', w: 220, h: 54, z: 19 }),
+        CODE.map((t, i) => s > 1.1 + i * 1.6 && node(180, 134 + i * 58, t, { c: 'card', w: 200, h: 46, z: 17, o: grow(s, 1.1 + i * 1.6, 1.5 + i * 1.6) })),
+        TOKENS.map(([t, x, w], i) => {
+          const a = 0.4 + FROM.indexOf(i) * 1.6;
+          return cell(x, 52, t, { w, h: 50, z: 19, c: FROM.includes(i) && s > a && s < a + 1.6 ? 'hot' : 'mint' });
+        }),
       ),
     'compilers',
   ],
@@ -143,9 +165,39 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'An if is a jump',
+    12,
+    'Delivery costs 40 below 500. The processor compares, then may put another address in the counter. That skips an instruction. Jumping backwards makes a loop.',
+    (s) => {
+      const second = s > 6;
+      const t = second ? s - 6.2 : s - 0.4;
+      const stops = second ? [0, 1, 3] : [0, 1, 2, 3];
+      const n = Math.max(0, Math.min(stops.length - 1, Math.floor(t / 1.15)));
+      const at = stops[n];
+      const Y = (i: number) => 128 + i * 62;
+      const total = second ? 600 : at >= 2 ? 276 : 236;
+      const done = t > stops.length * 1.15;
+      return J(
+        txt(76, 30, 'Total', 16),
+        cell(76, 64, total, { w: 110, h: 46, z: 22, c: !second && at === 2 ? 'hot' : 'butter' }),
+        txt(250, 30, 'Now at', 16),
+        cell(250, 64, at + 1, { w: 70, h: 46, z: 22, c: 'lav' }),
+        ['COMPARE total, 500', 'IF 500 OR MORE, JUMP 4', 'ADD total, 40', 'STORE total'].map((c, i) =>
+          J(
+            txt(20, Y(i) + 6, String(i + 1), 16),
+            node(158, Y(i), c, { c: !done && i === at ? 'hot' : 'card', w: 236, h: 46, z: 16, o: second && i === 2 && at === 3 ? 0.35 : 1 }),
+          ),
+        ),
+        second && at === 3 && arc([280, Y(1)], [280, Y(3)], -52, { k: grow(t, 2.3, 2.9) }),
+        second && t > 2.6 && left(312, Y(2) + 6, 'skip', 15, ALERT),
+      );
+    },
+    'compilers',
+  ],
+  [
     'The clock',
     10,
-    'A clock sets the pace. At 3 GHz it ticks three billion times a second. In one tick, light travels only about 10 cm.',
+    'A clock sets the pace. At 3 GHz it ticks three billion times a second. On each tick, the work moves one step on.',
     (s) => {
       const at = Math.min(4, Math.floor((s - 0.6) / 1.9 + 1));
       const t = clamp((s - 0.6) / 7.6);
@@ -173,9 +225,86 @@ const SCENES: Scene[] = [
     },
   ],
   [
+    'The pipeline',
+    11,
+    `Each instruction takes several steps. So while one is decoded, the next is already fetched. This ${term('cpu-pipeline', 'pipeline')} finishes the same four much sooner.`,
+    (s) => {
+      const t1 = clamp((s - 0.4) / 4.4) * 16;
+      const t2 = clamp((s - 5.4) / 3) * 7;
+      const block = (t: number, from: number, j: number, y: number) =>
+        t > from + j &&
+        `<rect x="${20 + (from + j) * 20 + 1}" y="${y}" width="${(18 * clamp(t - from - j)).toFixed(1)}" height="22" rx="5" fill="var(--${STAGES[j][1]})"/>`;
+      const panel = (y: number, name: string, t: number, gap: number) =>
+        J(
+          left(20, y, name, 17),
+          range(4).map((i) =>
+            J(
+              bar(20, y + 12 + i * 27, 320, 22, 'card', 0.55),
+              range(4).map((j) => block(t, i * gap, j, y + 12 + i * 27)),
+            ),
+          ),
+        );
+      return J(
+        panel(32, 'One after another', t1, 4),
+        `<text x="340" y="32" text-anchor="end" style="font-size:17px;font-weight:600">${Math.floor(t1)} ticks</text>`,
+        panel(186, 'Overlapped', t2, 1),
+        `<text x="340" y="186" text-anchor="end" style="font-size:17px;font-weight:600">${Math.floor(t2)} ticks</text>`,
+        STAGES.map(([t, c], i) => J(dot(28 + i * 84, 333, 7, `var(--${c})`), left(40 + i * 84, 338, t, 15))),
+      );
+    },
+  ],
+  [
+    'A wrong guess',
+    11.8,
+    `At an “if”, the next address is not known yet. The processor ${term('cpu-branch', 'guesses')} and goes on. If the guess was wrong, the started work is thrown away.`,
+    (s) => {
+      const T = 1.35;
+      const t = Math.min(7.4, Math.max(0, s - 0.5) / T);
+      const X = (stage: number) => 54 + stage * 84;
+      // Where an instruction that entered at tick `from` is now. It hops quickly, then rests.
+      const where = (from: number) => {
+        const q = t - from;
+        return q < 0 ? -1 : Math.floor(q) + grow(q % 1, 0.7, 1);
+      };
+      const token = (name: string, from: number, y: number, c: string, dies = 99) => {
+        const w = where(from);
+        if (w < 0 || w > 3.85) return '';
+        const k = grow(t, dies - 0.4, dies + 0.1);
+        const caught = t > dies - 0.7;
+        return (
+          k < 1 &&
+          node(X(caught ? dies - 1 - from : w), y + 44 * k, name, { c: caught ? 'alarm' : c, w: 52, h: 42, z: 17, o: (1 - k) * (1 - seg(w, 3.05, 3.4)) })
+        );
+      };
+      const count = (list: number[]) => list.filter((from) => t >= from + 3.85).length;
+      const lane = (y: number, name: string) =>
+        J(
+          left(16, y - 44, name, 17),
+          STAGES.map(([n], i) =>
+            J(`<rect x="${X(i) - 38}" y="${y - 30}" width="76" height="60" rx="14" fill="var(--card)" opacity=".75"/>`, txt(X(i), y + 50, n, 14)),
+          ),
+        );
+      const good = [0, 1, 2, 3, 4, 5, 6, 7];
+      const bad = [0, 3, 4, 5, 6, 7];
+      const total = (y: number, n: number) => `<text x="344" y="${y - 44}" text-anchor="end" style="font-size:16px;font-weight:600">finished: ${n}</text>`;
+      return J(
+        lane(82, 'Good guess'),
+        total(82, count(good)),
+        good.map((from) => token(from ? String(from) : 'if', from, 82, from ? 'mint' : 'butter')),
+        lane(232, 'Wrong guess'),
+        total(232, count(bad)),
+        token('if', 0, 232, 'butter'),
+        [1, 2].map((from) => token(String(from), from, 232, 'mint', 3)),
+        ['A', 'B', 'C', 'D', 'E'].map((n, i) => token(n, 3 + i, 232, 'lav')),
+        during(s, 3.5, 6.4, txt(180, 336, '1 and 2 are thrown away', 16, ALERT)),
+        fade(s, 7, 180, 336, 'real chips lose about 15 to 20 ticks', 16, ALERT),
+      );
+    },
+  ],
+  [
     'Cores',
     9.5,
-    `A ${term('cpu-core', 'core')} is a complete processor. Four cores can do four jobs at once, but a job whose steps must go in order uses only one.`,
+    `Faster clocks made too much heat, so chips got more ${term('cpu-core', 'cores')}: complete processors side by side. But steps that must go in order still use only one.`,
     (s) => {
       const panel = (y: number, name: string, a: number, chain: boolean) =>
         J(
@@ -198,17 +327,55 @@ const SCENES: Scene[] = [
     'process-thread',
   ],
   [
+    'The limit',
+    11,
+    `A job takes 10 minutes, and half of it must go in order. More cores only shrink the other half. This is ${term('cpu-amdahl', 'Amdahl’s law')}.`,
+    (s) => {
+      const rows: [string, number][] = [
+        ['1 core', 1],
+        ['2 cores', 2],
+        ['4 cores', 4],
+        ['16 cores', 16],
+        ['endless', Infinity],
+      ];
+      return J(
+        rows.map(([name, n], i) => {
+          const a = 0.3 + i * 1.5;
+          const y = 62 + i * 52;
+          const rest = mix(i ? 5 / rows[i - 1][1] : 0, 5 / n, grow(s, a, a + 0.9));
+          const end = 88 + (5 + rest) * 20;
+          return (
+            s > a &&
+            J(
+              left(14, y + 5, name, 15),
+              bar(88, y - 18, 99, 36, 'hot'),
+              rest > 0.02 && bar(189, y - 18, rest * 20 - 1, 36, 'lav'),
+              s > a + 0.9 && left(end + 8, y + 5, `${+(5 + 5 / n).toFixed(2)} min`, 15),
+            )
+          );
+        }),
+        s > 6.6 && shape('M188 36V296', 'none', { line: '#a83a74', w: 2.5, more: 'stroke-dasharray="6 6"' }),
+        dot(56, 330, 7, 'var(--hot)'),
+        left(70, 335, 'must go in order', 15),
+        dot(222, 330, 7, 'var(--lav)'),
+        left(236, 335, 'can be split', 15),
+      );
+    },
+    'scaling',
+  ],
+  [
     'Recap',
-    8,
-    'In an interview, say that one line of code can be several instructions. That fact explains many bugs between threads.',
+    8.5,
+    'In an interview, say that one line of code can be several instructions, and another thread can run in between. That explains many bugs.',
     recap([
-      ['Fetch', 'copy the next instruction'],
-      ['Decode', 'what to do, on which values'],
-      ['Execute', 'do it, keep the answer'],
-      ['Registers', 'few, tiny, fastest'],
-      ['More GHz', 'more ticks a second'],
-      ['More cores', 'more jobs at once'],
+      ['One line', 'several instructions'],
+      ['Pipeline', 'steps overlap'],
+      ['Wrong guess', 'started work is lost'],
+      ['GHz', 'ticks, not finished work'],
+      ['More cores', 'help only split work'],
+      ['Amdahl’s law', 'ordered part is the limit'],
     ]),
+    'race-conditions',
   ],
 ];
 
@@ -238,6 +405,18 @@ export const page: Page = {
       'One complete processor with its own registers and its own counter. Modern chips hold several, which share the main memory.',
       'process-thread',
     ],
+    'cpu-pipeline': [
+      'Pipeline',
+      'Instructions overlap like this in every modern processor. Big cores also start several in one tick, and run ones that are ready before ones that wait.',
+    ],
+    'cpu-branch': [
+      'Branch prediction',
+      'The processor remembers which way each jump went before, and expects the same again. On ordinary code it is right far more often than wrong.',
+    ],
+    'cpu-amdahl': [
+      'Amdahl’s law',
+      'The part that cannot be split limits the gain. If it is a tenth of the work, endless cores make the job at most 10 times faster.',
+    ],
   },
   questions: [
     [
@@ -262,9 +441,27 @@ export const page: Page = {
       'Your program is slow. Will a machine with twice as many cores help?',
       [
         'Only if the work can be split into parts that do not wait for each other.',
-        'If half of the work must go in order, endless cores still make it only twice as fast. This is Amdahl’s law.',
+        'Use Amdahl’s law. With half of it in order, twice the cores give 10 minutes ÷ 7.5, only 1.33 times faster.',
         'The program must be written to use several threads or processes.',
         'First check whether it is waiting for a disk or the network. Cores do not fix that.',
+      ],
+    ],
+    [
+      'A loop adds only the numbers above 128. Why can it run faster when the array is sorted first?',
+      [
+        'The “if” goes the same way many times in a row, so the processor guesses well.',
+        'With random order it guesses wrong about half the time, and each wrong guess costs about 15 to 20 ticks.',
+        'The number of steps is O(n) both times. Big O does not show this.',
+        'Follow-up: compilers can sometimes remove the jump, and then the order no longer matters. So measure.',
+      ],
+    ],
+    [
+      'Why did processors stop getting much faster clocks?',
+      [
+        'Each tick switches millions of tiny parts, and that makes heat.',
+        'A faster clock also needs a higher voltage, so heat grows much faster than speed.',
+        'Around 2005, designers turned to more cores and more work in each tick.',
+        'The result for us: programs must be split to gain from new chips.',
       ],
     ],
   ],
