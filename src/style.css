@@ -2222,6 +2222,7 @@ main {
 }
 #to-go,
 #to-in {
+  max-width: 360px;
   grid-row: 5;
   align-self: start;
 }
@@ -2241,11 +2242,6 @@ main {
 }
 #y-bar {
   transition: width 0.8s;
-}
-#y-points {
-  display: block;
-  margin-bottom: 22px;
-  color: var(--dim);
 }
 /* stars from a tap */
 .sparks {
@@ -2279,5 +2275,106 @@ main {
   }
   #to-dots {
     margin-bottom: 12px;
+  }
+}
+
+/* how many stars they have, always in the top right corner */
+.count,
+#pt-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.count b,
+#pt-count b,
+#y-ends b {
+  font-weight: 600;
+}
+.count svg,
+#pt-count svg,
+#y-ends svg {
+  width: 22px;
+  fill: #f5b92e;
+  stroke: #f5b92e;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+#pt-count {
+  position: fixed;
+  z-index: 2;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 18px;
+  color: #fff;
+  font-size: 22px;
+}
+#pt-count svg {
+  width: 28px;
+}
+#pt-mute {
+  right: auto;
+  left: 12px;
+}
+.fly {
+  position: fixed;
+  z-index: 3;
+  line-height: 0;
+  pointer-events: none;
+}
+#pt-gain {
+  display: inline-flex;
+  align-items: center;
+  font-style: normal;
+}
+#pt-gain svg {
+  margin-left: 4px;
+}
+#y-me .track {
+  width: min(300px, 100%);
+}
+#y-ends {
+  display: flex;
+  justify-content: space-between;
+  width: min(300px, 100%);
+  margin: 0 auto 22px;
+}
+#y-ends span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#y-ends [hidden],
+#y-ends[hidden] {
+  display: none;
+}
+#y-ends i {
+  font-style: normal;
+  color: var(--dim);
+}
+#hello {
+  margin: 10px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.side {
+  gap: 8px;
+}
+@media (max-width: 359px) {
+  #account {
+    display: none;
+  }
+}
+.soon {
+  transform-origin: 180px 155px;
+  animation: soon 1.6s ease-in-out infinite alternate;
+}
+@keyframes soon {
+  from {
+    opacity: 0.35;
+    transform: scale(0.85);
   }
 }

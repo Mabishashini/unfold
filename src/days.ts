@@ -59,3 +59,5 @@ export function pickFor<T>(day: string, items: T[]): T {
   while (gcd(step, items.length) !== 1) step++;
   return items[(number(day) * step) % items.length];
 }
+
+export const greeting = (hour: number) => (hour < 4 ? 'Hello, night owl' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');

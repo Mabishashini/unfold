@@ -4,7 +4,7 @@ import { badges, cheer, dayCheer, drawing, level, points, shapeDays } from './ga
 import { AREA_STORIES, DESIGNS, following, ORDER, skyFolds } from './home';
 import { questionsName } from './player';
 import { folds, FOLDS, type Progress } from './progress';
-import { constellation, gem, shape } from './sky';
+import { constellation, gem, shape, star } from './sky';
 import { applause, chime, hush, setSound, soundOn } from './sound';
 import { title } from './library';
 import { PARENT } from './reading';
@@ -82,6 +82,42 @@ function countUp(el: HTMLElement, from: number, to: number, wait: number) {
   requestAnimationFrame(tick);
 }
 
+/** The new stars fly from where they were earned to the count in the corner, which goes up as each one lands. */
+const MOST = 12;
+function collect(from: number, to: number) {
+  const count = $('pt-count').lastElementChild as HTMLElement;
+  const start = $('pt-gain')?.getBoundingClientRect();
+  if (still || !start?.width || !$('party').open) return void (count.textContent = String(to));
+  const end = $('pt-count').firstElementChild!.getBoundingClientRect();
+  const n = Math.min(MOST, to - from);
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('i');
+    el.className = 'fly';
+    el.innerHTML = `<svg viewBox="-12 -12 24 24" width="24" height="24">${star(0, 0, 10, 'var(--s3)')}</svg>`;
+    const x = start.left + start.width / 2 - 12;
+    const y = start.top + start.height / 2 - 12;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    $('party').append(el);
+    const [dx, dy] = [end.left + end.width / 2 - 12 - x, end.top + end.height / 2 - 12 - y];
+    // Each one first spreads out a little, and then curves up to the corner.
+    const [sx, sy] = [(Math.random() - 0.5) * 150, 20 + Math.random() * 40];
+    const flight = el.animate(
+      [
+        { transform: 'translate(0, 0) scale(0)' },
+        { transform: `translate(${sx}px, ${sy}px) scale(1.15) rotate(40deg)`, offset: 0.3, easing: 'cubic-bezier(.5,0,.8,.5)' },
+        { transform: `translate(${dx}px, ${dy}px) scale(.8) rotate(360deg)` },
+      ],
+      { duration: 950, delay: i * 75, fill: 'both', easing: 'ease-out' },
+    );
+    flight.onfinish = () => {
+      el.remove();
+      count.textContent = String(Math.round(from + ((to - from) * (i + 1)) / n));
+      $('pt-count').animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], 180);
+    };
+  }
+}
+
 const HANDS = [6, 20, 34, 62, 78, 92, 48];
 /** Clapping hands that float up from below. */
 const claps = () =>
@@ -141,7 +177,11 @@ export function celebrate(before: Progress, after: Progress, story: string) {
     `<svg class="stars" viewBox="-50 -50 100 100" width="210" height="203" fill="none" aria-hidden="true">${newDay ? '' : `<g class="fold-a">${gem(0, 0, 30, 'var(--s3)', folds(before, now))}</g>`}<g class="fold-b">${gem(0, 0, 30, 'var(--s3)', count)}</g></svg>`;
   $('pt-d').textContent = newDay ? '' : count >= FOLDS ? 'Your star shines like a diamond' : `${count} lessons today, so your star has ${count} folds`;
   const gained = points(after) - points(before);
-  const notes = gained ? [`+<b id="pt-p">${gained}</b> points`] : [];
+  const notes = gained
+    ? [
+        `<i id="pt-gain">+<b id="pt-p">${gained}</b><svg viewBox="-12 -12 24 24" width="16" height="16" aria-label="stars">${star(0, 0, 10, '#e09a1c')}</svg></i>`,
+      ]
+    : [];
   const score = after.quiz[story];
   if (score && before.quiz[story] !== score) notes.push(`Quiz: ${score[0]} of ${score[1]}`);
   if (is.number > was.number) notes.push(`Level ${is.number}: ${is.name}`);
@@ -150,7 +190,11 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   drawMute();
   claps();
   if (!$('party').open) $('party').showModal();
-  if (gained) countUp($('pt-p'), 0, gained, 500);
+  $('pt-count').lastElementChild!.textContent = String(points(before));
+  if (gained) {
+    countUp($('pt-p'), 0, gained, 300);
+    setTimeout(() => collect(points(before), points(after)), still ? 0 : 1500);
+  }
   confetti($('pt-c'));
   applause();
   if (!still) navigator.vibrate?.([30, 60, 30]);
@@ -179,7 +223,10 @@ export function celebrate(before: Progress, after: Progress, story: string) {
 export function setupParty() {
   const close = () => $('party').close();
   for (const id of ['pt-next', 'pt-quiz', 'pt-x']) $(id).onclick = close;
-  $('party').addEventListener('close', hush);
+  $('party').addEventListener('close', () => {
+    hush();
+    all('.fly').forEach((el) => el.remove());
+  });
   $('pt-mute').onclick = () => {
     setSound(!soundOn());
     drawMute();

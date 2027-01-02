@@ -10,6 +10,8 @@ import { empty, isFree, load, merge, onSave, parse, picture, replace } from './p
  */
 const AUTH = 'unfold-auth';
 const OWNER = 'unfold-owner';
+/** Kept here too, so the greeting is right from the first moment, also offline. */
+const NAME = 'unfold-name';
 /** The story someone wanted when they were asked to sign in. */
 const WANTED = 'unfold-wanted';
 const LATER = 4000;
@@ -71,6 +73,8 @@ async function trySync() {
   refresh();
 }
 
+/** What to call them. Empty for people who are not signed in. */
+export const firstName = () => (signedIn() && store.get(NAME)) || '';
 /** True also while offline, when the session cannot be checked yet. */
 const signedIn = () => !!user || !!store.get(AUTH);
 /** False when this story needs an account first. */
@@ -94,7 +98,8 @@ function show() {
   const name = user?.user_metadata?.full_name || user?.email || 'Signed in';
   $('account').hidden = !!user;
   $('y-acc').textContent = user ? 'Account' : 'Sign in';
-  $('y-name').textContent = user ? name.split(/[ @]/)[0] : '';
+  if (user) store.set(NAME, name.split(/[ @]/)[0]);
+  $('y-name').textContent = firstName();
   $('a-face').innerHTML = face(picture());
   $('a-h').textContent = user ? name : 'Save your progress';
   $('a-save').hidden = !!user;
@@ -126,6 +131,7 @@ function forget() {
   replace(empty());
   try {
     localStorage.removeItem(OWNER);
+    localStorage.removeItem(NAME);
   } catch {
     // Already gone.
   }

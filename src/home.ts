@@ -1,14 +1,15 @@
 import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
-import { monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
+import { greeting, monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
 import { WORDS } from './content/office';
 import { $, all, still } from './dom';
 import type { Scene } from './draw';
 import { paint } from './film';
+import { firstName } from './account';
 import { badges, best, drawing, level, points, shapeDays } from './game';
 import { folds, load, next, picture as myPicture, save, started, type Progress } from './progress';
 import { BACKS, face, FACES } from './faces';
 import { plain, search } from './search';
-import { badgeStar, constellation, dust, monthSky, shape } from './sky';
+import { badgeStar, constellation, dust, monthSky, shape, gem } from './sky';
 import { CATALOG, fetchSoon, fetchStory, length, title } from './library';
 
 /** The three tabs: today, the learning path, and you. */
@@ -71,27 +72,37 @@ export function showAreaOf(topic: string) {
 export const skyFolds = (p: Progress) => shapeDays(p.days, today()).map((week) => week.map((day) => folds(p, day)));
 
 /** The concept of the day shows a silent piece of its own animation, again and again, while the Today tab is open. */
-let shown = '';
+let film: { id: string; scene?: Scene } | undefined;
 let frame = 0;
+/** Scenes begin empty, so each round starts a little later, when there is something to see. */
+const BEGIN = 1.8;
 function preview(id: string) {
-  // While it is on its way, or already moving, there is nothing to do.
-  if (shown === id && (frame || !$('today-film').firstChild)) return;
-  shown = id;
+  if (film?.id === id) return film.scene && animate(film.scene);
+  const mine: typeof film = (film = { id });
   cancelAnimationFrame(frame);
   frame = 0;
+  // A star waits here until the film has arrived.
+  $('today-film').innerHTML = `<g class="soon">${gem(180, 155, 44, 'var(--s2)', 3)}</g>`;
   fetchStory(id)
-    .then(({ story }) => shown === id && animate(story.scenes[1]))
-    .catch(() => (shown = ''));
+    .then(({ story }) => {
+      mine.scene = story.scenes[1];
+      if (film === mine) animate(mine.scene);
+    })
+    .catch(() => film === mine && (film = undefined));
 }
 function animate([, seconds, , picture]: Scene) {
   if (still) return paint($('today-film'), picture(seconds * 0.7));
-  if ($('home').hidden) return;
+  // Every return to this tab starts it again, if it has stopped.
+  if (frame || $('home').hidden) return;
+  const start = Math.min(BEGIN, seconds / 3);
   const begin = performance.now();
   const tick = (now: number) => {
     if ($('home').hidden) return void (frame = 0);
-    paint($('today-film'), picture(Math.min(seconds - 0.05, ((now - begin) / 1000) % (seconds + 1.5))));
+    const t = ((now - begin) / 1000) % (seconds - start + 1.5);
+    paint($('today-film'), picture(Math.min(seconds - 0.05, start + t)));
     frame = requestAnimationFrame(tick);
   };
+  paint($('today-film'), picture(start));
   frame = requestAnimationFrame(tick);
 }
 
@@ -207,7 +218,10 @@ function refreshYou(p: Progress) {
   const { number, name, next: up, left, part } = level(score);
   $('y-level').textContent = name;
   $('y-bar').style.width = `${part * 100}%`;
-  $('y-points').textContent = up ? `${left} ${left === 1 ? 'point' : 'points'} to ${up}` : `${score} points`;
+  $('y-have').textContent = score;
+  $('y-goal').hidden = !up;
+  $('y-need').textContent = score + left;
+  $('y-next').textContent = up ?? '';
   $('y-pic').ariaLabel = `Change your picture. Level ${number}`;
   drawFace();
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
@@ -218,6 +232,11 @@ function refreshYou(p: Progress) {
 /** Brings every tab up to date. Call it each time one of them opens. */
 export function refreshHome() {
   const p = load();
+  for (const el of all('.count')) {
+    el.querySelector('b')!.textContent = String(points(p));
+    el.ariaLabel = `${points(p)} stars`;
+  }
+  $('hello').textContent = [greeting(new Date().getHours()), firstName()].filter(Boolean).join(', ');
   refreshToday(p);
   refreshPath(p);
   refreshYou(p);
