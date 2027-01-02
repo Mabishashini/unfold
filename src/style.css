@@ -27,7 +27,8 @@
   --s-line: #a83a74;
   --s-off: #a083d2;
   --s-none: #dcbccb;
-  --shoot: #e77fab;
+  --dim-star: #d3b9ee;
+  --dim-star-2: #f3a9c8;
   --f1: #efe2ea;
   --f2: #dcc4d3;
   --f3: #c9aabd;
@@ -48,14 +49,14 @@
   --peach: #8d5540;
   --sky-bg: #45233f;
   --s-none: #6d4566;
-  --shoot: #ffe9f3;
+  --dim-star: #a07a9a;
+  --dim-star-2: #d5c4fb;
   --f1: #8a6580;
   --f2: #735069;
   --f3: #5f3f57;
 }
 :root[data-sky='night'],
 #party {
-  --shoot: #ffe9f3;
   --s1: #f7a8c8;
   --s2: #d5c4fb;
   --s3: #f5c95e;
@@ -2698,24 +2699,37 @@ dialog.full {
   font-weight: 600;
 }
 
-/* a shooting star, behind everything */
-.shoot {
+/* the sky behind the tabs, and the star that flies over them */
+#sky {
   position: fixed;
   z-index: -1;
-  width: 18px;
-  height: 18px;
-  line-height: 0;
+  inset: 0;
   pointer-events: none;
 }
-.shoot::before {
-  content: '';
+body:has(#tabs[hidden]) #sky {
+  display: none;
+}
+#sky svg {
   position: absolute;
-  top: 8px;
-  right: 9px;
-  width: 150px;
-  height: 2.5px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--shoot));
+  height: auto;
+  animation: twinkle 8.8s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+.shoot {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 #party .shoot {
   z-index: 0;
