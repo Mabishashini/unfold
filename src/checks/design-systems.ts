@@ -1,0 +1,642 @@
+import type { Check } from '.';
+
+export const quiz: Record<string, Check[]> = {
+  cab: [
+    [
+      'The app finds the nearest driver by measuring the distance to all of them. What goes wrong?',
+      ['Too many sums for each tap', 'The map becomes too large', 'Drivers are counted twice', 'Riders see the wrong price'],
+      'With a million drivers, every tap needs a million sums. Cells on the map leave only a few drivers to check.',
+      5,
+    ],
+    [
+      'You check only the rider’s own cell. Sometimes a driver 50 metres away is missed. Why?',
+      ['He is just over the line', 'His phone is too slow', 'The cell is too crowded', 'His location was deleted'],
+      'The nearest driver may stand in the next cell. So always look in the eight cells around yours too.',
+      7,
+    ],
+    [
+      'Two riders are matched to the same driver at the same moment. What makes sure only one gets him?',
+      ['Taking him only if still free', 'Asking the driver to choose', 'Checking first, writing later', 'Sending both riders a warning'],
+      'Check and write are one step, so the second one finds the driver taken. Checking first leaves a gap in between.',
+      10,
+    ],
+    [
+      'A payment message arrives twice. Why is Asha charged only once?',
+      ['The ride id was seen before', 'The bank blocks all repeats', 'The second one comes too late', 'Her card has a daily limit'],
+      'The ride id works as an idempotency key. The same id means the same payment, so the second one changes nothing.',
+      13,
+    ],
+  ],
+  chat: [
+    [
+      '50,000 people have the chat open, but nobody writes. Why is a WebSocket better than asking every second?',
+      ['The server speaks only when needed', 'It makes every message smaller', 'It saves messages on the phone', 'It works without any internet'],
+      'With asking, 50,000 requests a second mostly get the answer “nothing new”. An open line stays quiet until there is something.',
+      4,
+    ],
+    [
+      'The server crashes after it got Asha’s message, but before sending it to Ravi. Why is nothing lost?',
+      ['It was saved before delivery', 'Asha’s phone shows one tick', 'Ravi’s phone asks every second', 'The other servers heard it too'],
+      'Save first, deliver after. So a crash can only make the message late.',
+      7,
+    ],
+    [
+      'Two phones have clocks that differ by a minute. How do messages still stay in order?',
+      ['The server numbers them', 'The phones sort by time', 'The newer phone decides', 'The clocks are averaged'],
+      'Phone clocks cannot be trusted. The server gives each message in a chat the next number.',
+      11,
+    ],
+    [
+      'A group has 500 members. How often is one message stored?',
+      ['Once', '500 times', 'Twice', 'Once for each server'],
+      'It is stored once and then sent to each member. Sending to many is called fan-out.',
+      13,
+    ],
+  ],
+  breaker: [
+    [
+      'Payments answers very slowly. Soon Orders stops working as well. Why?',
+      ['Waiting calls hold all its places', 'Its own code has the same bug', 'The network between them broke', 'Its database was deleted too'],
+      'Each waiting call keeps a place. When all are taken, Orders cannot do anything else, not even the healthy work.',
+      2,
+    ],
+    [
+      'The breaker is open. What happens to a new call?',
+      ['It fails at once', 'It waits for its turn', 'It is sent twice', 'It goes to a new server'],
+      'No waiting, so nobody gets stuck, and the sick service gets time to recover.',
+      5,
+    ],
+    [
+      'How does the breaker learn that the service is well again?',
+      ['It lets one test call through', 'It waits for a message from it', 'It sends all calls and counts', 'A person must close it by hand'],
+      'This is half-open. If the test call works, it closes. If not, it stays open.',
+      6,
+    ],
+    [
+      'Recommendations are down. What is the best thing to show on the shop page?',
+      ['The best sellers from yesterday', 'An error on the whole page', 'A spinner until it is back', 'The page with a random product'],
+      'That is a fallback: a simpler answer that still helps. One missing part should not take away the whole page.',
+      7,
+    ],
+  ],
+  cap: [
+    [
+      'The link between two copies breaks. Mumbai says “try later” instead of giving a balance. What did it choose?',
+      ['Consistency', 'Availability', 'Both of them', 'Neither of them'],
+      'It would rather give no answer than a wrong one. Availability would mean answering with what it last knew.',
+      3,
+    ],
+    [
+      'The link breaks. Which feature should still answer, even with old data?',
+      ['The number of likes', 'The bank balance', 'The last free seat', 'A change of password'],
+      'A like count that is a minute old hurts nobody. For money and seats, a wrong answer costs more than no answer.',
+      6,
+    ],
+    [
+      'Asha posts a photo. For two seconds, some friends do not see it. Then all do. What is this?',
+      ['Eventual consistency', 'Strong consistency', 'A network partition', 'A lost update'],
+      'Copies differ for a moment and then agree. It is fast, and fine for a photo.',
+      8,
+    ],
+    [
+      'The network is healthy, yet writes are slow when every copy must confirm. Which idea describes this?',
+      ['PACELC', 'CAP', 'Causal order', 'Quorum'],
+      'CAP speaks only of a broken network. PACELC adds the everyday price: being correct means waiting.',
+      10,
+    ],
+  ],
+  jwt: [
+    [
+      'You receive a JWT, but you do not have the secret key. What can you do?',
+      ['Read what it says', 'Change your role in it', 'Make a new one for Asha', 'Nothing, it is locked'],
+      'The middle is only encoded, so anyone can read it. Without the key, nobody can change it and make it fit the signature.',
+      5,
+    ],
+    [
+      'Ravi changes “user” to “admin” in his token. Why does the server refuse it?',
+      ['The signature no longer fits', 'The token is now too long', 'The server kept the old one', 'The word admin is blocked'],
+      'The signature was made from the old text. New text needs a new signature, and that needs the key.',
+      7,
+    ],
+    [
+      'A token is stolen. It is valid for 15 minutes. What is the easiest way to limit the harm?',
+      ['It already ends soon', 'Delete it from the server', 'Change Asha’s password', 'Encrypt the middle part'],
+      'The server keeps no list, so there is nothing to delete. A short life is the main protection.',
+      9,
+    ],
+    [
+      '20 services must check tokens, but only one may create them. What do you use?',
+      ['A key pair', 'One shared secret', 'A list of sessions', 'A longer token'],
+      'The login service signs with the private key. The others get the public key, which can only check.',
+      8,
+    ],
+  ],
+  k8s: [
+    [
+      'You asked for 3 copies. One crashes at night. What happens?',
+      ['A new one is started', 'You get a phone call', 'The other two stop as well', 'Nothing until the morning'],
+      'The loop compares: wanted 3, running 2. It fixes the difference by itself.',
+      6,
+    ],
+    [
+      'A pod is replaced and gets a new address. Why do the other programs still find it?',
+      ['They use the Service name', 'They search the network', 'The new pod calls them', 'They are all restarted'],
+      'The Service is one name that stays the same. It knows which healthy pods are behind it.',
+      9,
+    ],
+    [
+      'Version 2 is broken and never says it is ready. What do users see during a rolling update?',
+      ['The old version', 'An error page', 'A blank page', 'Both versions mixed'],
+      'An old pod leaves only when a new one is ready. The new one never is, so the old ones stay.',
+      10,
+    ],
+    [
+      'You run one small website with few visitors. What is good advice?',
+      ['Use something simpler', 'Use three control planes', 'Use one pod for each visitor', 'Use Kubernetes from day one'],
+      'It solves problems of many copies on many machines. With one small app, you mostly get the extra work.',
+      12,
+    ],
+  ],
+  leader: [
+    [
+      'Three servers run the same nightly email job. Users get three emails. What is missing?',
+      ['One of them must lead', 'A faster email service', 'A fourth server', 'A later time for the job'],
+      'If all do the work, it is done three times. A leader does it, and the others wait.',
+      1,
+    ],
+    [
+      'There are 5 servers. How many votes does a new leader need?',
+      ['3', '2', '5', '4'],
+      'More than half of 5 is 3, its own vote included. Two groups of 3 cannot both exist, so there is only one leader.',
+      4,
+    ],
+    [
+      'You have 3 servers and add a fourth. How many can now fail?',
+      ['Still only one', 'Two', 'Three', 'None at all'],
+      'Most of 4 is 3, so only one may be missing, the same as before. That is why odd numbers are used.',
+      7,
+    ],
+    [
+      'An old leader wakes up and gives orders. Why do the others ignore it?',
+      ['Its term number is lower', 'Its clock shows a wrong time', 'It was deleted from the list', 'It has fewer files than they have'],
+      'Each election has a higher number. Orders with an old number are refused, and the old leader steps down.',
+      6,
+    ],
+  ],
+  llm: [
+    [
+      'What does a language model work out at each step?',
+      ['What probably comes next', 'Which web page fits best', 'Whether the text is true', 'What the writer feels'],
+      'It adds one small piece, then does it again. Everything else grows out of this.',
+      1,
+    ],
+    [
+      '“The trophy did not fit in the bag because it was too big.” How does the model link “it” to the trophy?',
+      ['With attention', 'With temperature', 'With a dictionary', 'With a longer answer'],
+      'Attention lets each token look back and decide which earlier ones matter.',
+      5,
+    ],
+    [
+      'You ask the same question twice and get two different answers. Why?',
+      ['It may pick a less likely word', 'It learned from your question', 'It forgot its training', 'A different person replied'],
+      'Temperature sets how often it does not take the top word. It does not learn while you chat.',
+      9,
+    ],
+    [
+      'It gives you a book title that does not exist, and sounds sure. What is the best reading of this?',
+      ['Likely text, not a checked fact', 'A secret book it found online', 'A mistake in your question only', 'Proof that it is broken'],
+      'It writes what sounds right. So give it sources, and check names and numbers.',
+      11,
+    ],
+  ],
+  queue: [
+    [
+      'Signing up takes 4 seconds: save, email, thumbnail. Only saving is urgent. What do you change?',
+      ['Put the rest in a queue', 'Do all three at the same time', 'Skip the email at busy times', 'Ask the user to wait a bit'],
+      'Save, leave notes, and answer at once. A worker does the rest while the user goes on.',
+      2,
+    ],
+    [
+      'A worker sends an email, then crashes before saying done. What happens next?',
+      ['The email may be sent again', 'The email is lost for ever', 'The whole queue is emptied', 'The user must sign up again'],
+      'The queue heard no “done”, so it gives the message to another worker. So the work must be safe to repeat.',
+      6,
+    ],
+    [
+      'One message always fails because its address is broken. What should happen to it?',
+      ['Move it aside after a few tries', 'Try it again for ever', 'Stop the queue until it is fixed', 'Put it in front of the others'],
+      'A dead letter queue keeps it for a person to look at, and the others can go on.',
+      7,
+    ],
+    [
+      'Three teams each need every order. What fits?',
+      ['Publish and subscribe', 'One queue for all three', 'A queue with three workers', 'A dead letter queue'],
+      'In one queue, each message goes to only one worker. With subscribers, every team gets its own copy.',
+      8,
+    ],
+  ],
+  blob: [
+    [
+      'Users upload videos of 2 GB. Where should the file travel?',
+      ['Straight to object storage', 'Through your app server', 'Into the database first', 'Through the CDN and back'],
+      'Your server only hands out a presigned link. It would be busy for minutes if the file passed through it.',
+      5,
+    ],
+    [
+      'An upload stops at 90%. With a multipart upload, what is sent again?',
+      ['Only the part that failed', 'The whole file', 'The second half of the video', 'Only the file name'],
+      'The other parts are already there. So a bad connection costs seconds, not the whole upload.',
+      6,
+    ],
+    [
+      'What does your database keep for each photo?',
+      ['A small link to it', 'The photo in low quality', 'The photo and a backup', 'Nothing at all'],
+      'The file is in storage, and the database stays small and quick.',
+      2,
+    ],
+    [
+      'A document changes every few seconds while people type. Why is object storage a poor place for it?',
+      ['Every save replaces it all', 'It can only hold photos and videos', 'Files there can be read by anyone', 'It deletes files that change'],
+      'You cannot change one word inside a stored file. A database is made for things that change a lot.',
+      9,
+    ],
+  ],
+  observe: [
+    [
+      'Checkout is slow, and you have 20 services. Which clue shows where the time goes?',
+      ['A trace', 'A metric', 'A log', 'An alert'],
+      'A trace follows one request through all services, so the long bar stands out. A metric only says that something is slow.',
+      3,
+    ],
+    [
+      'You know which service fails, and now want to know why. Where do you look?',
+      ['In its logs', 'In the metrics', 'In the SLO', 'In the trace list'],
+      'Logs are the diary: they say what happened, in detail.',
+      5,
+    ],
+    [
+      'Your target is 99.9% of a million requests. How many may fail?',
+      ['1,000', '100', '10,000', '99'],
+      '0.1% of a million is 1,000. That is your room for mistakes.',
+      8,
+    ],
+    [
+      'Which one should wake someone at 3 am?',
+      ['Payments fail for users', 'One server is 85% busy', 'A disk is half full', 'A nightly job was slower'],
+      'Wake people for what users feel. The others can wait for the morning.',
+      7,
+    ],
+  ],
+  idem: [
+    [
+      'A payment request gets no answer at all. What do you know?',
+      ['It may or may not have worked', 'It certainly failed', 'It certainly worked', 'The server is switched off'],
+      'Maybe the request got lost, maybe only the reply. From outside, both look the same.',
+      1,
+    ],
+    [
+      'All apps wait exactly 4 seconds and try again. The server falls over again. What is missing?',
+      ['Jitter', 'A longer timeout', 'More tries', 'A bigger request'],
+      'They all come back in the same moment. A little random time spreads them out.',
+      5,
+    ],
+    [
+      'Which of these is safe to repeat?',
+      ['Set the name to Asha', 'Add ₹500 to the account', 'Send one more email', 'Take one seat off the list'],
+      'Setting the same name twice changes nothing more. The others do something new each time.',
+      8,
+    ],
+    [
+      'The server replies 400. What should the app do?',
+      ['Fix the request, do not repeat', 'Try again after one second', 'Try again with jitter', 'Wait until it says 200'],
+      '400 means the request itself is wrong. Sent again, it is just as wrong. 503 would be worth a retry.',
+      6,
+    ],
+  ],
+  saga: [
+    [
+      'Bus and hotel are booked, then the payment fails. What does a saga do?',
+      ['Cancel the hotel and the bus', 'Book both of them again', 'Lock all three and wait', 'Leave them and say sorry'],
+      'It goes back step by step and undoes what was done. These are compensating actions.',
+      6,
+    ],
+    [
+      'In two-phase commit, everyone said yes. Then the coordinator dies. What is the problem?',
+      ['All wait and hold their locks', 'All undo their work at once', 'Each one goes on alone', 'The money is paid twice'],
+      'They promised, so they cannot decide alone. Until the coordinator is back, everything they hold is blocked.',
+      4,
+    ],
+    [
+      'Which step belongs at the very end of a saga?',
+      ['Sending the email', 'Holding the seat', 'Booking the hotel', 'Saving the order'],
+      'A sent email cannot be taken back. The others can be cancelled.',
+      7,
+    ],
+    [
+      'A service saves its booking, and crashes before telling the next one. What prevents this?',
+      ['Saving the message with the booking', 'Telling the next service first', 'Trying the booking a second time', 'Giving the service more memory'],
+      'This is an outbox: both are saved in one transaction. After a crash, the message is still there to send.',
+      10,
+    ],
+  ],
+  tcpudp: [
+    [
+      'You download a program file. One piece is lost. What should happen?',
+      ['It is sent again', 'It is skipped', 'The file is shorter', 'The download starts over'],
+      'A file with a hole is useless. TCP notices the missing number and sends that piece again.',
+      4,
+    ],
+    [
+      'A video call loses a piece from two seconds ago. Why not send it again?',
+      ['It would come too late', 'It costs too much money', 'UDP cannot send anything twice', 'The other side did not ask'],
+      'The talk has gone on. Showing what happens now is better than stopping for the past.',
+      8,
+    ],
+    [
+      'With TCP, piece 2 is lost, but 3 and 4 are here. What does your app see?',
+      ['Nothing new until 2 is back', 'Pieces 3 and 4 at once', 'Piece 1, then 3 and 4', 'An error message'],
+      'TCP promised the right order. So 3 and 4 must wait: head-of-line blocking.',
+      5,
+    ],
+    [
+      'HTTP/3 loses one piece of a photo. What happens to the other files on the page?',
+      ['They go on', 'They all wait', 'They start again', 'They are cancelled'],
+      'QUIC keeps the files apart, so one lost piece delays only its own file.',
+      10,
+    ],
+  ],
+  tx: [
+    [
+      '₹500 leaves Asha’s account, then the power goes off. After the restart, with a transaction, what does Asha have?',
+      ['All of her money', '₹500 less', 'Nothing', '₹500 more'],
+      'The transfer was not finished, so the first half is undone. All or nothing.',
+      2,
+    ],
+    [
+      'Why does a database write to a log before it changes the tables?',
+      ['To finish or undo after a crash', 'To make the tables much smaller', 'To show users what has changed', 'To make every read faster'],
+      'The plan is safe on disk. After a restart, it reads the log and knows what to do.',
+      4,
+    ],
+    [
+      'Few people ever edit the same page at the same time. Which way is better?',
+      ['Check for changes when saving', 'Lock the page for everyone', 'Let the last one win quietly', 'Allow only one user a day'],
+      'Optimistic locking: nobody waits, and the rare clash is tried again. A lock would make all wait for nothing.',
+      8,
+    ],
+    [
+      'Two payments each hold a lock the other one needs. What does the database do?',
+      ['Cancel one of them', 'Wait until both give up', 'Give both locks to both', 'Restart the whole database'],
+      'This is a deadlock. One is cancelled and can try again, so the other can finish.',
+      9,
+    ],
+  ],
+  url: [
+    [
+      'Each link is made once and opened 100 times. What should the design care about most?',
+      ['Fast reads', 'Fast writes', 'Lots of disk space', 'Long codes'],
+      'Reads are 100 times more. Five years of links still fit in a few TB, so space is not the hard part.',
+      4,
+    ],
+    [
+      'You want to count every click. Which redirect do you use?',
+      ['302', '301', '404', '200'],
+      'With 301, the browser remembers the answer and may never ask again. With 302, it asks each time.',
+      6,
+    ],
+    [
+      'You make codes by hashing the link and keeping 7 letters. What must you check?',
+      ['Whether the code is taken', 'Whether the link is long', 'Whether the hash is fast', 'Whether the user is new'],
+      'Two links can get the same 7 letters. Counting does not have this problem: every number is new.',
+      8,
+    ],
+    [
+      'Ten servers ask one counter for every new link. How do you take the load off it?',
+      ['Give each a block of numbers', 'Add a second identical counter', 'Let each start counting at 1', 'Make the codes one letter longer'],
+      'With 1,000 numbers at a time, a server asks 1,000 times less. Two identical counters would hand out the same numbers.',
+      10,
+    ],
+  ],
+  'dist-locks': [
+    [
+      'A server takes a lock and crashes. Why can others still go on after a while?',
+      ['The lock ends by itself', 'The store deletes old servers', 'They can share the lock', 'The crash sends a message'],
+      'A lease is a lock with an end time. Without it, nobody could ever take the lock again.',
+      3,
+    ],
+    [
+      'A was frozen, its lease ended, and B has the lock. Then A writes. What stops it?',
+      ['Its token number is too low', 'Its network is switched off', 'B sends it a warning', 'The lease is renewed first'],
+      'Each new lock has a higher number. The storage has seen B’s number, so it refuses A’s.',
+      5,
+    ],
+    [
+      'Two workers may sometimes resize the same photo twice. Nothing breaks. What is enough?',
+      ['A simple lock in Redis', 'A lock with a majority', 'Tokens on every write', 'A person who checks it'],
+      'Only a bit of work is wasted. Stronger locks are for cases where wrong data would be written.',
+      7,
+    ],
+  ],
+  'event-log': [
+    [
+      'A new team wants to read last week’s orders. Why is that possible with a log?',
+      ['Reading removes nothing', 'The kitchen kept a copy', 'Old events are sent again', 'The producer saves them twice'],
+      'In a queue, a message is gone once it is done. In a log it stays, and each reader has its own place.',
+      2,
+    ],
+    [
+      '“Cancelled” was read before “placed” for the same order. What was wrong?',
+      ['They were in different partitions', 'The log lost one of the events', 'Two teams read the same partition', 'The offset was saved too early'],
+      'Order holds only inside one partition. With the order id as the key, both land in the same one.',
+      4,
+    ],
+    [
+      'A topic has 4 partitions, and a group has 6 readers. How many readers have work?',
+      ['4', '6', '2', '1'],
+      'Each partition has exactly one reader in a group. So two readers sit idle.',
+      5,
+    ],
+    [
+      'Events arrive at 100 a second, and readers finish 80. What happens?',
+      ['They fall further behind', 'They catch up at night', 'Events are thrown away', 'The producer slows down'],
+      'The gap, called lag, grows by 20 every second. So watch it, and add readers in time.',
+      10,
+    ],
+  ],
+  isolation: [
+    [
+      'A report reads money from a transfer that is cancelled later. What is this called?',
+      ['A dirty read', 'A phantom', 'A lost update', 'A deadlock'],
+      'It read data that was not finished, and in the end never existed.',
+      1,
+    ],
+    [
+      'Two people read stock 10, and both save 9. What was lost?',
+      ['One of the two sales', 'The whole stock count', 'Both of the sales', 'Nothing, 9 is right'],
+      'Two were sold, so it should be 8. Each one saved over the other: a lost update.',
+      6,
+    ],
+    [
+      'Clashes on a row are very common. Which way avoids endless retries?',
+      ['Lock the row first', 'Check the version at the end', 'Read the row twice', 'Use no transaction'],
+      'With a lock, the second one waits once. Checking at the end would fail again and again.',
+      7,
+    ],
+    [
+      'Two doctors sign off at the same moment, and nobody is left on call. Why did no lock notice?',
+      ['They changed different rows', 'They used the same account', 'One of them was much slower', 'The rule was saved too late'],
+      'Nothing clashed, because each changed only their own row. This is write skew. Serializable catches it.',
+      9,
+    ],
+  ],
+  news: [
+    [
+      'Each of 1,000 posts must go into the lists of 200 followers. How many writes is that?',
+      ['200,000', '1,200', '1,000', '20,000'],
+      '1,000 × 200. This is the price of fan-out on write. In return, opening the feed is one quick read.',
+      6,
+    ],
+    [
+      'A star has 30 million followers. Why not push the post into every list?',
+      ['It would take minutes', 'Stars have no followers list', 'The post is too long', 'Followers would see it twice'],
+      'So leave a star’s posts in one place, and mix them in when someone opens the feed.',
+      11,
+    ],
+    [
+      'Asha deletes a post that is in 500 lists. How much must be changed?',
+      ['One row', '500 lists', 'Every photo', 'All followers’ phones'],
+      'Lists hold only ids. The post itself is gone, so every feed skips it.',
+      13,
+    ],
+    [
+      'While Ravi scrolls, new posts arrive, and he sees some posts twice. What fixes it?',
+      ['A cursor: after this post', 'Skipping a few more posts', 'Loading the whole feed', 'Hiding all the new posts'],
+      '“Skip 20” counts from the top, and the top has moved. A cursor remembers the last post seen.',
+      15,
+    ],
+  ],
+  notify: [
+    [
+      'A login code is stuck behind a million offers. What should the design have?',
+      ['Separate queues', 'A larger queue', 'Shorter offers', 'Faster phones'],
+      'Urgent and slow messages must not share one line. Otherwise the offers decide when the code arrives.',
+      11,
+    ],
+    [
+      'Apple answers “unregistered” for a phone’s token. What do you do?',
+      ['Delete that token', 'Try again in a minute', 'Send it as an SMS twice', 'Ask Apple to add it'],
+      'The app is gone from that phone, so trying again will never work. “Busy” would be a reason to wait.',
+      12,
+    ],
+    [
+      'The email company is slow today. With one queue for each channel, what happens to push?',
+      ['Nothing, it goes on', 'It waits behind email', 'It is turned into email', 'It is sent twice'],
+      'Each channel has its own line. In one shared queue, everything would wait behind email.',
+      10,
+    ],
+    [
+      'A worker sends a push and crashes before noting it. The next one sends it again. Why does Asha see one?',
+      ['Both have the same id', 'Her phone was offline', 'The second has no text', 'Push is never repeated'],
+      'The phone replaces a message that has the same id.',
+      13,
+    ],
+  ],
+  payments: [
+    [
+      'Asha taps Pay, sees an error, and taps again. What prevents two charges?',
+      ['The same key both times', 'A longer waiting time', 'A second confirmation page', 'A different card each time'],
+      'The key is made once for this payment. Seeing it again, the provider repeats the first answer.',
+      9,
+    ],
+    [
+      'The provider does not answer for 10 seconds. How do you mark the payment?',
+      ['Processing', 'Failed', 'Paid', 'Refunded'],
+      'It may have worked. Marked as failed, Asha would pay again. So keep it open and ask until you know.',
+      12,
+    ],
+    [
+      'Someone sends a false “payment done” to your webhook. What do you check first?',
+      ['The signature', 'The amount', 'The time of day', 'The order number'],
+      'Anyone can call that address and can guess amounts. Only the provider can sign.',
+      13,
+    ],
+    [
+      'Why compare both lists every night if webhooks already report results?',
+      ['Some messages never arrive', 'The provider changes its prices', 'Webhooks are sent only at night', 'Orders are deleted in the evening'],
+      'The check finds payments nobody told you about. Each path covers for the others.',
+      15,
+    ],
+  ],
+  tickets: [
+    [
+      'Two people tap the same seat. Both see “free”, and both get it. What was wrong?',
+      ['Check and write were two steps', 'The seat map was too old', 'The database was too slow', 'Both used the same phone'],
+      'Between the check and the write there is a gap. “Take it only if it is free” closes it.',
+      8,
+    ],
+    [
+      'Asha holds a seat and closes the app. Why is the seat not lost?',
+      ['Her hold ends by itself', 'The seat is sold twice', 'Ravi can remove her hold', 'The app pays for her'],
+      'After 8 minutes, the seat counts as free, even if the cleaning job is late.',
+      10,
+    ],
+    [
+      'Say 2,000 people can be inside, and each needs 4 minutes. How many enter per minute?',
+      ['500', '2,000', '8,000', '250'],
+      '2,000 ÷ 4 = 500 leave each minute, so 500 can come in.',
+      15,
+    ],
+    [
+      'The money arrives after the hold ended, and Ravi now has the seat. What is right?',
+      ['Refund Asha at once', 'Give the seat to both', 'Take it back from Ravi', 'Keep the money for later'],
+      'One seat, one owner. To make this rare, extend the hold before charging.',
+      13,
+    ],
+  ],
+  'unique-ids': [
+    [
+      'Two databases both count 1, 2, 3. What goes wrong when you join the data?',
+      ['Two orders have the same id', 'The numbers become too long', 'The orders lose their dates', 'Nothing, they fit together'],
+      'Each one counts alone, so both hand out the same numbers.',
+      1,
+    ],
+    [
+      'Random ids make inserts slow in a big table. Why?',
+      ['They land all over the index', 'They are hard to make', 'They repeat very often', 'They hold the time first'],
+      'The ids are kept sorted on disk. Random ones touch pages everywhere. With the time first, new ids join the last page.',
+      3,
+    ],
+    [
+      'You need ids that are short, sorted by time, and made by many machines. What fits?',
+      ['Snowflake', 'UUID version 4', 'One counter for all', 'The user’s phone number'],
+      'Time, machine number and a small counter fit in 64 bits. UUID version 4 is random and longer.',
+      5,
+    ],
+  ],
+  video: [
+    [
+      'The upload breaks at part 91 of 120. What is sent again?',
+      ['Part 91', 'All 120 parts', 'Parts 1 to 91', 'Parts 91 to 120 twice'],
+      'Each part stands alone. So a tunnel costs 10 MB, not 1.2 GB.',
+      10,
+    ],
+    [
+      'Converting one video takes 80 minutes on one worker. How does it become much faster?',
+      ['Cut it up for many workers', 'Use a smaller phone screen', 'Skip the sound of the video', 'Convert it while people watch'],
+      'Small segments can be done at the same time. A hundred workers share 400 small jobs.',
+      12,
+    ],
+    [
+      'Ravi’s network drops while he watches. What does the player do?',
+      ['It picks a lower quality', 'It stops until it is better', 'It starts from the beginning', 'It downloads the whole film'],
+      'Before each piece, it checks the network and chooses what fits. This is adaptive bitrate.',
+      14,
+    ],
+    [
+      'Viewers need 10 Tbit/s, and the CDN covers 95%. What must your storage send?',
+      ['0.5 Tbit/s', '9.5 Tbit/s', '5 Tbit/s', '10 Tbit/s'],
+      'Only the missing 5% come from storage: 5% of 10 is 0.5.',
+      15,
+    ],
+  ],
+};
