@@ -392,7 +392,7 @@ export const AREAS: Area[] = [
           ['eclipses', 'Eclipses', 'Three things in one line.'],
           ['orbits', 'Why satellites do not fall', 'They do, and they miss.'],
           ['black-holes', 'Black holes', 'Where not even light gets out.'],
-          ['stars-life', 'The life of a star', 'From dust to diamond-dense.'],
+          ['stars-life', 'The life of a star', 'From cold gas to a tiny, heavy core.'],
         ],
       ],
       [
