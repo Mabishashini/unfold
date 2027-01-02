@@ -2,8 +2,8 @@ import { TERMS } from './content/terms';
 import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
 import { monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
 import { $, all, clock } from './dom';
-import { badges, best, drawing, level, points } from './game';
-import { load, next, started, type Progress } from './progress';
+import { badges, best, drawing, level, points, shapeDays } from './game';
+import { folds, load, next, started, type Progress } from './progress';
 import { plain, search } from './search';
 import { badgeStar, constellation, dust, monthSky, shape } from './sky';
 import { length, STORIES } from './stories';
@@ -19,9 +19,9 @@ export const AREAS = ALL.map((area) => ({ ...area, sections: area.sections.filte
 export const AREA_STORIES = AREAS.map((area) => area.sections.flatMap((section) => ready(section[2])));
 export const ORDER = AREA_STORIES.flat();
 export const DESIGNS = ready(AREAS[0].sections.at(-1)![2]);
-/** The story that comes after this one in the list. */
 /** Whether the questions of this topic come up in job interviews. */
 export const isPrep = (id: string) => !!AREAS.find((area) => area.sections.some((section) => section[2].some((topic) => topic[0] === id)))?.prep;
+/** The story that comes after this one in the list. */
 export const following = (id: string) => ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
 
 const ROW = 96;
@@ -62,6 +62,9 @@ export function showAreaOf(topic: string) {
   if (area) showArea(area.id);
 }
 
+/** The folds of every star, one list for each shape. */
+export const skyFolds = (p: Progress) => shapeDays(p.days, today()).map((week) => week.map((day) => folds(p, day)));
+
 /** The streak, the concept of the day and the next story. */
 function refreshToday(p: Progress) {
   const now = today();
@@ -69,18 +72,21 @@ function refreshToday(p: Progress) {
   const done = p.days.includes(now);
   const days = streak(p.days, now);
   const { index, stars } = drawing(p.days, now);
-  $('st-f').innerHTML = constellation(shape(index), stars, { wait: !done });
+  $('st-f').innerHTML = constellation(shape(index), stars, { wait: !done, folds: skyFolds(p).at(-1) });
   $('st-n').textContent = days ? `${days}-day streak` : p.days.length ? 'Start a new streak' : 'Light your first star';
 
   $('today').href = `#${id}`;
   $('today-t').textContent = STORIES[id].title;
-  $('today-c').textContent = p.done.includes(id) ? 'Watched' : clock(length(STORIES[id]));
+  $('today-c').textContent = p.done.includes(id) ? 'Learned' : p.watched.includes(id) ? 'Quiz left' : clock(length(STORIES[id]));
 
-  const offer = next(p, ORDER);
+  // When everything is learned, an old lesson comes back. Its quiz lights the star too.
+  const mine = p.done.filter((x) => STORIES[x]);
+  const offer = next(p, ORDER) ?? (mine.length ? { id: pickFor(now, mine), resume: false } : undefined);
   $('p-next').hidden = !offer || offer.id === id;
   if (offer) {
+    const what = p.watched.includes(offer.id) ? 'Quiz' : p.done.includes(offer.id) ? 'Review' : offer.resume ? 'Continue' : 'Next';
     $('p-next').href = `#${offer.id}`;
-    $('p-next').innerHTML = `${offer.resume ? 'Continue' : 'Next'}: <b>${STORIES[offer.id].title}</b>`;
+    $('p-next').innerHTML = `${what}: <b>${STORIES[offer.id].title}</b>`;
   }
 }
 
@@ -93,9 +99,9 @@ function refreshPath(p: Progress) {
     el.classList.toggle('done', done);
     el.classList.toggle('now', id === current);
     el.querySelector('i').innerHTML = done ? TICK : PLAY;
-    el.ariaLabel = `${STORIES[id].title}${done ? ', watched' : ''}`;
+    el.ariaLabel = `${STORIES[id].title}${done ? ', learned' : ''}`;
     const time = el.querySelector('small');
-    time.textContent = done ? '' : begun.has(id) ? 'Continue' : id === current ? 'Start' : time.dataset.time;
+    time.textContent = done ? '' : p.watched.includes(id) ? 'Quiz left' : begun.has(id) ? 'Continue' : id === current ? 'Start' : time.dataset.time;
   }
   for (const line of all('.path path')) line.classList.toggle('done', p.done.includes(line.dataset.from));
   all('#areas small').forEach((el, i) => (el.textContent = `${AREA_STORIES[i].filter((id) => p.done.includes(id)).length} of ${AREA_STORIES[i].length}`));
@@ -107,13 +113,14 @@ function refreshPath(p: Progress) {
 
 /** The month on screen in the You tab. Empty means this month. */
 let month = '';
-function refreshMonth(days: string[]) {
+function refreshMonth(p: Progress) {
+  const { days } = p;
   const current = today().slice(0, 7);
   const shown = month || current;
   const first = [...days].sort()[0]?.slice(0, 7) ?? current;
   const count = days.filter((day) => day.startsWith(shown)).length;
   $('m-name').textContent = monthName(shown);
-  $('m-sky').innerHTML = monthSky(monthCells(shown), days);
+  $('m-sky').innerHTML = monthSky(monthCells(shown), days, (day) => folds(p, day));
   $('m-sky').ariaLabel = `${count} ${count === 1 ? 'day' : 'days'} with a finished story`;
   $('m-prev').disabled = shown <= first;
   $('m-next').disabled = shown >= current;
@@ -125,11 +132,12 @@ function refreshYou(p: Progress) {
   const now = today();
   $('y-now').textContent = streak(p.days, now);
   $('y-best').textContent = best(p.days);
-  refreshMonth(p.days);
+  refreshMonth(p);
 
   const { index, stars } = drawing(p.days, now);
-  const shapes = Array.from({ length: index + 1 }, (_, i) => [shape(i), i < index ? 7 : stars] as const).slice(-9);
-  $('y-sky').innerHTML = shapes.map(([s, n]) => `<div>${constellation(s, n, { size: 92 })}<span>${s.name}</span></div>`).join('');
+  const all = skyFolds(p);
+  const shapes = Array.from({ length: index + 1 }, (_, i) => [shape(i), i < index ? 7 : stars, all[i] ?? []] as const).slice(-9);
+  $('y-sky').innerHTML = shapes.map(([s, n, f]) => `<div>${constellation(s, n, { size: 92, folds: f })}<span>${s.name}</span></div>`).join('');
 
   const score = points(p);
   const { number, name, next: up, left, part } = level(score);
@@ -172,7 +180,7 @@ export function setupHome() {
   for (const el of all('.dust')) el.innerHTML = dust;
   const turn = (by: number) => () => {
     month = moveMonth(month || today().slice(0, 7), by);
-    refreshMonth(load().days);
+    refreshMonth(load());
   };
   $('m-prev').onclick = turn(-1);
   $('m-next').onclick = turn(1);

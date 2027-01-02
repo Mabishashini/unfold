@@ -1,10 +1,10 @@
 import { streak, today } from './days';
 import { $, still } from './dom';
 import { badges, cheer, drawing, level, points } from './game';
-import { AREA_STORIES, DESIGNS, following, ORDER } from './home';
+import { AREA_STORIES, DESIGNS, following, ORDER, skyFolds } from './home';
 import { questionsName } from './player';
-import type { Progress } from './progress';
-import { constellation, shape } from './sky';
+import { folds, FOLDS, type Progress } from './progress';
+import { constellation, gem, shape } from './sky';
 import { PARENT, STORIES } from './stories';
 
 const PASTELS = ['#f7a8c8', '#d5c4fb', '#f5c95e', '#fff3f7', '#c9f0df', '#cde2ff'];
@@ -85,9 +85,14 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   );
   $('pt-s').textContent = STORIES[story].title;
   const { index, stars } = drawing(after.days, now);
-  $('pt-f').innerHTML = constellation(shape(index), stars, { size: 230, grow: newDay });
+  const count = folds(after, now);
+  // The first lesson of a day lights its star. The next ones fold that star, shown large.
+  $('pt-f').innerHTML = newDay
+    ? constellation(shape(index), stars, { size: 230, grow: true, folds: skyFolds(after).at(-1) })
+    : `<svg class="stars" viewBox="-50 -50 100 100" width="230" height="222" fill="none" aria-hidden="true"><g class="fold-a">${gem(0, 0, 30, 'var(--s3)', folds(before, now))}</g><g class="fold-b">${gem(0, 0, 30, 'var(--s3)', count)}</g></svg>`;
   $('pt-d').textContent = newDay && stars === 7 ? `${days}-day streak. You completed the ${shape(index).name}` : `${days}-day streak`;
-  const notes = [`+${gained} points`];
+  if (!newDay) $('pt-d').textContent = count >= FOLDS ? 'Your star shines like a diamond' : `${count} lessons today, so your star has ${count} folds`;
+  const notes = gained ? [`+${gained} points`] : [];
   const score = after.quiz[story];
   if (score && before.quiz[story] !== score) notes.push(`Quiz: ${score[0]} of ${score[1]}`);
   if (is.number > was.number) notes.push(`Level ${is.number}: ${is.name}`);

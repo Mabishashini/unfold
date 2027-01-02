@@ -19,16 +19,18 @@ export function streak(days: string[], now: string): number {
   return count;
 }
 
-/** The length of every run of days in a row, oldest first. */
-export function runs(days: string[]): number[] {
+/** Every run of days in a row, oldest first. */
+export function runDays(days: string[]): string[][] {
   const all = [...new Set(days)].sort();
-  const out: number[] = [];
+  const out: string[][] = [];
   all.forEach((day, i) => {
-    if (i && number(day) === number(all[i - 1]) + 1) out[out.length - 1]++;
-    else out.push(1);
+    if (i && number(day) === number(all[i - 1]) + 1) out[out.length - 1].push(day);
+    else out.push([day]);
   });
   return out;
 }
+/** The length of every run. */
+export const runs = (days: string[]) => runDays(days).map((run) => run.length);
 
 /** Months are written as 2027-01. */
 export const moveMonth = (month: string, by: number) => {

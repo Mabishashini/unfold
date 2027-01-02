@@ -27,7 +27,7 @@ export const AREAS: Area[] = [
         'lav',
         [
           ['caching', 'Caching', 'Keep popular answers in memory so the database does less work.'],
-          ['caching-deep', 'Caching in depth', 'Eviction, write strategies and failures.'],
+          ['caching-deep', 'Cache eviction and writes', 'What to remove, how to save changes, and what can fail.'],
           ['index', 'Database indexes', 'Find a row without reading the whole table.'],
           ['cdn', 'CDN', 'Serve files from a place near the user.'],
           ['search-index', 'How search works', 'Find a word in millions of pages.'],

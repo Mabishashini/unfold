@@ -3,7 +3,8 @@ import { isDay } from './days';
 /**
  * What this visitor has watched. It lives in their browser. If they sign in, account.ts keeps a copy on the server.
  * `part` is the scene to continue from, and `seen` are the scenes played so far, both for unfinished stories.
- * `days` are the days they finished a story, for the streak. `quiz` holds the best result of each quiz. `time` is when this was last changed.
+ * `days` are the days they finished a story, for the streak. `quiz` holds the best result of each quiz.
+ * `watched` are stories seen to the end whose quiz is still open. `lessons` are the first lessons finished on each day: each one is a fold in the star of that day. `time` is when this was last changed.
  */
 export type Progress = {
   done: string[];
@@ -11,12 +12,14 @@ export type Progress = {
   seen: Record<string, number[]>;
   days: string[];
   quiz: Record<string, [right: number, total: number]>;
+  watched: string[];
+  lessons: Record<string, string[]>;
   last?: string;
   time?: number;
 };
 const KEY = 'unfold-progress';
 
-export const empty = (): Progress => ({ done: [], part: {}, seen: {}, days: [], quiz: {} });
+export const empty = (): Progress => ({ done: [], part: {}, seen: {}, days: [], quiz: {}, watched: [], lessons: {} });
 
 /** Reads saved text, and starts fresh if it is missing or broken. */
 export function parse(text: string | null): Progress {
@@ -32,7 +35,10 @@ export function parse(text: string | null): Progress {
     const score = (x: unknown) => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger) && x[0] >= 0 && x[0] <= x[1] && x[1] <= 20;
     const quiz = Object.fromEntries(Object.entries(data.quiz ?? {}).filter(([, x]) => score(x))) as Progress['quiz'];
     const time = typeof data.time === 'number' ? data.time : undefined;
-    return { done, part, seen, days, quiz, time, last: typeof data.last === 'string' ? data.last : undefined };
+    const watched = Array.isArray(data.watched) ? data.watched.filter((id: unknown) => typeof id === 'string' && !done.includes(id)) : [];
+    const ids = (x: unknown) => Array.isArray(x) && x.every((id) => typeof id === 'string');
+    const lessons = Object.fromEntries(Object.entries(data.lessons ?? {}).filter(([day, x]) => isDay(day) && ids(x))) as Progress['lessons'];
+    return { done, part, seen, days, quiz, watched, lessons, time, last: typeof data.last === 'string' ? data.last : undefined };
   } catch {
     return empty();
   }
@@ -40,19 +46,39 @@ export function parse(text: string | null): Progress {
 
 /** Remembers where to continue. Only looking at the first scene, or opening a watched story again, changes nothing. */
 export function visit(p: Progress, id: string, scene: number, total: number): Progress {
-  if (p.done.includes(id) || scene === 0 || scene >= total - 1) return p;
+  if (p.done.includes(id) || p.watched.includes(id) || scene === 0 || scene >= total - 1) return p;
   return { ...p, part: { ...p.part, [id]: scene }, last: id };
 }
 
-/** A story counts as watched when its last scene and most of the others have really played. Skipping to the end is not enough. */
-export const ENOUGH = 0.8;
-export function played(p: Progress, id: string, scene: number, total: number, day: string): Progress {
-  const scenes = [...new Set([...(p.seen[id] ?? []), scene])];
-  if (!scenes.includes(total - 1) || scenes.length < total * ENOUGH) return { ...p, seen: { ...p.seen, [id]: scenes } };
-  const add = (list: string[], item: string) => (list.includes(item) ? list : [...list, item]);
-  const without = <T>(list: Record<string, T>) => Object.fromEntries(Object.entries(list).filter(([x]) => x !== id));
-  return { ...p, done: add(p.done, id), part: without(p.part), seen: without(p.seen), days: add(p.days, day), last: id };
+/** A star has this many folds at most. */
+export const FOLDS = 5;
+const add = (list: string[], item: string) => (list.includes(item) ? list : [...list, item]);
+const without = <T>(list: Record<string, T>, id: string) => Object.fromEntries(Object.entries(list).filter(([x]) => x !== id));
+
+/** The lesson is finished: it lights the star of this day, or adds a fold to it. */
+export function learned(p: Progress, id: string, day: string): Progress {
+  const lessons = { ...p.lessons, [day]: add(p.lessons[day] ?? [], id).slice(0, FOLDS) };
+  const watched = p.watched.filter((x) => x !== id);
+  return { ...p, done: add(p.done, id), watched, lessons, part: without(p.part, id), seen: without(p.seen, id), days: add(p.days, day), last: id };
 }
+
+/** Counts a scene that has really played. After the last missing one, the quiz opens. A story without a quiz is then finished. */
+export function played(p: Progress, id: string, scene: number, total: number, day: string, quiz: boolean): Progress {
+  if (p.watched.includes(id) || (quiz && p.done.includes(id))) return p;
+  const scenes = [...new Set([...(p.seen[id] ?? []), scene])];
+  if (scenes.length < total) return { ...p, seen: { ...p.seen, [id]: scenes } };
+  if (!quiz) return learned(p, id, day);
+  return { ...p, watched: [...p.watched, id], part: { ...p.part, [id]: total - 1 }, seen: without(p.seen, id), last: id };
+}
+/** The first scene that still has to play before the quiz opens, and how many there are. */
+export function missing(p: Progress, id: string, total: number): { first: number; left: number } | undefined {
+  if (p.watched.includes(id) || p.done.includes(id)) return undefined;
+  const seen = new Set(p.seen[id]);
+  const open = Array.from({ length: total }, (_, i) => i).filter((i) => !seen.has(i));
+  return open.length ? { first: open[0], left: open.length } : undefined;
+}
+/** How many folds the star of a day has. Days from before lessons were counted have one. */
+export const folds = (p: Progress, day: string) => Math.max(1, p.lessons[day]?.length ?? 0);
 
 /** Keeps the best result of a quiz. */
 const better = (a?: [number, number], b?: [number, number]) => (!a || (b && b[0] / b[1] >= a[0] / a[1]) ? b! : a);
@@ -62,7 +88,7 @@ export const answered = (p: Progress, id: string, right: number, total: number):
 });
 
 /** Every story that was started, finished or not. */
-export const started = (p: Progress) => new Set([...p.done, ...Object.keys(p.seen), ...Object.keys(p.part)]);
+export const started = (p: Progress) => new Set([...p.done, ...p.watched, ...Object.keys(p.seen), ...Object.keys(p.part)]);
 /** Visitors can start a few stories, and can always go back to those. */
 export const isFree = (p: Progress, id: string, limit: number) => started(p).has(id) || started(p).size < limit;
 
@@ -74,8 +100,13 @@ export function merge(a: Progress, b: Progress): Progress {
   const open = <T>(list: Record<string, T>) => Object.fromEntries(Object.entries(list).filter(([id]) => !done.includes(id)));
   const seen = { ...open(older.seen), ...newer.seen };
   for (const id in seen) seen[id] = [...new Set([...(older.seen[id] ?? []), ...(newer.seen[id] ?? [])])];
+  const lessons = Object.fromEntries(
+    Object.keys({ ...older.lessons, ...newer.lessons }).map((day) => [day, join(older.lessons[day] ?? [], newer.lessons[day] ?? []).slice(0, FOLDS)]),
+  );
   return {
     done,
+    watched: join(older.watched, newer.watched).filter((id) => !done.includes(id)),
+    lessons,
     part: { ...open(older.part), ...open(newer.part) },
     seen,
     days: join(older.days, newer.days).sort(),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { badges, best, cheer, drawing, level, lit, points, shapesDone } from '../src/game';
+import { badges, best, cheer, drawing, level, lit, points, shapeDays, shapesDone } from '../src/game';
 import { SHAPES } from '../src/sky';
 import { empty } from '../src/progress';
 
@@ -18,6 +18,13 @@ describe('the constellation', () => {
   it('keeps finished shapes after a streak is lost', () => {
     expect(shapesDone([...days(15), '2027-03-01'])).toBe(2);
     expect(drawing([...days(15), '2027-03-01'], '2027-03-01')).toEqual({ index: 2, stars: 1 });
+  });
+  it('knows which days every shape is made of', () => {
+    expect(shapeDays(days(9), '2027-01-09')).toEqual([days(7), days(9).slice(7)]);
+    expect(shapeDays(days(7), '2027-01-07')).toEqual([days(7)]);
+    expect(shapeDays(days(7), '2027-01-08')).toEqual([days(7), []]);
+    expect(shapeDays([...days(3), '2027-02-01'], '2027-02-02')).toEqual([['2027-02-01']]);
+    expect(shapeDays([], '2027-01-08')).toEqual([[]]);
   });
   it('has seven stars in every shape, and only real lines', () => {
     for (const { stars, lines } of SHAPES) {

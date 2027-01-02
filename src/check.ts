@@ -1,7 +1,9 @@
 import { CHECKS, type Check } from './checks';
 import { $, still } from './dom';
 import { paint } from './film';
-import { answered, load, save } from './progress';
+import { today } from './days';
+import { celebrate } from './party';
+import { answered, learned, load, save } from './progress';
 import { star } from './sky';
 import { STORIES } from './stories';
 
@@ -11,8 +13,6 @@ let at = 0;
 let right = 0;
 let marks: boolean[] = [];
 let order: number[] = [];
-/** What comes after the quiz. Without it, the quiz shows its own result. */
-let after: (() => void) | undefined;
 let playing = 0;
 
 /** SVG has no `hidden` property, only the attribute. */
@@ -101,12 +101,11 @@ function result(total: number) {
   $('ck-next').textContent = 'Done';
 }
 
-/** Opens the quiz of a story. `then` runs when it closes, finished or not. */
-export function check(id: string, then?: () => void) {
+/** Opens the quiz of a story. Answering all of it finishes the lesson. */
+export function check(id: string) {
   story = id;
   at = right = 0;
   marks = [];
-  after = then;
   $('ck-t').textContent = STORIES[id].title;
   ask();
   if (!$('check').open) $('check').showModal();
@@ -123,13 +122,13 @@ export function setupCheck() {
     if (++at < total) return ask();
     // On the result screen this button only closes.
     if (at > total) return $('check').close();
-    save(answered(load(), story, right, total));
-    if (after) $('check').close();
-    else result(total);
+    const before = load();
+    save(learned(answered(before, story, right, total), story, today()));
+    // A new lesson for today lights the star or folds it. Practising the same one again only shows the result.
+    if (before.lessons[today()]?.includes(story)) return result(total);
+    $('check').close();
+    celebrate(before, load(), story);
   };
   $('ck-x').onclick = () => $('check').close();
-  $('check').onclose = () => {
-    cancelAnimationFrame(playing);
-    after?.();
-  };
+  $('check').onclose = () => cancelAnimationFrame(playing);
 }

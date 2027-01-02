@@ -1727,3 +1727,47 @@ main {
 #ck-in:focus {
   outline: none;
 }
+
+/* stars that shine, and a star that gets a fold */
+.glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 3.2s ease-in-out infinite;
+}
+@keyframes glow {
+  50% {
+    opacity: 0.012;
+  }
+}
+.fold-a {
+  animation: fold-a 0.5s 0.9s ease-in both;
+}
+.fold-b {
+  animation: fold-b 0.9s 1.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes fold-a {
+  to {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.3);
+  }
+}
+@keyframes fold-b {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.3);
+  }
+}
+.lock {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.lock svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}

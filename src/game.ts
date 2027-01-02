@@ -1,4 +1,4 @@
-import { runs, streak } from './days';
+import { runDays, runs, streak } from './days';
 import type { Progress } from './progress';
 
 /**
@@ -46,6 +46,13 @@ export function drawing(days: string[], today: string) {
   if (stars < WEEK) return { index: done, stars };
   // A shape finished today stays up until tomorrow.
   return days.includes(today) ? { index: done - 1, stars } : { index: done, stars: 0 };
+}
+/** The days of every finished shape, oldest first, and then those of the one being drawn. */
+export function shapeDays(days: string[], today: string): string[][] {
+  const weeks = runDays(days).flatMap((run) => Array.from({ length: Math.floor(run.length / WEEK) }, (_, i) => run.slice(i * WEEK, (i + 1) * WEEK)));
+  const { index, stars } = drawing(days, today);
+  const open = stars && stars < WEEK ? runDays(days).at(-1)!.slice(-stars) : [];
+  return index < weeks.length ? weeks : [...weeks, open];
 }
 /** The longest run of days ever. */
 export const best = (days: string[]) => Math.max(0, ...runs(days));

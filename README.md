@@ -22,7 +22,7 @@ Stories link to each other: when a scene touches something that has its own stor
 
 Each scene shows its sentence first and then plays the animation, so you never have to read and watch at once. Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 
-Unfold remembers what you have watched and where you stopped. This stays in your browser, unless a server is set up and you sign in. There is a concept of the day and a streak drawn as a constellation: each day you finish a story lights one star, and each full week completes a new shape. Points, levels and badges come from the same progress. You can also install it on a phone or computer, and it works offline.
+Unfold remembers what you have watched and where you stopped. This stays in your browser, unless a server is set up and you sign in. There is a concept of the day and a streak drawn as a constellation: each day you finish a lesson (the story and its quiz) lights one star, each further lesson that day adds a fold to it, and each full week completes a new shape. Points, levels and badges come from the same progress. You can also install it on a phone or computer, and it works offline.
 
 ## Run it
 

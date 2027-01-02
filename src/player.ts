@@ -7,7 +7,7 @@ import { following, isPrep } from './home';
 import { check, hasCheck } from './check';
 import { paint } from './film';
 import { celebrate } from './party';
-import { load, played, save, visit } from './progress';
+import { load, missing, played, save, visit } from './progress';
 import { PARENT, readTime, STORIES } from './stories';
 
 /**
@@ -69,18 +69,13 @@ export function open(story: string, from?: number) {
   $('chaps').innerHTML = chapters.map(([name, i]) => `<button data-c="${i}">${name}</button>`).join('');
   $('chaps').scrollLeft = 0;
   $('script').innerHTML = chapters.map(([name, first], k) => chapterText(name, first, chapters[k + 1]?.[1] ?? scenes.length)).join('');
-  const quiz = `#${PARENT[story] ?? story}-interview`;
   const next = following(story);
-  const onward = `<a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
-  const questions = (main: string) => `<a class="btn${main}" href="${quiz}">${questionsName(story)}</a>`;
-  const ask = hasCheck(story) ? '<button class="btn go" data-check>Quick quiz</button>' : '';
   const links = [...deeper.filter(Boolean).map((to) => [`#${to}`, STORIES[to].title] as const), ...more];
   const extras = links.filter(
     ([href], i) =>
       !/-interview$/.test(href) && href !== `#${next}` && (/^#caching-/.test(href) || STORIES[href.slice(1)]) && links.findIndex((l) => l[0] === href) === i,
   );
-  $('end-b').innerHTML = (ask || questions(' go')) + onward;
-  $('onward').innerHTML = ask + questions(ask ? '' : ' go') + onward;
+  drawNext();
   $('more').hidden = !extras.length;
   $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${STORIES[href.slice(1)]?.title ?? label}</a>`).join('');
   $('words').hidden = story !== 'caching-deep';
@@ -174,16 +169,34 @@ function keepMarks(el: HTMLElement) {
 /** Counts scene `i` as watched, because it has just played to its end. */
 function finish(i: number) {
   const before = load();
-  const after = played(before, id, i, scenes.length, today());
+  const quiz = hasCheck(id);
+  const after = played(before, id, i, scenes.length, today(), quiz);
+  if (after === before) return;
   save(after);
+  drawNext();
+  const open = after.watched.length > before.watched.length;
   const gained = after.done.length > before.done.length || after.days.length > before.days.length;
-  if (!gained) return;
+  if (!open && !gained) return;
   const story = id;
   setTimeout(() => {
     if (story !== id || $('topic').hidden) return;
-    const done = () => celebrate(before, load(), story);
-    hasCheck(story) ? check(story, done) : done();
+    open ? check(story) : celebrate(before, load(), story);
   }, 700);
+}
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></svg>';
+/** The buttons after a story. The quiz stays locked until every scene has played, and its button goes to the first one missing. */
+function drawNext() {
+  const next = following(id);
+  const onward = `<a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
+  const questions = (main: string) => `<a class="btn${main}" href="#${PARENT[id] ?? id}-interview">${questionsName(id)}</a>`;
+  const gap = hasCheck(id) && missing(load(), id, scenes.length);
+  const ask = !hasCheck(id)
+    ? ''
+    : gap
+      ? `<button class="btn lock" data-miss="${gap.first}">${LOCK}Quiz: ${gap.left} ${gap.left === 1 ? 'scene' : 'scenes'} left</button>`
+      : '<button class="btn go" data-check>Quick quiz</button>';
+  $('end-b').innerHTML = (ask || questions(' go')) + onward;
+  $('onward').innerHTML = ask + questions(ask ? '' : ' go') + onward;
 }
 const label = () => (atEnd() ? 'Replay' : at >= holdAt(at) ? 'Go on' : 'Play');
 
@@ -241,6 +254,13 @@ function setRate(value: number) {
 }
 
 export function setupPlayer() {
+  $('s-watch').addEventListener('click', (e: MouseEvent) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-miss]');
+    if (!b) return;
+    seek(starts[+b.dataset.miss!]);
+    setPlay(true);
+    $('stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  });
   $('keep').onclick = () => askToSignIn(id);
   $('bar').oninput = () => seek(+$('bar').value);
   $('playb').onclick = $('film').onclick = () => setPlay(!playing);

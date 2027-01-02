@@ -483,7 +483,7 @@ const SCENES: Scene[] = [
 ];
 
 export const story: Story = {
-  title: 'Caching, deeper',
+  title: 'Cache eviction and writes',
   summary: 'Eviction rules and more',
   scenes: SCENES,
   more: [
