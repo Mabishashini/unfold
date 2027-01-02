@@ -1,8 +1,10 @@
 # Unfold syllabus
 
-Ten new stories a week, for twelve weeks. Each week has one theme: everyday things and how they really work, the concepts behind them, and most weeks end with a design question that puts them together.
+Ten new stories a week, for sixteen weeks. Each week has one theme, and most weeks end with a design question that puts it together. Until week 8, weeks about everyday things take turns with weeks about the big systems behind them.
 
-73 are “How it works”, 35 are concepts and 12 are design questions. They add to the 103 concepts already in the app.
+74 are “How it works”, 70 are concepts and 16 are design questions. They add to the 103 concepts already in the app.
+
+Stories about a product, such as DynamoDB or Envoy, teach the idea first and use the product as the example, because the idea stays true when products change. They use only what the company or project has published.
 
 **A story is added only when it is good.** It starts from the question below, shows the real mechanism, says what fails and why, links to the stories it builds on, and ends with a quiz. If a week has only seven good ones, seven are added and the rest move to the next week.
 
@@ -23,7 +25,22 @@ Tick a topic when it is live.
 | ☐   | Normalisation                     | Why split one big table into several, and when not to?           | Concept      |
 | ☐   | Design a shared text editor       | Put it together: servers, saving, offline, permissions.          | Design it    |
 
-## Week 2: Paying
+## Week 2: Inside the big databases
+
+|     | Topic                    | The question it answers                                                  | Kind      |
+| --- | ------------------------ | ------------------------------------------------------------------------ | --------- |
+| ☐   | Inside Elasticsearch     | Why is search so quick, and why does a new item take a second to appear? | Concept   |
+| ☐   | Inside DynamoDB          | How does it stay just as quick with a hundred times more data?           | Concept   |
+| ☐   | Choosing a partition key | One famous user melts one server. How do you avoid that?                 | Concept   |
+| ☐   | Inside Cassandra         | Why can any server take your write, and when do you read an old one?     | Concept   |
+| ☐   | Inside Redis             | How does mostly one thread serve so many requests?                       | Concept   |
+| ☐   | Inside PostgreSQL        | How do readers and writers stay out of each other’s way?                 | Concept   |
+| ☐   | LSM trees                | Why are some databases so quick at writing?                              | Concept   |
+| ☐   | The write-ahead log      | The power fails in the middle of a save. What survives?                  | Concept   |
+| ☐   | Change data capture      | How do search and caches hear about every change in the database?        | Concept   |
+| ☐   | Design a key-value store | Build a small DynamoDB: split, copy, repair.                             | Design it |
+
+## Week 3: Paying
 
 |     | Topic                      | The question it answers                                                          | Kind         |
 | --- | -------------------------- | -------------------------------------------------------------------------------- | ------------ |
@@ -38,7 +55,22 @@ Tick a topic when it is live.
 | ☐   | Keys and constraints       | How does the database itself refuse wrong data?                                  | Concept      |
 | ☐   | Design a wallet            | A balance that is never wrong, even with two taps at once.                       | Design it    |
 
-## Week 3: Messages and calls
+## Week 4: At the edge
+
+|     | Topic                        | The question it answers                                                  | Kind      |
+| --- | ---------------------------- | ------------------------------------------------------------------------ | --------- |
+| ☐   | Envoy                        | What does one small proxy do for every request at a big company?         | Concept   |
+| ☐   | Service mesh                 | How do hundreds of services get retries and encryption without new code? | Concept   |
+| ☐   | What the edge does           | Why do big sites end your connection in a building near you?             | Concept   |
+| ☐   | Anycast                      | How can one IP address be in a hundred places?                           | Concept   |
+| ☐   | Two layers of load balancing | Why do big sites put one balancer in front of another?                   | Concept   |
+| ☐   | Service discovery            | Servers come and go all day. How do others find them?                    | Concept   |
+| ☐   | Retry storms and deadlines   | How do helpful retries take a whole system down?                         | Concept   |
+| ☐   | Load shedding                | Why is it better to refuse some requests than to serve them all slowly?  | Concept   |
+| ☐   | Surviving a DDoS attack      | How do you stay up when a million machines attack at once?               | Concept   |
+| ☐   | Design a global front door   | From the user’s phone to the right service, anywhere in the world.       | Design it |
+
+## Week 5: Messages and calls
 
 |     | Topic                   | The question it answers                                     | Kind         |
 | --- | ----------------------- | ----------------------------------------------------------- | ------------ |
@@ -53,7 +85,22 @@ Tick a topic when it is live.
 | ☐   | Observer pattern        | How do many parts of a program hear about one change?       | Concept      |
 | ☐   | Design a video meeting  | One call with 100 people. Who sends what to whom?           | Design it    |
 
-## Week 4: Maps and delivery
+## Week 6: AWS, piece by piece
+
+|     | Topic                  | The question it answers                                            | Kind      |
+| --- | ---------------------- | ------------------------------------------------------------------ | --------- |
+| ☐   | Regions and zones      | What fails together, and how far apart should copies be?           | Concept   |
+| ☐   | Virtual machines       | How does one real computer pretend to be twenty?                   | Concept   |
+| ☐   | Private networks (VPC) | How do you hide a database from the whole internet?                | Concept   |
+| ☐   | IAM                    | How does every request prove that it is allowed?                   | Concept   |
+| ☐   | Erasure coding         | How does S3 lose almost nothing without storing three full copies? | Concept   |
+| ☐   | SQS and SNS            | One message for one worker, or one for everyone?                   | Concept   |
+| ☐   | Inside Lambda          | How does your code start on a machine it has never seen?           | Concept   |
+| ☐   | Inside Aurora          | What if the database sends only its log to the disks?              | Concept   |
+| ☐   | Infrastructure as code | How do you rebuild every server from one file?                     | Concept   |
+| ☐   | Grow an app on AWS     | From one server to ten million users, one problem at a time.       | Design it |
+
+## Week 7: Maps and delivery
 
 |     | Topic                         | The question it answers                                                             | Kind         |
 | --- | ----------------------------- | ----------------------------------------------------------------------------------- | ------------ |
@@ -68,7 +115,22 @@ Tick a topic when it is live.
 | ☐   | Trees for finding shapes      | How do you ask “which delivery zone am I in?”                                       | Concept      |
 | ☐   | Design food delivery          | Orders, riders, live tracking, and a Friday night rush.                             | Design it    |
 
-## Week 5: Music and video
+## Week 8: How big tech did it
+
+|     | Topic                        | The question it answers                                                  | Kind      |
+| --- | ---------------------------- | ------------------------------------------------------------------------ | --------- |
+| ☐   | MapReduce                    | How do you count words across a thousand machines?                       | Concept   |
+| ☐   | Stream processing            | How do you count things that never stop arriving, some of them late?     | Concept   |
+| ☐   | Google File System           | How do you store a file bigger than any disk, on disks that break daily? | Concept   |
+| ☐   | Bigtable                     | How did Google keep the web in one enormous table?                       | Concept   |
+| ☐   | Spanner                      | How can a database agree on the time across the planet?                  | Concept   |
+| ☐   | Borg                         | Who decides which of 10,000 machines runs your program?                  | Concept   |
+| ☐   | Zanzibar                     | How does Google check “can you open this file” so fast?                  | Concept   |
+| ☐   | Facebook’s cache             | How do you protect a database from billions of reads?                    | Concept   |
+| ☐   | Netflix inside your provider | Why does the film come from a box at your internet company?              | Concept   |
+| ☐   | Design an ad click counter   | Count every click once, quickly, and be able to prove it.                | Design it |
+
+## Week 9: Music and video
 
 |     | Topic                          | The question it answers                                            | Kind         |
 | --- | ------------------------------ | ------------------------------------------------------------------ | ------------ |
@@ -83,7 +145,7 @@ Tick a topic when it is live.
 | ☐   | State pattern                  | Play, pause, loading. How do you keep them tidy in code?           | Concept      |
 | ☐   | Design a music app             | Streaming, downloads, playlists and what to play next.             | Design it    |
 
-## Week 6: Photos
+## Week 10: Photos
 
 |     | Topic                     | The question it answers                                  | Kind         |
 | --- | ------------------------- | -------------------------------------------------------- | ------------ |
@@ -98,7 +160,7 @@ Tick a topic when it is live.
 | ☐   | Decorator pattern         | How do you stack features like photo filters?            | Concept      |
 | ☐   | Design a photo app        | Uploads, sizes, sharing and search for a billion photos. | Design it    |
 
-## Week 7: Search and typing
+## Week 11: Search and typing
 
 |     | Topic                           | The question it answers                                | Kind         |
 | --- | ------------------------------- | ------------------------------------------------------ | ------------ |
@@ -110,10 +172,10 @@ Tick a topic when it is live.
 | ☐   | Instant translation             | Why is word by word not enough?                        | How it works |
 | ☐   | “Hey” and it wakes up           | How does it listen all day without sending everything? | How it works |
 | ☐   | Bloom filter                    | How can a tiny list say “definitely not here”?         | Concept      |
-| ☐   | LSM trees                       | Why are some databases so quick at writing?            | Concept      |
+| ☐   | Spotting copied pages           | How can it tell that two pages say the same thing?     | How it works |
 | ☐   | Design search suggestions       | Fast, fresh, and safe to show to everyone.             | Design it    |
 
-## Week 8: Shopping online
+## Week 12: Shopping online
 
 |     | Topic                        | The question it answers                                     | Kind         |
 | --- | ---------------------------- | ----------------------------------------------------------- | ------------ |
@@ -128,7 +190,7 @@ Tick a topic when it is live.
 | ☐   | Event sourcing               | What if you save every change instead of the latest value?  | Concept      |
 | ☐   | Design an online shop        | Catalogue, stock, orders and payment, and what can fail.    | Design it    |
 
-## Week 9: Staying safe
+## Week 13: Staying safe
 
 |     | Topic                       | The question it answers                                            | Kind         |
 | --- | --------------------------- | ------------------------------------------------------------------ | ------------ |
@@ -143,7 +205,7 @@ Tick a topic when it is live.
 | ☐   | Roles and permissions       | Who may do what, and where should it be checked?                   | Concept      |
 | ☐   | Design a login system       | Sign-up, sessions, resets, and attacks at every step.              | Design it    |
 
-## Week 10: Inside your phone
+## Week 14: Inside your phone
 
 |     | Topic                               | The question it answers                                                       | Kind         |
 | --- | ----------------------------------- | ----------------------------------------------------------------------------- | ------------ |
@@ -158,7 +220,7 @@ Tick a topic when it is live.
 | ☐   | Network layers                      | How does each layer wrap the one above it?                                    | Concept      |
 | ☐   | HTTP/1.1, 2 and 3                   | What changed, and why did the web need it?                                    | Concept      |
 
-## Week 11: AI you use
+## Week 15: AI you use
 
 |     | Topic                            | The question it answers                                            | Kind         |
 | --- | -------------------------------- | ------------------------------------------------------------------ | ------------ |
@@ -173,7 +235,7 @@ Tick a topic when it is live.
 | ☐   | MCP                              | How do AI apps plug into other tools?                              | Concept      |
 | ☐   | Design an AI customer helper     | Your documents, safe actions, and a person when needed.            | Design it    |
 
-## Week 12: Building it well
+## Week 16: Building it well
 
 |     | Topic                      | The question it answers                                               | Kind         |
 | --- | -------------------------- | --------------------------------------------------------------------- | ------------ |
