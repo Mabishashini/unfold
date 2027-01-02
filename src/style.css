@@ -3171,3 +3171,31 @@ body {
 .said .icn {
   width: 20px;
 }
+
+/* a badge nobody has earned yet: pale paper, the symbol hardly there */
+:root {
+  --pale-1: #f3e3ec;
+  --pale-2: #ead3e0;
+}
+:root[data-sky='night'] {
+  --pale-1: #4d2b48;
+  --pale-2: #5a3554;
+}
+.soft {
+  opacity: 0.8;
+}
+.pale {
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+:root[data-sky='night'] .pale {
+  opacity: 0.35;
+}
+#y-badges b {
+  font-weight: 600;
+}
+#y-badges button span {
+  margin-top: -5px;
+  color: var(--dim);
+  font-size: 0.9375rem;
+}

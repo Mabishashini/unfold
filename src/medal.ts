@@ -62,19 +62,22 @@ const COLORS: Record<string, [light: string, dark: string]> = {
 const corner = (k: number) => `${(50 + 38 * Math.sin(k)).toFixed(1)} ${(50 - 38 * Math.cos(k)).toFixed(1)}`;
 
 /** A badge: eight folds and a symbol, inside a ring that fills up on the way to the next level. */
-export function medal(id: string, part: number, size = 92) {
+export function medal(id: string, part: number, size = 92, got = true) {
   const [light, dark] = COLORS[id];
   const eighth = Math.PI / 4;
-  const folds = Array.from({ length: 8 }, (_, k) => {
-    const color = k % 2 ? dark : light;
-    return `<path d="M50 50L${corner((k - 0.5) * eighth)}L${corner((k + 0.5) * eighth)}Z" fill="${color}" stroke="${color}" stroke-width=".6"/>`;
-  });
+  const folds = (even: string, odd: string) =>
+    Array.from({ length: 8 }, (_, k) => {
+      const color = k % 2 ? odd : even;
+      return `<path d="M50 50L${corner((k - 0.5) * eighth)}L${corner((k + 0.5) * eighth)}Z" fill="${color}" stroke="${color}" stroke-width=".6"/>`;
+    }).join('');
+  // Before the first level, the paper is pale, and takes on a little colour as soon as something is done.
+  const sides = got ? folds(light, dark) : folds('var(--pale-1)', 'var(--pale-2)') + (part > 0 ? `<g opacity=".5">${folds(light, dark)}</g>` : '');
   const round = 2 * Math.PI * 46;
   const ring =
     part > 0
       ? `<circle cx="50" cy="50" r="46" stroke="${dark}" stroke-linecap="round" stroke-dasharray="${(round * Math.min(1, part)).toFixed(1)} 400" transform="rotate(-90 50 50)"/>`
       : '';
-  return `<svg class="medal" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g fill="none" stroke-width="5"><circle cx="50" cy="50" r="46" stroke="var(--track)"/>${ring}</g>${folds.join('')}${SYMBOLS[id]}</svg>`;
+  return `<svg class="medal" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g fill="none" stroke-width="5"><circle cx="50" cy="50" r="46" stroke="var(--track)"/>${ring}</g>${sides}<g${got ? '' : ` class="${part > 0 ? 'soft' : 'pale'}"`}>${SYMBOLS[id]}</g></svg>`;
 }
 /** The levels a badge has reached, as small stars. */
 export const ranks = (level: number, of = 3) =>

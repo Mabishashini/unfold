@@ -41,7 +41,7 @@ export function shapeDays(days: string[], today: string): string[][] {
 export const best = (days: string[]) => Math.max(0, ...runs(days));
 
 /** A badge has three levels. `count` is how far they are, and `goal` what the next level needs. */
-export type Badge = { id: string; name: string; how: string; count: number; goal: number; level: number };
+export type Badge = { id: string; name: string; short: string; how: string; count: number; goal: number; level: number };
 /** `areas` holds the finished stories of each subject, and `designs` the full designs. */
 export function badges(p: Progress, areas: string[][], designs: string[]): Badge[] {
   const done = new Set(p.done);
@@ -49,14 +49,25 @@ export function badges(p: Progress, areas: string[][], designs: string[]): Badge
   const badge = (id: string, name: string, count: number, steps: number[], how: (n: number) => string): Badge => {
     const level = steps.filter((step) => count >= step).length;
     const goal = steps[Math.min(level, steps.length - 1)];
-    return { id, name, how: how(goal), count: Math.min(count, goal), goal, level };
+    return {
+      id,
+      name,
+      short: name
+        .split(' ')
+        .at(-1)!
+        .replace(/^./, (c) => c.toUpperCase()),
+      how: how(goal),
+      count: Math.min(count, goal),
+      goal,
+      level,
+    };
   };
   const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
   return [
     badge('streak', 'Streak', best(p.days), [3, 7, 30], (n) => `Learn ${n} days in a row`),
     badge('lessons', 'Lessons', done.size, [1, 10, 50], (n) => `Finish ${many(n, 'lesson')}`),
     badge('quizzes', 'Perfect quizzes', perfect, [1, 5, 25], (n) => (n === 1 ? 'Get every answer of a quiz right' : `Get ${n} perfect quizzes`)),
-    badge('shapes', 'Constellations', shapesDone(p.days), [1, 3, 10], (n) => `Complete ${many(n, 'constellation')}`),
+    badge('shapes', 'Shapes', shapesDone(p.days), [1, 3, 10], (n) => `Complete ${many(n, 'constellation')}`),
     badge(
       'subjects',
       'Subjects',

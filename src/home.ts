@@ -235,7 +235,7 @@ function refreshYou(p: Progress) {
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
     .map(
       (b) =>
-        `<li><button data-badge="${b.id}" aria-haspopup="dialog" aria-label="${b.name}, level ${b.level} of 3, ${b.count} of ${b.goal}">${medal(b.id, b.count / b.goal)}${ranks(b.level)}<b>${b.count}<i>/${b.goal}</i></b></button></li>`,
+        `<li><button data-badge="${b.id}" aria-haspopup="dialog" aria-label="${b.name}, level ${b.level} of 3, ${b.count} of ${b.goal}">${medal(b.id, b.count / b.goal, 92, !!b.level)}${ranks(b.level)}<b>${b.short}</b><span>${b.count}/${b.goal}</span></button></li>`,
     )
     .join('');
 }
@@ -275,7 +275,7 @@ export function setupHome() {
     const id = (e.target as HTMLElement).closest<HTMLElement>('[data-badge]')?.dataset.badge;
     const b = badges(load(), AREA_STORIES, DESIGNS).find((x) => x.id === id);
     if (!b) return;
-    $('bs-m').innerHTML = medal(b.id, b.count / b.goal, 148) + ranks(b.level);
+    $('bs-m').innerHTML = medal(b.id, b.count / b.goal, 148, !!b.level) + ranks(b.level);
     $('bs-t').textContent = b.name;
     $('bs-h').textContent = b.how;
     $('bs-n').innerHTML = `${b.count}<i>/${b.goal}</i>`;
