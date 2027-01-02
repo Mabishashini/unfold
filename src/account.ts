@@ -97,7 +97,6 @@ const say = (text: string) => all('.say').forEach((el) => (el.textContent = text
 function show() {
   if (user) store.set(NAME, String(user.user_metadata?.full_name || user.email || '').split(/[ @]/)[0]);
   $('y-acc').hidden = signedIn();
-  $('y-name').textContent = firstName();
   $('a-face').innerHTML = face(picture());
   $('a-h').textContent = 'Save your progress';
 }

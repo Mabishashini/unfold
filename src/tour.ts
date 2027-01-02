@@ -88,7 +88,7 @@ function remember() {
 /** Opens the tour once on each device, for people who are not signed in. A link to a story goes straight to the story. */
 export function setupTour(onEnd: () => void) {
   const back = /[?&](code|error)=/.test(location.search);
-  if (seen() || back || !canSignIn() || $('home').hidden) return;
+  if (seen() || back || !canSignIn() || $('learn').hidden) return;
   $('to-in').prepend(signInButtons());
   const privacy = $('a-save').cloneNode(true) as HTMLElement;
   privacy.removeAttribute('id');

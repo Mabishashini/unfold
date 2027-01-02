@@ -12,8 +12,8 @@ import { plain, search } from './search';
 import { badgeStar, constellation, foldingStar, gem, monthSky, shape } from './sky';
 import { CATALOG, fetchSoon, length, title } from './library';
 
-/** The three tabs: today, the learning path, and you. */
-export const TABS = ['home', 'learn', 'you'];
+/** The two tabs: the learning path, which also holds the concept and the word of the day, and you. */
+export const TABS = ['learn', 'you'];
 const ready = (topics: Topic[]) => topics.map(([id]) => id).filter((id) => CATALOG[id]);
 /** Subjects and sections that have something to watch. */
 export const AREAS = ALL.map((area) => ({ ...area, sections: area.sections.filter((section) => ready(section[2]).length) })).filter(
@@ -50,6 +50,7 @@ export function showArea(id: string) {
   for (const b of all('#areas button')) b.setAttribute('aria-pressed', String(b.dataset.area === id));
   $('area-name').textContent = AREAS.find((area) => area.id === id)!.name;
   for (const el of all('#cats > div')) el.hidden = el.dataset.area !== id;
+  showGoOn();
   try {
     localStorage.setItem('unfold-area', id);
   } catch {
@@ -100,6 +101,7 @@ const verb = (p: Progress, id: string) =>
   p.done.includes(id) ? 'Watch again' : p.watched.includes(id) ? 'Take the quiz' : started(p).has(id) ? 'Continue' : 'Start';
 
 /** The concept and the word of the day, and the story they have begun. */
+let begun = '';
 function refreshToday(p: Progress) {
   const now = today();
   const pick = daily('concepts', now);
@@ -108,30 +110,28 @@ function refreshToday(p: Progress) {
   fetchSoon([id]);
   $('today').href = `#${id}`;
   $('today-t').textContent = title(id);
-  // One very long word needs smaller letters to fit beside the star.
-  $('today-t').classList.toggle('long', /\S{14}/.test(title(id)));
-  $('today-c').textContent = minutes(id);
-  $('today-s').innerHTML = foldingStar(part(p, id), 124);
+  // One very long word needs smaller letters to stay on one line.
+  $('today-t').classList.toggle('long', /\S{15}/.test(title(id)));
+  $('today-s').innerHTML = foldingStar(part(p, id), 40);
   $('today-b').textContent = verb(p, id);
 
   const todays = daily('words', now);
   const [word, kind, meaning, example] = WORDS.find((w) => w[0] === todays) ?? WORDS[0];
-  $('w-w').textContent = word;
-  $('w-k').textContent = kind;
-  $('w-m').textContent = meaning;
-  $('w-e').textContent = example;
+  $('w-w').textContent = $('ws-w').textContent = word;
+  $('w-m').textContent = $('ws-m').textContent = meaning;
+  $('ws-k').textContent = kind;
+  $('ws-e').textContent = example;
 
-  // Only something they have already begun. Everything else is in the Learn tab.
   const open = next(p, ORDER);
-  const begun = open?.resume ? open.id : p.watched.find((x) => CATALOG[x]);
-  $('p-next').hidden = !begun || begun === id;
-  if (begun) {
-    fetchSoon([begun]);
-    $('p-next').href = `#${begun}`;
-    $('p-star').innerHTML = foldingStar(part(p, begun), 44);
-    $('p-what').textContent = verb(p, begun);
-    $('p-title').textContent = title(begun);
-  }
+  begun = (open?.resume ? open.id : p.watched.find((x) => CATALOG[x])) ?? '';
+  $('go-on').href = `#${begun}`;
+  if (begun) $('go-on').textContent = `${verb(p, begun)}: ${title(begun)}`;
+  showGoOn();
+}
+/** One tap back to the story they have begun, for as long as its star is not on the screen. */
+function showGoOn() {
+  const star = begun && $('learn').hidden === false ? $(`t-${begun}`).getBoundingClientRect() : undefined;
+  $('go-on').hidden = !star || (star.height > 0 && star.top > 0 && star.bottom < innerHeight - 90);
 }
 
 /** The path. Finished lessons shine by how well their quiz went, and one star in each subject says where to go on. */
@@ -179,7 +179,7 @@ function refreshYou(p: Progress) {
   const now = today();
   $('y-now').textContent = streak(p.days, now);
   $('y-flame').innerHTML = flame(p.days.includes(now));
-  $('y-name').textContent = firstName();
+  $('y-name').textContent = [greeting(new Date().getHours()), firstName()].filter(Boolean).join(', ');
   $('y-done').textContent = p.done.length;
   $('y-what').textContent = p.done.length === 1 ? 'lesson' : 'lessons';
   refreshMonth(p);
@@ -192,9 +192,9 @@ function refreshYou(p: Progress) {
     .join('');
 
   const score = points(p);
-  const { number, left, part } = level(score);
+  const { number, left } = level(score);
   $('y-level').textContent = `Level ${number}`;
-  $('y-bar').style.width = `${part * 100}%`;
+  $('y-bar').style.width = `${(score / (score + left)) * 100}%`;
   $('y-have').textContent = score;
   $('y-goal').hidden = !left;
   $('y-need').textContent = score + left;
@@ -213,7 +213,6 @@ export function refreshHome() {
     el.ariaLabel = `${points(p)} stars`;
     el.hidden = !points(p);
   }
-  $('hello').textContent = [greeting(new Date().getHours()), firstName()].filter(Boolean).join(', ');
   refreshStreak(p);
   refreshToday(p);
   refreshPath(p);
@@ -235,6 +234,8 @@ function showFound() {
 
 export function setupHome() {
   for (const b of [...all('.flames'), $('y-streak')]) b.onclick = () => $('streak').showModal();
+  $('word').onclick = () => $('word-s').showModal();
+  addEventListener('scroll', showGoOn, { passive: true });
   for (const sheet of all('dialog.sheet')) sheet.addEventListener('click', (e: MouseEvent) => e.target === sheet && sheet.close());
   const turn = (by: number) => () => {
     month = moveMonth(month || today().slice(0, 7), by);

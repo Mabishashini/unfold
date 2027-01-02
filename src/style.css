@@ -25,7 +25,7 @@
   --s2: #9a7be0;
   --s3: #eeb02f;
   --s-line: #a83a74;
-  --s-off: #bfa3e0;
+  --s-off: #a083d2;
   --s-none: #ecd3de;
   --f1: #efe2ea;
   --f2: #dcc4d3;
@@ -164,7 +164,7 @@ select {
   color: var(--bg);
 }
 :focus-visible {
-  outline: 3px solid var(--hot);
+  outline: 3px solid var(--hotink);
   outline-offset: 2px;
 }
 .t {
@@ -174,7 +174,7 @@ select {
   border-bottom: 2px dotted var(--hot);
 }
 .t:focus-visible {
-  outline: 3px solid var(--hot);
+  outline: 3px solid var(--hotink);
 }
 .panel {
   background: var(--card);
@@ -1711,101 +1711,6 @@ main {
   stroke-linejoin: round;
 }
 
-/* ---------- today ---------- */
-#hello {
-  margin: 12px 0 16px;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-#today {
-  display: block;
-  padding: 18px;
-  border-radius: 28px;
-  background: var(--hot);
-  color: var(--on);
-  text-decoration: none;
-}
-#today .row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-#today small {
-  display: block;
-  font-size: 15px;
-}
-#today b {
-  display: block;
-  margin: 4px 0 8px;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-#today i {
-  flex: none;
-  line-height: 0;
-}
-#today .btn {
-  display: grid;
-  place-items: center;
-  min-height: 54px;
-  border: 0;
-  background: #4b2340;
-  color: #fff;
-}
-#p-next:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 12px 18px;
-  border-radius: 28px;
-  background: var(--card);
-  color: var(--ink);
-  text-decoration: none;
-}
-#p-next i {
-  flex: none;
-  line-height: 0;
-}
-#p-next span {
-  flex: 1;
-}
-#p-next small,
-#p-next b {
-  display: block;
-  line-height: 1.3;
-}
-#p-next small {
-  font-size: 15px;
-}
-#p-next b {
-  font-size: 17px;
-  font-weight: 600;
-}
-#word {
-  padding: 26px 4px 0;
-}
-#word small {
-  color: var(--hotink);
-  font-size: 15px;
-}
-#word p {
-  margin: 4px 0 0;
-}
-#word b {
-  font-size: 24px;
-  font-weight: 600;
-}
-#w-k,
-#word #w-e {
-  color: var(--dim);
-}
-
 /* ---------- the learning path: each part is a constellation ---------- */
 .grp {
   margin-top: 26px;
@@ -2498,21 +2403,196 @@ dialog.full {
 #ck-r .btn:last-child {
   margin-bottom: 0;
 }
-/* long titles need the room that the star takes */
-#today-s svg {
-  width: clamp(72px, 30vw, 124px);
-  height: auto;
+
+/* the concept and the word of the day, above the path */
+#daily {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 24px 0 40px;
 }
-@media (max-width: 400px) {
-  #today b {
-    font-size: 26px;
+#today,
+#word {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 124px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 24px;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.2;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+#today {
+  background: var(--hot);
+  color: var(--on);
+}
+#word {
+  background: var(--card);
+  color: var(--ink);
+}
+#daily small {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+#word small {
+  color: var(--hotink);
+}
+#daily b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#today span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: auto 0 -4px -6px;
+  padding-top: 8px;
+}
+#today i {
+  line-height: 0;
+}
+#today u {
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+#w-m {
+  margin-top: 4px;
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1.3;
+}
+#word-s p {
+  margin: 8px 0 0;
+}
+#ws-w {
+  margin-top: 4px;
+}
+#word-s #ws-k {
+  margin-top: 0;
+}
+#ws-k,
+#ws-e {
+  color: var(--dim);
+}
+#daily + #cats .grp:first-child {
+  margin-top: 0;
+}
+#go-on:not([hidden]) {
+  position: fixed;
+  z-index: 4;
+  right: 0;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  left: 0;
+  display: block;
+  width: fit-content;
+  max-width: calc(100vw - 40px);
+  margin: auto;
+  padding: 13px 22px;
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 4px 18px rgb(75 35 64 / 0.22);
+}
+#cats {
+  padding-bottom: 60px;
+}
+
+/* right and wrong are told apart by a sign too, not only by colour */
+#ck-a button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#ck-a button svg {
+  flex: none;
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#ck-a .no:disabled {
+  border-color: var(--hotink);
+}
+.sw {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--dim);
+}
+.sw::before {
+  background: var(--dim);
+}
+[aria-checked='true'] .sw {
+  background: var(--hotink);
+  box-shadow: none;
+}
+[aria-checked='true'] .sw::before {
+  background: var(--card);
+}
+.pick button {
+  min-height: 44px;
+}
+.stop b {
+  overflow-wrap: anywhere;
+}
+#tabs #tab-face {
+  margin: 2px 0;
+}
+/* the tour's button sits at the bottom, like everywhere else */
+#tour[open] {
+  grid-template-rows: 44px 1fr auto auto auto;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+#tour .btn:last-of-type {
+  margin-bottom: 0;
+}
+#to-go {
+  margin-bottom: 0;
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #pt-in {
+    padding-top: 48px;
+  }
+  #pt-big b {
+    font-size: 80px;
+  }
+  #pt-f .stars {
+    width: 130px;
+    height: 125px;
+  }
+  #pt-in::before {
+    margin-top: 0;
   }
 }
-#today .long {
-  font-size: clamp(17px, 5.2vw, 22px);
-}
-@media (max-width: 345px) {
-  #today b:not(.long) {
-    font-size: 20px;
+@media (max-height: 610px) and (orientation: portrait) {
+  #stage {
+    width: min(100%, 42dvh);
+    margin: auto;
   }
+  #card {
+    padding: 14px 18px;
+  }
+  #card p {
+    font-size: 17px;
+  }
+  #cap {
+    padding-top: 12px;
+    font-size: 17px;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  #pt-flame {
+    display: none;
+  }
+}
+#daily .long {
+  font-size: 15px;
 }

@@ -19,58 +19,8 @@
   </head>
   <body>
     <main>
-      <!-- TODAY -->
-      <section class="tab" id="home">
-        <div class="top">
-          <h1 class="logo" aria-label="Unfold">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <path
-                d="M10 20H33V56A15 15 0 0 0 63 56V50H86V56A38 38 0 0 1 10 56Z"
-                fill="currentColor"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linejoin="round"
-              />
-              <path d="M75.0 23.0L75.0 0.0L81.5 16.5Z" fill="#f7a8c8" />
-              <path d="M75.0 23.0L81.5 16.5L98.0 23.0Z" fill="#e77fab" />
-              <path d="M75.0 23.0L98.0 23.0L81.5 29.5Z" fill="#b9a0f0" />
-              <path d="M75.0 23.0L81.5 29.5L75.0 46.0Z" fill="#a488e6" />
-              <path d="M75.0 23.0L75.0 46.0L68.5 29.5Z" fill="#c0578c" />
-              <path d="M75.0 23.0L68.5 29.5L52.0 23.0Z" fill="#a83a74" />
-              <path d="M75.0 23.0L52.0 23.0L68.5 16.5Z" fill="#f7a8c8" />
-              <path d="M75.0 23.0L68.5 16.5L75.0 0.0Z" fill="#f28fb8" /></svg
-            >nfold
-          </h1>
-          <div class="side">
-            <button class="flames" aria-haspopup="dialog"></button>
-            <div class="count">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2.500l2.700 6.800 6.800 2.700-6.800 2.700L12 21.500l-2.700-6.800L2.500 12l6.800-2.700z" /></svg
-              ><b></b>
-            </div>
-          </div>
-        </div>
-        <p id="hello"></p>
-        <a id="today">
-          <span class="row"
-            ><span><small>Concept of the day</small><b id="today-t"></b><small id="today-c"></small></span><i id="today-s"></i
-          ></span>
-          <span class="btn" id="today-b"></span>
-        </a>
-        <a id="p-next"
-          ><i id="p-star"></i><span><small id="p-what"></small><b id="p-title"></b></span
-          ><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg
-        ></a>
-        <section id="word">
-          <small>Word of the day</small>
-          <p><b id="w-w"></b> <span id="w-k"></span></p>
-          <p id="w-m"></p>
-          <p id="w-e"></p>
-        </section>
-      </section>
-
       <!-- LEARN -->
-      <section class="tab" id="learn" hidden>
+      <section class="tab" id="learn">
         <div class="top">
           <button id="menu-b" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
@@ -85,7 +35,14 @@
             </div>
           </div>
         </div>
+        <div id="daily">
+          <a id="today"
+            ><small>Today’s concept</small><b id="today-t"></b><span><i id="today-s"></i><u id="today-b"></u></span
+          ></a>
+          <button id="word" aria-haspopup="dialog"><small>Today’s word</small><b id="w-w"></b><span id="w-m"></span></button>
+        </div>
         <div id="cats"></div>
+        <a class="btn go" id="go-on" hidden></a>
       </section>
 
       <!-- YOU -->
@@ -312,9 +269,6 @@
     </main>
 
     <nav id="tabs" aria-label="Main">
-      <a href="#home"
-        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" /></svg>Today</a
-      >
       <a href="#learn"
         ><svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="6" cy="19" r="2.5" />
@@ -492,6 +446,12 @@
         <summary>Read the transcript</summary>
         <div id="script"></div>
       </details>
+    </dialog>
+    <dialog id="word-s" class="sheet" aria-labelledby="ws-w">
+      <h2 id="ws-w"></h2>
+      <p id="ws-k"></p>
+      <p id="ws-m"></p>
+      <p id="ws-e"></p>
     </dialog>
     <dialog id="streak" class="sheet" aria-labelledby="st-n">
       <div id="st-flame"></div>

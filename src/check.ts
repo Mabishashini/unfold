@@ -9,6 +9,10 @@ import { chime } from './sound';
 import { pack, title } from './library';
 
 /** The quiz after a story: one question at a time, and the scene plays again when it helps. */
+const SIGNS = {
+  yes: '<svg viewBox="0 0 24 24" role="img" aria-label="Right answer"><path d="M5 13l4.500 4.500L19 7.500"/></svg>',
+  no: '<svg viewBox="0 0 24 24" role="img" aria-label="Your answer, not right"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
 let story = '';
 let at = 0;
 let right = 0;
@@ -61,8 +65,10 @@ function answer(choice: number) {
   }
   for (const b of $('ck-a').children as HTMLCollectionOf<HTMLButtonElement>) {
     b.disabled = true;
-    if (b.dataset.a === '0') b.className = 'yes';
-    else if (+b.dataset.a! === choice) b.className = 'no';
+    const sign = b.dataset.a === '0' ? 'yes' : +b.dataset.a! === choice ? 'no' : '';
+    if (!sign) continue;
+    b.className = sign;
+    b.insertAdjacentHTML('beforeend', SIGNS[sign]);
   }
   progress();
   $('ck-h').textContent = ok ? ['Yes, exactly', 'Right', 'You have it', 'Correct'][at % 4] : 'Not quite';

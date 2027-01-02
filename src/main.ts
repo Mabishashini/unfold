@@ -81,27 +81,44 @@ document.addEventListener('click', (e) => {
 });
 let page: Page | null = null;
 /** The tab to go back to, and where the path was, so nobody loses their place. */
-let tab = 'home';
+let tab = 'learn';
 let pathY = 0;
 history.scrollRestoration = 'manual';
 addEventListener('scroll', () => {
   if (!$('learn').hidden) pathY = scrollY;
 });
-/** The path opens at the star to go on with. */
-function showCurrent() {
-  const star = all('#cats > div:not([hidden]) .now')[0];
-  const y = star ? star.getBoundingClientRect().top + scrollY : 0;
-  scrollTo(0, y > innerHeight * 0.7 ? y - innerHeight * 0.4 : 0);
+/**
+ * Each page knows its place in the history, and the place of the last tab before it.
+ * Closing a story then really goes back to that tab, so the Back button never opens the story again.
+ */
+type Place = { n: number; home?: number };
+let last: Place | undefined;
+function place(): Place {
+  const known = history.state as Place | null;
+  const here = typeof known?.n === 'number' ? known : { n: (last?.n ?? -1) + 1, home: last?.home };
+  history.replaceState(here, '');
+  return here;
 }
+$('back').addEventListener('click', (e: MouseEvent) => {
+  const to = trail.length || page?.step !== 'watch' ? undefined : last?.home;
+  e.preventDefault();
+  if (to !== undefined && to < last!.n) history.go(to - last!.n);
+  else location.replace($('back').hash);
+});
 function route() {
-  if ($('menu').open) $('menu').close();
+  const here = place();
+  const open = all('dialog[open]');
+  for (const dialog of open) dialog.close();
+  // Back closes what is on top, and stays on the page below it.
+  if (open.length && last && here.n < last.n) return history.go(last.n - here.n);
+  last = here;
   const hash = location.hash.slice(1);
   const before = page;
   const from = before?.step === 'watch' ? { story: before.story, at: where() } : undefined;
   page = readPage(hash);
   if (page && !mayWatch(page.story)) {
     askToSignIn(hash, true);
-    history.replaceState(null, '', `#${tab}`);
+    history.replaceState(here, '', `#${tab}`);
     page = null;
   }
   let at: number | undefined;
@@ -110,19 +127,20 @@ function route() {
   else if (branch && from && from.story !== page.story) trail.push(from);
   else if (page.story !== before?.story) trail = [];
   branch = false;
-  if (!page) tab = hash.startsWith('t-') ? 'learn' : TABS.includes(hash) ? hash : tab;
+  if (!page) tab = !hash || hash.startsWith('t-') ? 'learn' : TABS.includes(hash) ? hash : tab;
   for (const name of TABS) $(name).hidden = !!page || name !== tab;
   $('tabs').hidden = !!page;
   for (const a of all('#tabs a')) a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   $('topic').hidden = !page;
   if (!page) {
+    last = { n: here.n, home: here.n };
+    history.replaceState(last, '');
     setPlay(false);
     document.title = 'Unfold';
     refreshHome();
     if (hash.startsWith('t-')) showAreaOf(hash.slice(2));
     const chip = hash.startsWith('t-') && $(hash);
     if (chip) chip.scrollIntoView({ block: 'center' });
-    else if (tab === 'learn' && !pathY) showCurrent();
     else scrollTo(0, tab === 'learn' ? pathY : 0);
     return;
   }
