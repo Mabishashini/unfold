@@ -184,7 +184,7 @@ export function celebrate(before: Progress, after: Progress, story: string) {
     : [];
   const score = after.quiz[story];
   if (score && before.quiz[story] !== score) notes.push(`Quiz: ${score[0]} of ${score[1]}`);
-  if (is.number > was.number) notes.push(`Level ${is.number}: ${is.name}`);
+  if (is.number > was.number) notes.push(`Level ${is.number}`);
   notes.push(...won.map((b) => `Badge: ${b.name}`));
   $('pt-n').innerHTML = notes.map((n) => `<span>${n}</span>`).join('');
   drawMute();

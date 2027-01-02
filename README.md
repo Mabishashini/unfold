@@ -84,3 +84,7 @@ test/            checks for stories, progress and simulations
 2. Copy a short file such as `src/topics/algo/binary-search.ts` to `src/topics/<subject>/<id>.ts`. It holds the scenes, the words to tap and the questions, and is picked up by itself. The transcript is made from your captions.
 3. To let people branch off, put the id of another topic at the end of a scene.
 4. Run `npm test`.
+
+## Daily concept and word
+
+Every phone works out the same concept and word from the date, so there is nothing to choose or to run each day. After adding a topic or a word, run `npm run dates`. It writes down the day each new one joins, so today's choice and past ones never change, and nothing repeats until everything has had its turn.

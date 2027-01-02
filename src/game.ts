@@ -9,27 +9,13 @@ const WEEK = 7;
 /** A lesson gives 10 points, a right answer 2, and a day 5. */
 export const points = (p: Progress) => p.done.length * 10 + Object.values(p.quiz).reduce((sum, [right]) => sum + right * 2, 0) + p.days.length * 5;
 
-const LEVELS: [from: number, name: string][] = [
-  [0, 'Spark'],
-  [30, 'Star'],
-  [80, 'Comet'],
-  [150, 'Constellation'],
-  [250, 'Galaxy'],
-  [400, 'Universe'],
-  [700, 'Supernova'],
-  [1100, 'Milky Way'],
-  [1600, 'Infinity'],
-];
+/** How many points each level starts with. */
+const LEVELS = [0, 30, 80, 150, 250, 400, 700, 1100, 1600];
 export function level(score: number) {
-  const i = LEVELS.filter(([from]) => score >= from).length - 1;
-  const next = LEVELS[i + 1];
-  return {
-    number: i + 1,
-    name: LEVELS[i][1],
-    next: next?.[1],
-    left: next ? next[0] - score : 0,
-    part: next ? (score - LEVELS[i][0]) / (next[0] - LEVELS[i][0]) : 1,
-  };
+  const number = LEVELS.filter((from) => score >= from).length;
+  const from = LEVELS[number - 1];
+  const to = LEVELS[number];
+  return { number, left: to ? to - score : 0, part: to ? (score - from) / (to - from) : 1 };
 }
 
 /** Stars lit this week for a streak. Day 7 completes a shape, and day 8 starts a new one. */

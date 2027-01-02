@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WORDS } from '../src/content/office';
-import { isDay, monthCells, moveMonth, pickFor, runs, streak, today } from '../src/days';
+import { isDay, monthCells, moveMonth, runs, streak, today } from '../src/days';
 
 describe('streak', () => {
   it('counts days in a row, across months and years', () => {
@@ -24,14 +24,6 @@ it('uses the date on the visitor’s own clock', () => {
   for (const bad of ['2027-13-01', 'today', 5, null]) expect(isDay(bad)).toBe(false);
 });
 
-it('the concept of the day shows every story once before repeating, for any number of stories', () => {
-  for (const size of [1, 2, 3, 12, 30, 31, 48]) {
-    const items = Array.from({ length: size }, (_, i) => `s${i}`);
-    const seen = Array.from({ length: size }, (_, i) => pickFor(today(new Date(2027, 0, 1 + i)), items));
-    expect(new Set(seen).size).toBe(size);
-  }
-});
-
 it('finds every run of days', () => {
   expect(runs(['2027-01-05', '2026-12-31', '2027-01-01', '2027-01-01'])).toEqual([2, 1]);
   expect(runs([])).toEqual([]);
@@ -49,6 +41,4 @@ it('lays out a month from Sunday, including leap years and the turn of the year'
 it('has a clear word for each day', () => {
   expect(new Set(WORDS.map(([word]) => word)).size).toBe(WORDS.length);
   for (const [, , meaning, example] of WORDS) for (const text of [meaning, example]) expect(text).toMatch(/^.{6,110}$/);
-  const month = Array.from({ length: 31 }, (_, i) => pickFor(`2027-01-${String(i + 1).padStart(2, '0')}`, WORDS)[0]);
-  expect(new Set(month).size).toBe(31);
 });

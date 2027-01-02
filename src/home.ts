@@ -1,10 +1,11 @@
 import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
-import { greeting, monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
+import { greeting, monthCells, monthName, moveMonth, streak, today } from './days';
 import { WORDS } from './content/office';
 import { $, all, still } from './dom';
 import type { Scene } from './draw';
 import { paint } from './film';
 import { firstName } from './account';
+import { daily } from './daily';
 import { badges, best, drawing, level, points, shapeDays } from './game';
 import { folds, load, next, picture as myPicture, save, started, type Progress } from './progress';
 import { BACKS, face, FACES } from './faces';
@@ -109,7 +110,7 @@ function animate([, seconds, , picture]: Scene) {
 /** The streak, the concept of the day and the next story. */
 function refreshToday(p: Progress) {
   const now = today();
-  const id = pickFor(now, ORDER);
+  const id = CATALOG[daily('concepts', now)] ? daily('concepts', now) : ORDER[0];
   const done = p.days.includes(now);
   const days = streak(p.days, now);
   const { index, stars } = drawing(p.days, now);
@@ -117,7 +118,8 @@ function refreshToday(p: Progress) {
   $('st-n').textContent = days ? `${days}-day streak` : p.days.length ? 'Start a new streak' : 'Light your first star';
 
   preview(id);
-  const [word, kind, meaning, example] = pickFor(now, WORDS);
+  const todays = daily('words', now);
+  const [word, kind, meaning, example] = WORDS.find((w) => w[0] === todays) ?? WORDS[0];
   $('w-w').textContent = word;
   $('w-k').textContent = kind;
   $('w-m').textContent = meaning;
@@ -127,15 +129,15 @@ function refreshToday(p: Progress) {
   $('today-t').textContent = title(id);
   $('today-c').textContent = p.done.includes(id) ? 'Learned' : p.watched.includes(id) ? 'Quiz left' : minutes(id);
 
-  // When everything is learned, an old lesson comes back. Its quiz lights the star too.
-  const mine = p.done.filter((x) => CATALOG[x]);
-  const offer = next(p, ORDER) ?? (mine.length ? { id: pickFor(now, mine), resume: false } : undefined);
-  $('p-next').hidden = !offer || offer.id === id;
-  if (offer) {
-    fetchSoon([offer.id]);
-    const what = p.watched.includes(offer.id) ? 'Quiz' : p.done.includes(offer.id) ? 'Review' : offer.resume ? 'Continue' : 'Next';
-    $('p-next').href = `#${offer.id}`;
-    $('p-next').innerHTML = `${what}: <b>${title(offer.id)}</b>`;
+  // Only something they have already begun. Everything else is in the Learn tab.
+  const open = next(p, ORDER);
+  const begun = open?.resume ? open.id : p.watched.find((x) => CATALOG[x]);
+  $('p-next').hidden = !begun || begun === id;
+  if (begun) {
+    fetchSoon([begun]);
+    $('p-next').href = `#${begun}`;
+    $('p-what').textContent = p.watched.includes(begun) ? 'Take the quiz' : 'Continue';
+    $('p-title').textContent = title(begun);
   }
 }
 
@@ -212,17 +214,19 @@ function refreshYou(p: Progress) {
   const { index, stars } = drawing(p.days, now);
   const all = skyFolds(p);
   const shapes = Array.from({ length: index + 1 }, (_, i) => [shape(i), i < index ? 7 : stars, all[i] ?? []] as const).slice(-9);
-  $('y-sky').innerHTML = shapes.map(([s, n, f]) => `<div>${constellation(s, n, { size: 92, folds: f })}<span>${s.name}</span></div>`).join('');
+  $('y-sky').innerHTML = shapes
+    .map(([s, n, f]) => `<div>${constellation(s, n, { size: 92, folds: f })}<b>${s.name}</b><span>${n} of 7 days</span></div>`)
+    .join('');
 
   const score = points(p);
-  const { number, name, next: up, left, part } = level(score);
-  $('y-level').textContent = name;
+  const { number, left, part } = level(score);
+  $('y-level').textContent = `Level ${number}`;
   $('y-bar').style.width = `${part * 100}%`;
   $('y-have').textContent = score;
-  $('y-goal').hidden = !up;
+  $('y-goal').hidden = !left;
   $('y-need').textContent = score + left;
-  $('y-next').textContent = up ?? '';
-  $('y-pic').ariaLabel = `Change your picture. Level ${number}`;
+  $('y-next').textContent = `Level ${number + 1}`;
+  $('y-pic').ariaLabel = `Change your picture`;
   drawFace();
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
     .map((b) => `<li>${badgeStar(b.points, b.color, b.got)}<b>${b.name}</b>${b.got ? '' : `<span>${b.how}</span>`}</li>`)

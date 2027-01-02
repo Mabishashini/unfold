@@ -10,6 +10,7 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "dates": "node scripts/dates.mjs && prettier --write src/content/added.json",
     "format": "prettier --write src test index.html"
   },
   "devDependencies": {

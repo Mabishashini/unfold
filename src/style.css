@@ -2378,3 +2378,38 @@ main {
     transform: scale(0.85);
   }
 }
+
+#p-next:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#p-next small,
+#p-next b {
+  display: block;
+}
+#p-next small {
+  font-size: 15px;
+}
+#p-next i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+#p-next i svg {
+  width: 20px;
+  fill: var(--lav);
+}
+#y-sky b {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+#y-sky span {
+  color: var(--dim);
+}
