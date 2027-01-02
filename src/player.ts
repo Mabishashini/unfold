@@ -59,6 +59,8 @@ export function open(story: string, from?: number) {
   id = story;
   complete = false;
   guessed = undefined;
+  told = false;
+  capShows = '';
   const { scenes: list, more } = pack(story).story;
   scenes = list;
   total = 0;
@@ -84,8 +86,9 @@ export function open(story: string, from?: number) {
       !/-interview$/.test(href) && href !== `#${next}` && (/^#caching-/.test(href) || CATALOG[href.slice(1)]) && links.findIndex((l) => l[0] === href) === i,
   );
   drawNext();
-  $('more').hidden = !extras.length;
-  $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${CATALOG[href.slice(1)]?.title ?? label}</a>`).join('');
+  const practice = CATALOG[PARENT[story] ?? story]?.questions ? `<a class="btn" href="#${PARENT[story] ?? story}-interview">${questionsName(story)}</a>` : '';
+  $('more').hidden = !extras.length && !practice;
+  $('opt').innerHTML = practice + extras.map(([href, label]) => `<a class="btn" href="${href}">${CATALOG[href.slice(1)]?.title ?? label}</a>`).join('');
   $('words').hidden = story !== 'caching-deep';
   if (story === 'caching-deep') showCachingWords();
   fetchSoon([following(story)]);
@@ -94,7 +97,7 @@ export function open(story: string, from?: number) {
 
 function draw() {
   const i = sceneAt(at);
-  const [, seconds, caption, picture] = scenes[i];
+  const [, seconds, , picture] = scenes[i];
   const s = still ? seconds * 0.62 : at - starts[i] - reads[i];
   const reading = s < 0;
   const recap = picture.lines;
@@ -116,12 +119,11 @@ function draw() {
       .pop()![0];
     $('card-h').textContent = chapter;
     $('card-t').textContent = i ? '' : title(id);
-    $('cap').innerHTML = caption;
     drawGuess(i);
-    keepMarks($('cap'));
     markCurrent(i);
     save(visit(load(), id, i, scenes.length));
   }
+  drawCap(i, reading);
   if (atEnd() && $('end').hidden) offerAccount();
   $('end').hidden = !atEnd();
   // What to do next only shows at the end of a story that has been watched.
@@ -229,23 +231,47 @@ function drawNext() {
   $('onward').innerHTML = done ? onward + ask + questions('') : ask + questions(ask ? '' : ' go') + onward;
   raise();
 }
-/** What they guessed in this lesson, if they were asked. */
+/** What they guessed in this lesson, if they were asked, and whether the scene has shown the answer. */
 let guessed: string | undefined;
-/** Before one key scene, the card asks what will happen. After a tap it shows the words as always, with the guess marked. */
+let told = false;
+let capShows = '';
+const guessAt = (i: number) => (pack(id).guess?.[0] === i + 1 ? pack(id).guess : undefined);
+const answer = (text: string, ok: boolean) => `<span class="${ok ? 'yes' : 'no'}">${ok ? DONE : ''}${text}</span>`;
+/** Before one key scene, the card asks what will happen. A tap on an answer plays the scene. */
 function drawGuess(i: number) {
-  const [scene, question, right, wrong] = pack(id).guess ?? [0, '', '', ''];
-  const asks = scene === i + 1;
-  const open = asks && !guessed;
+  const guess = guessAt(i);
+  const open = !!guess && !told;
+  $('card').classList.toggle('asks', open);
   // The title of the scene often gives the answer away.
   $('card-h').hidden = open;
-  $('card-p').innerHTML = open ? question : scenes[i][2];
-  if (!open) keepMarks($('card-p'));
-  $('guess').hidden = !asks;
-  if (!asks) return;
+  $('guess').hidden = !open;
+  if (!open) {
+    $('card-p').innerHTML = scenes[i][2];
+    return keepMarks($('card-p'));
+  }
+  const [, question, right, wrong] = guess!;
+  $('card-p').textContent = question;
   const order = question.length % 2 ? [right, wrong] : [wrong, right];
-  $('guess').innerHTML = open
-    ? order.map((a) => `<button data-guess="${a}">${a}</button>`).join('')
-    : `<span class="${guessed === right ? 'yes' : 'no'}">${guessed === right ? DONE : ''}${guessed}</span>`;
+  $('guess').innerHTML = order.map((a) => `<button data-guess="${a}" aria-pressed="${a === guessed}">${a}</button>`).join('');
+}
+/** The words under the picture. After a guess they wait for the end of the scene, and then say who was right. */
+function drawCap(i: number, reading: boolean) {
+  const guess = guessAt(i);
+  if (guess && !told && !reading && sceneDone()) {
+    told = true;
+    drawGuess(i);
+  }
+  const now = !guess || (!guessed && !reading) ? 'words' : told ? 'told' : 'asked';
+  const key = `${i}${now}${guessed}`;
+  if (capShows === key) return;
+  capShows = key;
+  const [, question, right] = guess ?? [0, '', ''];
+  const answers = guessed ? (guessed === right ? '' : answer(guessed, false)) + answer(right, true) : '';
+  $('cap').innerHTML =
+    now === 'asked'
+      ? `${question}<span class="said">${guessed ? answer(guessed, false) : ''}</span>`
+      : (now === 'told' && answers ? `<span class="said">${answers}</span>` : '') + scenes[i][2];
+  keepMarks($('cap'));
 }
 /** The buttons follow the scene: Play, then Pause, then Replay and Next. */
 function drawButtons() {
@@ -351,7 +377,7 @@ export function setupPlayer() {
     const choice = (e.target as HTMLElement).closest<HTMLElement>('[data-guess]');
     if (choice) {
       guessed = choice.dataset.guess;
-      drawGuess(sceneAt(at));
+      setPlay(true);
       return $('playb').focus({ preventScroll: true });
     }
     if (!(e.target as HTMLElement).closest('.t')) setPlay(true);

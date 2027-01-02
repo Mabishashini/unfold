@@ -214,7 +214,7 @@ const SCENES: Scene[] = [
   [
     'A bad day',
     10,
-    'If the list is already sorted, the last number is the biggest. Each round removes only one number. That is the slow way again: O(n²).',
+    'Say we always pick the last number. In a sorted list, that is the biggest, so each round removes only one. The slow way again: O(n²). Real versions pick better.',
     (s) =>
       J(
         range(7).map((r) => {

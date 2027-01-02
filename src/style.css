@@ -3143,18 +3143,31 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
-#guess span {
+.said {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.said:first-child {
+  margin: 0 0 10px;
+}
+.said:empty {
+  display: none;
+}
+.said span {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 16px;
+  padding: 6px 16px;
   border-radius: 99px;
-  background: #fff;
-  color: #4b2340;
+  background: var(--card);
 }
-#guess .yes {
+.said .yes {
   background: #c9f0df;
+  color: #4b2340;
+  font-weight: 600;
 }
-#guess .icn {
+.said .icn {
   width: 20px;
 }
