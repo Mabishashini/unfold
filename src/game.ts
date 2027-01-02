@@ -40,42 +40,31 @@ export function shapeDays(days: string[], today: string): string[][] {
 /** The longest run of days ever. */
 export const best = (days: string[]) => Math.max(0, ...runs(days));
 
-export type Badge = { id: string; name: string; how: string; points: number; color: string; got: boolean };
+/** A badge has three levels. `count` is how far they are, and `goal` what the next level needs. */
+export type Badge = { id: string; name: string; how: string; count: number; goal: number; level: number };
 /** `areas` holds the finished stories of each subject, and `designs` the full designs. */
 export function badges(p: Progress, areas: string[][], designs: string[]): Badge[] {
   const done = new Set(p.done);
-  const top = best(p.days);
+  const perfect = Object.values(p.quiz).filter(([right, total]) => right === total).length;
+  const badge = (id: string, name: string, count: number, steps: number[], how: (n: number) => string): Badge => {
+    const level = steps.filter((step) => count >= step).length;
+    const goal = steps[Math.min(level, steps.length - 1)];
+    return { id, name, how: how(goal), count: Math.min(count, goal), goal, level };
+  };
+  const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
   return [
-    { id: 'first', name: 'First star', how: 'Finish one lesson', points: 4, color: '#f7a8c8', got: done.size >= 1 },
-    { id: 'three', name: 'Three in a row', how: 'Keep a 3-day streak', points: 5, color: '#f5c95e', got: top >= 3 },
-    { id: 'five', name: 'Curious', how: 'Finish 5 lessons', points: 6, color: '#a9c9f7', got: done.size >= 5 },
-    {
-      id: 'sharp',
-      name: 'Sharp mind',
-      how: 'Get 5 perfect quizzes',
-      points: 7,
-      color: '#f79fb8',
-      got: Object.values(p.quiz).filter(([right, total]) => right === total).length >= 5,
-    },
-    { id: 'week', name: 'Stargazer', how: 'Complete a shape', points: 8, color: '#bda6f2', got: top >= WEEK },
-    { id: 'ten', name: 'Ten done', how: 'Finish 10 lessons', points: 6, color: '#f5c95e', got: done.size >= 10 },
-    { id: 'fortnight', name: 'Two weeks', how: 'Keep a 14-day streak', points: 9, color: '#a9c9f7', got: top >= 14 },
-    {
-      id: 'explorer',
-      name: 'Explorer',
-      how: 'One lesson from each subject',
-      points: 5,
-      color: '#8fdcb9',
-      got: areas.every((ids) => ids.some((id) => done.has(id))),
-    },
-    {
-      id: 'architect',
-      name: 'Architect',
-      how: 'Finish every full design',
-      points: 12,
-      color: '#ee7fae',
-      got: designs.length > 0 && designs.every((id) => done.has(id)),
-    },
+    badge('streak', 'Streak', best(p.days), [3, 7, 30], (n) => `Learn ${n} days in a row`),
+    badge('lessons', 'Lessons', done.size, [1, 10, 50], (n) => `Finish ${many(n, 'lesson')}`),
+    badge('quizzes', 'Perfect quizzes', perfect, [1, 5, 25], (n) => (n === 1 ? 'Get every answer of a quiz right' : `Get ${n} perfect quizzes`)),
+    badge('shapes', 'Constellations', shapesDone(p.days), [1, 3, 10], (n) => `Complete ${many(n, 'constellation')}`),
+    badge(
+      'subjects',
+      'Subjects',
+      areas.filter((ids) => ids.some((id) => done.has(id))).length,
+      [3, 5, areas.length],
+      (n) => `Finish a lesson in ${n} subjects`,
+    ),
+    badge('designs', 'Full designs', designs.filter((id) => done.has(id)).length, [1, 5, designs.length], (n) => `Finish ${many(n, 'full design')}`),
   ];
 }
 

@@ -136,15 +136,3 @@ export function foldingStar(part: number, size: number) {
   });
   return `<svg viewBox="-64 -64 128 128" width="${size}" height="${size}" aria-hidden="true">${folds.join('')}</svg>`;
 }
-
-/** A badge: a folded star. Badges still to earn are pale. */
-export function badgeStar(points: number, color: string, got: boolean) {
-  const fill = got ? color : 'var(--s-none)';
-  const shade = Array.from({ length: points }, (_, k) => {
-    const turn = (k * 2 * Math.PI) / points;
-    const half = turn + Math.PI / points;
-    const inner = points > 6 ? 0.68 : 0.5;
-    return `<path d="M0 0L${(40 * Math.sin(turn)).toFixed(1)} ${(-40 * Math.cos(turn)).toFixed(1)}L${(40 * inner * Math.sin(half)).toFixed(1)} ${(-40 * inner * Math.cos(half)).toFixed(1)}Z" fill="#4b2340" opacity="${got ? 0.16 : 0.05}"/>`;
-  });
-  return `<svg viewBox="-46 -46 92 92" width="74" height="74" aria-hidden="true">${star(0, 0, 40, fill, { points, inner: points > 6 ? 0.68 : 0.5 })}${shade.join('')}</svg>`;
-}

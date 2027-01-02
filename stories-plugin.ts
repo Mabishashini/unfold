@@ -30,7 +30,7 @@ export function stories(): Plugin {
     async load(id) {
       if (!id.startsWith('\0virtual:')) return;
       const name = id.slice(1);
-      const { STORIES, FILES, TERMS, QUESTIONS, CHECKS } = await everything();
+      const { STORIES, FILES, TERMS, QUESTIONS, CHECKS, GUESSES } = await everything();
       const words = (keys: string[]) => Object.fromEntries(keys.map((key) => [key, TERMS[key]]).filter(([, word]) => word));
       if (name === LIBRARY) {
         const list = Object.entries(STORIES).map(([key, { title, scenes }]) => {
@@ -66,7 +66,7 @@ export function stories(): Plugin {
       const story = STORIES[key];
       const used = words(keysIn(json([story.scenes.map((scene) => scene[2]), QUESTIONS[key] ?? []])));
       const file = json(root + FILES[key]);
-      const quiz = `export const quiz = ${json(CHECKS[key] ?? [])};`;
+      const quiz = `export const quiz = ${json(CHECKS[key] ?? [])};\nexport const guess = ${json(GUESSES[key])};`;
       if (FILES[key].includes('/topics/')) {
         return `import { page } from ${file};\n${quiz}\nexport const { story, questions } = page;\nexport const words = { ...page.words, ...${json(Object.fromEntries(Object.entries(used).filter(([word]) => !word.startsWith(`${key}-`))))} };`;
       }

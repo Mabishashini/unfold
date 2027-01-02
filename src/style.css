@@ -849,21 +849,58 @@ main {
   margin: 14px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 20px 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 4px;
+}
+#y-badges button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.medal {
+  max-width: 100%;
+  height: auto;
+}
+#y-badges i,
+#bs-n i {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--dim);
+}
+#badge-s {
   text-align: center;
 }
-#y-badges b {
-  display: block;
-  margin-top: 6px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+#bs-m {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
 }
-#y-badges span {
-  display: block;
-  color: var(--dim);
-  font-size: 0.9375rem;
-  line-height: 1.3;
+#bs-h {
+  margin: 4px 0 10px;
+}
+#bs-n {
+  font-size: 1.375rem;
+}
+#pt-n .medal {
+  margin: -6px 0 -6px -8px;
+}
+:root,
+#party {
+  --track: #efdbe6;
+  --gold-star: #eeb02f;
+}
+:root[data-sky='night'],
+#party {
+  --track: #6b4a66;
+  --gold-star: #f5c95e;
 }
 /* the celebration after a story */
 #party {
@@ -923,6 +960,9 @@ main {
   margin: 12px 0 24px;
 }
 #pt-n span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   padding: 5px 14px;
   border-radius: 16px;
   color: var(--ink);
@@ -3082,4 +3122,39 @@ body {
 }
 #ck-again:has(+ [hidden]) .icn {
   width: 54px;
+}
+
+/* guess first: two answers on the card, before the scene that shows who was right */
+#guess:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+#guess button {
+  flex: 1 1 40%;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: #4b2340;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#guess span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 99px;
+  background: #fff;
+  color: #4b2340;
+}
+#guess .yes {
+  background: #c9f0df;
+}
+#guess .icn {
+  width: 20px;
 }

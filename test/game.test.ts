@@ -49,14 +49,11 @@ describe('points and levels', () => {
   });
 });
 
-it('gives each badge only when it is earned', () => {
-  const got = (p: Parameters<typeof badges>[0]) =>
-    badges(p, [['a', 'b'], ['c']], ['b'])
-      .filter((b) => b.got)
-      .map((b) => b.id);
-  expect(got(empty())).toEqual([]);
-  expect(got({ ...empty(), done: ['a', 'c'], days: days(3) })).toEqual(['first', 'three', 'explorer']);
-  expect(got({ ...empty(), done: ['a', 'b', 'c', 'd', 'e'], days: days(7) })).toEqual(['first', 'three', 'five', 'week', 'explorer', 'architect']);
+it('raises the level of a badge step by step', () => {
+  const of = (p: Parameters<typeof badges>[0]) => Object.fromEntries(badges(p, [['a', 'b'], ['c']], ['b']).map((b) => [b.id, [b.level, b.count, b.goal]]));
+  expect(Object.values(of(empty())).every(([level, count]) => level === 0 && count === 0)).toBe(true);
+  expect(of({ ...empty(), done: ['a', 'c'], days: days(3) })).toMatchObject({ streak: [1, 3, 7], lessons: [1, 2, 10], shapes: [0, 0, 1] });
+  expect(of({ ...empty(), done: ['a', 'b'], days: days(40) })).toMatchObject({ streak: [3, 30, 30], shapes: [2, 5, 10] });
 });
 
 it('says something different after each story, and notices the big days', () => {

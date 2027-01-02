@@ -58,6 +58,7 @@ export function open(story: string, from?: number) {
   if (story === id) return;
   id = story;
   complete = false;
+  guessed = undefined;
   const { scenes: list, more } = pack(story).story;
   scenes = list;
   total = 0;
@@ -115,8 +116,8 @@ function draw() {
       .pop()![0];
     $('card-h').textContent = chapter;
     $('card-t').textContent = i ? '' : title(id);
-    $('card-p').innerHTML = $('cap').innerHTML = caption;
-    keepMarks($('card-p'));
+    $('cap').innerHTML = caption;
+    drawGuess(i);
     keepMarks($('cap'));
     markCurrent(i);
     save(visit(load(), id, i, scenes.length));
@@ -228,6 +229,24 @@ function drawNext() {
   $('onward').innerHTML = done ? onward + ask + questions('') : ask + questions(ask ? '' : ' go') + onward;
   raise();
 }
+/** What they guessed in this lesson, if they were asked. */
+let guessed: string | undefined;
+/** Before one key scene, the card asks what will happen. After a tap it shows the words as always, with the guess marked. */
+function drawGuess(i: number) {
+  const [scene, question, right, wrong] = pack(id).guess ?? [0, '', '', ''];
+  const asks = scene === i + 1;
+  const open = asks && !guessed;
+  // The title of the scene often gives the answer away.
+  $('card-h').hidden = open;
+  $('card-p').innerHTML = open ? question : scenes[i][2];
+  if (!open) keepMarks($('card-p'));
+  $('guess').hidden = !asks;
+  if (!asks) return;
+  const order = question.length % 2 ? [right, wrong] : [wrong, right];
+  $('guess').innerHTML = open
+    ? order.map((a) => `<button data-guess="${a}">${a}</button>`).join('')
+    : `<span class="${guessed === right ? 'yes' : 'no'}">${guessed === right ? DONE : ''}${guessed}</span>`;
+}
 /** The buttons follow the scene: Play, then Pause, then Replay and Next. */
 function drawButtons() {
   const inside = $('ctl').contains(document.activeElement);
@@ -329,6 +348,12 @@ export function setupPlayer() {
   $('playb').onclick = () => setPlay(!playing);
   $('film').onclick = () => (sceneDone() && !still ? replay() : setPlay(!playing));
   $('card').onclick = (e: MouseEvent) => {
+    const choice = (e.target as HTMLElement).closest<HTMLElement>('[data-guess]');
+    if (choice) {
+      guessed = choice.dataset.guess;
+      drawGuess(sceneAt(at));
+      return $('playb').focus({ preventScroll: true });
+    }
     if (!(e.target as HTMLElement).closest('.t')) setPlay(true);
   };
   face($('againb'), REPLAY, 'Replay');

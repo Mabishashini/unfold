@@ -4,6 +4,7 @@ import { flame } from './flame';
 import { badges, cheer, dayCheer, drawing, level, points } from './game';
 import { AREA_STORIES, DESIGNS, following, ORDER, skyFolds } from './home';
 import { DONE, face, NEXT } from './icons';
+import { medal, ranks } from './medal';
 import { FOLDS, shine, type Progress } from './progress';
 import { shower } from './shooting';
 import { constellation, gem, shape, star } from './sky';
@@ -139,8 +140,8 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   const days = streak(after.days, now);
   const was = level(points(before));
   const is = level(points(after));
-  const had = new Set(badges(before, AREA_STORIES, DESIGNS).flatMap((b) => (b.got ? b.id : [])));
-  const won = badges(after, AREA_STORIES, DESIGNS).filter((b) => b.got && !had.has(b.id));
+  const had = badges(before, AREA_STORIES, DESIGNS);
+  const won = badges(after, AREA_STORIES, DESIGNS).filter((b, i) => b.level > had[i].level);
   const everything = ORDER.every((id) => after.done.includes(id));
 
   const next = following(story);
@@ -175,7 +176,7 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   const score = after.quiz[story];
   if (score && before.quiz[story] !== score) notes.push(`Quiz: ${score[0]} of ${score[1]}`);
   if (is.number > was.number) notes.push(`Level ${is.number}`);
-  notes.push(...won.map((b) => `Badge: ${b.name}`));
+  notes.push(...won.map((b) => `${medal(b.id, 1, 30)}${b.name}${ranks(b.level)}`));
   $('pt-n').innerHTML = notes.map((n) => `<span>${n}</span>`).join('');
   drawMute();
   $('pt-claps').innerHTML = '';

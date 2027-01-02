@@ -1,5 +1,6 @@
 import { CATALOG, FETCH, WORDS } from 'virtual:library';
 import type { Check } from './checks';
+import type { Guess } from './content/guesses';
 import { still } from './dom';
 import type { Story } from './draw';
 
@@ -9,6 +10,7 @@ export type Pack = {
   words: Record<string, [title: string, meaning: string, topic?: string]>;
   questions: [question: string, points: string[]][];
   quiz: Check[];
+  guess?: Guess;
 };
 
 /** The light list of all stories. It is always here. */

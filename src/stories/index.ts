@@ -53,3 +53,4 @@ export const FILES: Record<string, string> = {
   ...Object.fromEntries(Object.entries(FIRST).map(([id, file]) => [id, `/src/stories/${file}.ts`])),
   ...PAGE_FILES,
 };
+export { GUESSES } from '../content/guesses';

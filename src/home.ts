@@ -6,11 +6,12 @@ import { $, all } from './dom';
 import { flame } from './flame';
 import { firstName } from './account';
 import { daily } from './daily';
+import { medal, ranks } from './medal';
 import { badges, best, drawing, level, points, shapeDays } from './game';
 import { drawFace } from './profile';
 import { folds, load, next, shine, started, type Progress } from './progress';
 import { plain, search } from './search';
-import { badgeStar, constellation, foldingStar, gem, monthSky, shape } from './sky';
+import { constellation, foldingStar, gem, monthSky, shape } from './sky';
 import { CATALOG, fetchSoon, length, title } from './library';
 
 /** The two tabs: the learning path, which also holds the concept and the word of the day, and you. */
@@ -232,7 +233,10 @@ function refreshYou(p: Progress) {
   $('y-next').textContent = left ? `Level ${number + 1}` : '';
   drawFace();
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
-    .map((b) => `<li>${badgeStar(b.points, b.color, b.got)}<b>${b.name}</b>${b.got ? '' : `<span>${b.how}</span>`}</li>`)
+    .map(
+      (b) =>
+        `<li><button data-badge="${b.id}" aria-haspopup="dialog" aria-label="${b.name}, level ${b.level} of 3, ${b.count} of ${b.goal}">${medal(b.id, b.count / b.goal)}${ranks(b.level)}<b>${b.count}<i>/${b.goal}</i></b></button></li>`,
+    )
     .join('');
 }
 
@@ -267,6 +271,16 @@ function showFound() {
 export function setupHome() {
   for (const b of [...all('.flames'), $('y-streak')]) b.onclick = () => $('streak').showModal();
   $('word').onclick = () => $('word-s').showModal();
+  $('y-badges').onclick = (e: MouseEvent) => {
+    const id = (e.target as HTMLElement).closest<HTMLElement>('[data-badge]')?.dataset.badge;
+    const b = badges(load(), AREA_STORIES, DESIGNS).find((x) => x.id === id);
+    if (!b) return;
+    $('bs-m').innerHTML = medal(b.id, b.count / b.goal, 148) + ranks(b.level);
+    $('bs-t').textContent = b.name;
+    $('bs-h').textContent = b.how;
+    $('bs-n').innerHTML = `${b.count}<i>/${b.goal}</i>`;
+    $('badge-s').showModal();
+  };
   for (const sheet of all('dialog.sheet')) sheet.addEventListener('click', (e: MouseEvent) => e.target === sheet && sheet.close());
   const turn = (by: number) => () => {
     month = moveMonth(month || today().slice(0, 7), by);

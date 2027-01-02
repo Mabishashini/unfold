@@ -4,7 +4,7 @@ import { search } from '../src/search';
 import { skyAt } from '../src/theme';
 import { CATALOG, fetchStory, hasCheck, length, TERMS as FETCHED } from '../src/library';
 import { PARENT, readTime } from '../src/reading';
-import { CHECKS, QUESTIONS, STORIES, TERMS } from '../src/stories';
+import { CHECKS, QUESTIONS, STORIES, TERMS, GUESSES } from '../src/stories';
 
 const topicIds = TOPICS.flatMap((section) => section[2]).map((topic) => topic[0]);
 
@@ -45,6 +45,15 @@ describe.each(Object.entries(STORIES))('%s story', (id, story) => {
       // The right answer comes first here, and must not stand out as the longest.
       if (answers[0].length > 24) expect(answers[0].length).toBeLessThan(1.35 * Math.max(...answers.slice(1).map((a) => a.length)));
     }
+  });
+
+  it('asks for one guess about a scene in the middle', () => {
+    const [scene, question, right, wrong] = GUESSES[id];
+    expect(story.scenes[scene - 1]).toBeDefined();
+    expect(scene).toBeGreaterThan(1);
+    expect(scene).toBeLessThan(story.scenes.length);
+    expect(question.split(' ').length).toBeLessThan(26);
+    expect(right).not.toBe(wrong);
   });
 
   it('goes deeper only into other stories', () => {
