@@ -36,7 +36,17 @@ export function stories(): Plugin {
         const list = Object.entries(STORIES).map(([key, { title, scenes }]) => {
           const reading = scenes.reduce((sum, [, , caption]) => sum + 1 + caption.replace(/<[^>]+>/g, '').split(/\s+/).length * 0.27, 0);
           const playing = scenes.reduce((sum, [, seconds]) => sum + seconds, 0);
-          return [key, { title, reading: +reading.toFixed(1), playing: +playing.toFixed(1), quiz: !!CHECKS[key]?.length, questions: !!QUESTIONS[key] }];
+          return [
+            key,
+            {
+              title,
+              reading: +reading.toFixed(1),
+              playing: +playing.toFixed(1),
+              scenes: scenes.length,
+              quiz: !!CHECKS[key]?.length,
+              questions: !!QUESTIONS[key],
+            },
+          ];
         });
         // Words on the pages that are part of the app itself.
         const pages = await Promise.all(

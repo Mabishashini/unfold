@@ -2,7 +2,7 @@ import './style.css';
 import { askToSignIn, mayWatch, setupAccount } from './account';
 import { TOPICS } from './content/topics';
 import { $, all } from './dom';
-import { isPrep, refreshHome, setupHome, showAreaOf, TABS, setupFaces } from './home';
+import { isPrep, refreshHome, setupHome, showAreaOf, TABS } from './home';
 import { setupFit } from './fit';
 import { setupInstall } from './install';
 import { setupParty } from './party';
@@ -10,6 +10,7 @@ import { pick } from './play/break';
 import { drawMem } from './play/inside';
 import { why } from './play/why';
 import { isPlaying, open, setPlay, setupPlayer, where } from './player';
+import { setupProfile } from './profile';
 import { setupQuiz, showQuiz } from './quiz';
 import { check, setupCheck } from './check';
 import { CATALOG, fetchStory, isHere, TERMS, title } from './library';
@@ -86,6 +87,12 @@ history.scrollRestoration = 'manual';
 addEventListener('scroll', () => {
   if (!$('learn').hidden) pathY = scrollY;
 });
+/** The path opens at the star to go on with. */
+function showCurrent() {
+  const star = all('#cats > div:not([hidden]) .now')[0];
+  const y = star ? star.getBoundingClientRect().top + scrollY : 0;
+  scrollTo(0, y > innerHeight * 0.7 ? y - innerHeight * 0.4 : 0);
+}
 function route() {
   if ($('menu').open) $('menu').close();
   const hash = location.hash.slice(1);
@@ -115,6 +122,7 @@ function route() {
     if (hash.startsWith('t-')) showAreaOf(hash.slice(2));
     const chip = hash.startsWith('t-') && $(hash);
     if (chip) chip.scrollIntoView({ block: 'center' });
+    else if (tab === 'learn' && !pathY) showCurrent();
     else scrollTo(0, tab === 'learn' ? pathY : 0);
     return;
   }
@@ -125,6 +133,9 @@ function route() {
   $('tt').textContent = title(story);
   $('back').href = !watching ? `#${story}` : parent ? `#${parent}` : `#${tab}`;
   $('back').ariaLabel = !watching ? 'Back to the animation' : parent ? `Back to ${title(parent)}` : 'Close this story';
+  $('back').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${watching && !parent ? 'M6 6l12 12M18 6L6 18' : 'M15 5l-7 7 7 7'}"/></svg>`;
+  $('topic').classList.toggle('watching', watching);
+  $('parts').hidden = $('more-b').hidden = !watching;
   $('qback').href = `#${story}`;
   $('steps').hidden = watching || story !== 'caching';
   all('.step').forEach((el) => (el.hidden = el.id !== `s-${step}`));
@@ -177,7 +188,7 @@ setupHome();
 setupInstall();
 setupOffline();
 setupPlayer();
-setupFaces();
+setupProfile(refreshHome);
 setupParty();
 setupQuiz();
 setupCheck();

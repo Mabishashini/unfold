@@ -20,6 +20,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fontsource/figtree": "^6.0.1",
+    "@fontsource/geist-mono": "^6.0.2",
     "@supabase/supabase-js": "^2.121.0"
   }
 }

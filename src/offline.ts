@@ -19,17 +19,18 @@ async function saveAll(tell: (done: number, all: number) => void) {
 export function setupOffline() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
   const button = $('save-all');
+  const label = button.querySelector('span');
   button.hidden = false;
   const run = async (loud: boolean) => {
     button.disabled = true;
     try {
       await navigator.serviceWorker.ready;
-      await saveAll((done, all) => loud && (button.textContent = `Saving ${Math.round((done / all) * 100)}%`));
-      button.textContent = 'All stories are saved on this device';
+      await saveAll((done, all) => loud && (label.textContent = `Saving ${Math.round((done / all) * 100)}%`));
+      label.textContent = 'Saved for offline';
       localStorage.setItem(KEY, 'on');
     } catch {
       button.disabled = false;
-      if (loud) button.textContent = 'That did not work. Try again';
+      if (loud) label.textContent = 'That did not work. Try again';
     }
   };
   button.onclick = () => run(true);

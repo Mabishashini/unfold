@@ -1,17 +1,16 @@
 import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
 import { greeting, monthCells, monthName, moveMonth, streak, today } from './days';
 import { WORDS } from './content/office';
-import { $, all, still } from './dom';
-import type { Scene } from './draw';
-import { paint } from './film';
+import { $, all } from './dom';
+import { flame } from './flame';
 import { firstName } from './account';
 import { daily } from './daily';
 import { badges, best, drawing, level, points, shapeDays } from './game';
-import { folds, load, next, picture as myPicture, save, started, type Progress } from './progress';
-import { BACKS, face, FACES } from './faces';
+import { drawFace } from './profile';
+import { folds, load, next, shine, started, type Progress } from './progress';
 import { plain, search } from './search';
-import { badgeStar, constellation, monthSky, shape, gem } from './sky';
-import { CATALOG, fetchSoon, fetchStory, length, title } from './library';
+import { badgeStar, constellation, foldingStar, gem, monthSky, shape } from './sky';
+import { CATALOG, fetchSoon, length, title } from './library';
 
 /** The three tabs: today, the learning path, and you. */
 export const TABS = ['home', 'learn', 'you'];
@@ -32,25 +31,19 @@ export const following = (id: string) => ORDER[(ORDER.indexOf(id) + 1) % ORDER.l
 /** About how long a story takes. Everyone goes at their own pace, so this is only a guide. */
 const minutes = (id: string) => `${Math.max(1, Math.round(length(id) / 60))} min`;
 
-const ROW = 96;
-/** The path swings gently from side to side. */
-const swing = (i: number) => 44 + Math.round(30 * (1 + Math.sin(i * 1.15 - 1.2)));
-const TICK = '<svg viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7.5"/></svg>';
-const PLAY = '<svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>';
+const ROW = 92;
+/** The path swings from side to side, like a constellation. */
+const swing = (i: number) => 44 + Math.round(34 * (1 + Math.sin(i * 1.15 - 1.2)));
 
-function sectionHtml([name, color, topics]: (typeof AREAS)[number]['sections'][number]) {
+function sectionHtml([name, , topics]: (typeof AREAS)[number]['sections'][number]) {
   const ids = ready(topics);
-  const trail = ids
-    .slice(1)
-    .map((_, i) => {
-      const y = i * ROW + ROW / 2;
-      return `<path data-from="${ids[i]}" d="M${swing(i)} ${y}C${swing(i)} ${y + 52} ${swing(i + 1)} ${y + 44} ${swing(i + 1)} ${y + ROW}"/>`;
-    })
-    .join('');
-  const stops = ids.map((id, i) => {
-    return `<a class="stop" id="t-${id}" href="#${id}" style="padding-left:${swing(i) - 34}px"><i></i><span><b>${title(id)}</b><small data-time="${minutes(id)}"></small></span></a>`;
-  });
-  return `<section class="grp" style="--c:var(--${color})"><h2>${name}<em data-ids="${ids.join(' ')}"></em></h2><div class="path"><svg width="160" height="${ids.length * ROW}" aria-hidden="true">${trail}</svg>${stops.join('')}</div></section>`;
+  const middle = (i: number) => `${swing(i)} ${i * ROW + ROW / 2}`;
+  const lines = ids.slice(1).map((_, i) => `<path data-from="${ids[i]}" d="M${middle(i)}L${middle(i + 1)}"/>`);
+  const stops = ids.map(
+    (id, i) =>
+      `<a class="stop" id="t-${id}" href="#${id}" style="padding-left:${swing(i) - 34}px"><i></i><span><b>${title(id)}</b><small></small></span><u></u></a>`,
+  );
+  return `<section class="grp"><h2>${name}<em data-ids="${ids.join(' ')}"></em></h2><div class="path"><svg width="160" height="${ids.length * ROW}" aria-hidden="true">${lines.join('')}</svg>${stops.join('')}</div></section>`;
 }
 
 export function showArea(id: string) {
@@ -72,74 +65,61 @@ export function showAreaOf(topic: string) {
 /** The folds of every star, one list for each shape. */
 export const skyFolds = (p: Progress) => shapeDays(p.days, today()).map((week) => week.map((day) => folds(p, day)));
 
-/** The concept of the day shows a silent piece of its own animation, again and again, while the Today tab is open. */
-let film: { id: string; scene?: Scene } | undefined;
-let frame = 0;
-/** Scenes begin empty, so each round starts a little later, when there is something to see. */
-const BEGIN = 1.8;
-function preview(id: string) {
-  if (film?.id === id) return film.scene && animate(film.scene);
-  const mine: typeof film = (film = { id });
-  cancelAnimationFrame(frame);
-  frame = 0;
-  // A star waits here until the film has arrived.
-  $('today-film').innerHTML = `<g class="soon">${gem(180, 155, 44, 'var(--s2)', 3)}</g>`;
-  fetchStory(id)
-    .then(({ story }) => {
-      mine.scene = story.scenes[1];
-      if (film === mine) animate(mine.scene);
-    })
-    .catch(() => film === mine && (film = undefined));
-}
-function animate([, seconds, , picture]: Scene) {
-  if (still) return paint($('today-film'), picture(seconds * 0.7));
-  // Every return to this tab starts it again, if it has stopped.
-  if (frame || $('home').hidden) return;
-  const start = Math.min(BEGIN, seconds / 3);
-  const begin = performance.now();
-  const tick = (now: number) => {
-    if ($('home').hidden) return void (frame = 0);
-    const t = ((now - begin) / 1000) % (seconds - start + 1.5);
-    paint($('today-film'), picture(Math.min(seconds - 0.05, start + t)));
-    frame = requestAnimationFrame(tick);
-  };
-  paint($('today-film'), picture(start));
-  frame = requestAnimationFrame(tick);
-}
-
 /** Seven small stars, one for each day of this shape. The star of today has a ring while it waits. */
 function weekRow(p: Progress, wait: boolean) {
   const { stars } = drawing(p.days, today());
   const look = skyFolds(p).at(-1) ?? [];
   return Array.from({ length: 7 }, (_, i) => {
     const ring = wait && i === stars ? '<circle r="15" stroke="var(--s3)" stroke-width="2" stroke-dasharray="4 3.500"/>' : '';
-    const star = i < stars ? gem(0, 0, 13, ['var(--s1)', 'var(--s2)', 'var(--s3)'][i % 3], look[i] ?? 1) : gem(0, 0, 8, 'var(--s-off)', 1);
+    const star = i < stars ? gem(0, 0, 13, 'var(--s1)', look[i] ?? 1) : gem(0, 0, 8, 'var(--s-off)', 1);
     return `<svg viewBox="-17 -17 34 34" fill="none">${ring}${star}</svg>`;
   }).join('');
 }
 
-/** The streak, the concept of the day and the next story. */
+/** The flame beside the stars. Newcomers have no streak yet, so there is nothing to show them. */
+function refreshStreak(p: Progress) {
+  const now = today();
+  const lit = p.days.includes(now);
+  const days = streak(p.days, now);
+  const longest = best(p.days);
+  for (const b of all('.flames')) {
+    b.hidden = !days;
+    b.innerHTML = `${flame(lit)}<b>${days}</b>`;
+    b.ariaLabel = `${days}-day streak`;
+  }
+  $('st-flame').innerHTML = flame(lit);
+  $('st-n').textContent = `${days}-day streak`;
+  $('st-f').innerHTML = weekRow(p, !lit);
+  $('st-b').textContent = `Best: ${longest} ${longest === 1 ? 'day' : 'days'}`;
+}
+
+/** How much of a story has been watched, from 0 to 1. */
+const part = (p: Progress, id: string) => (p.done.includes(id) || p.watched.includes(id) ? 1 : (p.seen[id]?.length ?? 0) / CATALOG[id].scenes);
+/** What tapping a story does for this person. */
+const verb = (p: Progress, id: string) =>
+  p.done.includes(id) ? 'Watch again' : p.watched.includes(id) ? 'Take the quiz' : started(p).has(id) ? 'Continue' : 'Start';
+
+/** The concept and the word of the day, and the story they have begun. */
 function refreshToday(p: Progress) {
   const now = today();
-  const id = CATALOG[daily('concepts', now)] ? daily('concepts', now) : ORDER[0];
-  const done = p.days.includes(now);
-  const days = streak(p.days, now);
-  // Newcomers have no streak yet, so there is nothing to show them.
-  $('streak').hidden = !days;
-  $('st-f').innerHTML = weekRow(p, !done);
-  $('st-n').textContent = `${days}-day streak`;
+  const pick = daily('concepts', now);
+  const id = CATALOG[pick] ? pick : ORDER[0];
+  // So it opens at once, and also without internet.
+  fetchSoon([id]);
+  $('today').href = `#${id}`;
+  $('today-t').textContent = title(id);
+  // One very long word needs smaller letters to fit beside the star.
+  $('today-t').classList.toggle('long', /\S{14}/.test(title(id)));
+  $('today-c').textContent = minutes(id);
+  $('today-s').innerHTML = foldingStar(part(p, id), 124);
+  $('today-b').textContent = verb(p, id);
 
-  preview(id);
   const todays = daily('words', now);
   const [word, kind, meaning, example] = WORDS.find((w) => w[0] === todays) ?? WORDS[0];
   $('w-w').textContent = word;
   $('w-k').textContent = kind;
   $('w-m').textContent = meaning;
   $('w-e').textContent = example;
-
-  $('today').href = `#${id}`;
-  $('today-t').textContent = title(id);
-  $('today-c').textContent = p.done.includes(id) ? 'Learned' : p.watched.includes(id) ? 'Quiz left' : minutes(id);
 
   // Only something they have already begun. Everything else is in the Learn tab.
   const open = next(p, ORDER);
@@ -148,23 +128,29 @@ function refreshToday(p: Progress) {
   if (begun) {
     fetchSoon([begun]);
     $('p-next').href = `#${begun}`;
-    $('p-what').textContent = p.watched.includes(begun) ? 'Take the quiz' : 'Continue';
+    $('p-star').innerHTML = foldingStar(part(p, begun), 44);
+    $('p-what').textContent = verb(p, begun);
     $('p-title').textContent = title(begun);
   }
 }
 
+/** The path. Finished lessons shine by how well their quiz went, and one star in each subject says where to go on. */
 function refreshPath(p: Progress) {
   const begun = started(p);
-  const current = next(p, ORDER)?.id;
+  const last = next(p, ORDER)?.id;
+  const current = new Set(AREA_STORIES.map((ids) => ids.find((id) => id === last) ?? ids.find((id) => !p.done.includes(id))));
   for (const id of ORDER) {
     const el = $(`t-${id}`);
     const done = p.done.includes(id);
+    const now = current.has(id) && !done;
     el.classList.toggle('done', done);
-    el.classList.toggle('now', id === current);
-    el.querySelector('i').innerHTML = done ? TICK : PLAY;
-    el.ariaLabel = `${title(id)}${done ? ', learned' : ''}`;
-    const time = el.querySelector('small');
-    time.textContent = done ? '' : p.watched.includes(id) ? 'Quiz left' : begun.has(id) ? 'Continue' : id === current ? 'Start' : time.dataset.time;
+    el.classList.toggle('now', now);
+    const star = done ? gem(0, 0, 25, 'var(--s1)', shine(p, id)) : now ? gem(0, 0, 21, 'var(--s3)', 1) : gem(0, 0, 14, 'var(--s-off)', 1);
+    el.querySelector('i').innerHTML = `<svg viewBox="-34 -34 68 68" aria-hidden="true">${star}</svg>`;
+    const score = p.quiz[id];
+    el.ariaLabel = title(id) + (done ? ', learned' + (score ? `, ${score[0]} of ${score[1]} in the quiz` : '') : '');
+    el.querySelector('small').textContent = done ? '' : p.watched.includes(id) ? 'Quiz left' : begun.has(id) ? 'Started' : now ? minutes(id) : '';
+    el.querySelector('u').textContent = now ? (p.watched.includes(id) ? 'Quiz' : verb(p, id)) : '';
   }
   for (const line of all('.path path')) line.classList.toggle('done', p.done.includes(line.dataset.from));
   all('#areas small').forEach((el, i) => (el.textContent = `${AREA_STORIES[i].filter((id) => p.done.includes(id)).length} of ${AREA_STORIES[i].length}`));
@@ -187,40 +173,15 @@ function refreshMonth(p: Progress) {
   $('m-sky').ariaLabel = `${count} ${count === 1 ? 'day' : 'days'} with a finished story`;
   $('m-prev').disabled = shown <= first;
   $('m-next').disabled = shown >= current;
-  $('m-count').textContent = count;
-  $('m-label').textContent = shown === current ? 'this month' : `in ${monthName(shown).split(' ')[0]}`;
-}
-
-/** Their picture, on the page and on the tab. */
-function drawFace() {
-  const mine = myPicture();
-  $('y-face').innerHTML = $('tab-face').innerHTML = face(mine);
-  const [animal, back] = mine.split('-');
-  $('f-list').innerHTML = FACES.map(
-    (x) => `<button data-face="${x}-${back}" aria-label="${x}" aria-pressed="${x === animal}">${face(`${x}-${back}`)}</button>`,
-  ).join('');
-  $('f-back').innerHTML = BACKS.map(
-    (color, i) => `<button data-face="${animal}-${i}" aria-label="Background ${i + 1}" aria-pressed="${i === +back}" style="background:${color}"></button>`,
-  ).join('');
-}
-export function setupFaces() {
-  $('y-pic').onclick = () => $('faces').showModal();
-  $('faces').onclick = (e: MouseEvent) => {
-    const pick = (e.target as HTMLElement).closest<HTMLElement>('[data-face]')?.dataset.face;
-    if (pick) {
-      save({ ...load(), face: pick, faceAt: Date.now() });
-      drawFace();
-      all('#faces [data-face]')
-        .find((b) => b.dataset.face === pick)
-        ?.focus();
-    } else if (e.target === $('faces') || (e.target as HTMLElement).closest('#f-x')) $('faces').close();
-  };
 }
 
 function refreshYou(p: Progress) {
   const now = today();
   $('y-now').textContent = streak(p.days, now);
-  $('y-best').textContent = best(p.days);
+  $('y-flame').innerHTML = flame(p.days.includes(now));
+  $('y-name').textContent = firstName();
+  $('y-done').textContent = p.done.length;
+  $('y-what').textContent = p.done.length === 1 ? 'lesson' : 'lessons';
   refreshMonth(p);
 
   const { index, stars } = drawing(p.days, now);
@@ -237,8 +198,7 @@ function refreshYou(p: Progress) {
   $('y-have').textContent = score;
   $('y-goal').hidden = !left;
   $('y-need').textContent = score + left;
-  $('y-next').textContent = `Level ${number + 1}`;
-  $('y-pic').ariaLabel = `Change your picture`;
+  $('y-next').textContent = left ? `Level ${number + 1}` : '';
   drawFace();
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
     .map((b) => `<li>${badgeStar(b.points, b.color, b.got)}<b>${b.name}</b>${b.got ? '' : `<span>${b.how}</span>`}</li>`)
@@ -254,6 +214,7 @@ export function refreshHome() {
     el.hidden = !points(p);
   }
   $('hello').textContent = [greeting(new Date().getHours()), firstName()].filter(Boolean).join(', ');
+  refreshStreak(p);
   refreshToday(p);
   refreshPath(p);
   refreshYou(p);
@@ -273,6 +234,8 @@ function showFound() {
 }
 
 export function setupHome() {
+  for (const b of [...all('.flames'), $('y-streak')]) b.onclick = () => $('streak').showModal();
+  for (const sheet of all('dialog.sheet')) sheet.addEventListener('click', (e: MouseEvent) => e.target === sheet && sheet.close());
   const turn = (by: number) => () => {
     month = moveMonth(month || today().slice(0, 7), by);
     refreshMonth(load());

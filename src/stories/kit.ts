@@ -144,7 +144,7 @@ export const whole = (parts: Parts, links: Link[], seconds: number): Draw =>
     (s: number) => {
       const ids = Object.keys(parts);
       const seen = (id: string) => s > 0.1 + ids.indexOf(id) * 0.15;
-      return system(parts, links, seen, fade(s, seconds - 1.2, 180, 338, 'Look as long as you like. Tap to go on.', 15, 'fill:var(--hotink)'));
+      return system(parts, links, seen, fade(s, seconds - 1.2, 180, 338, 'Look as long as you like.', 15, 'fill:var(--hotink)'));
     },
     { hold: true },
   );

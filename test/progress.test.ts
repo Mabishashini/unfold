@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AREAS, TOPICS } from '../src/content/topics';
-import { answered, empty, folds, isFree, learned, merge, missing, next, parse, played, visit } from '../src/progress';
+import { answered, empty, folds, isFree, learned, merge, missing, next, parse, played, shine, visit } from '../src/progress';
 
 describe('progress', () => {
   const day = '2027-01-01';
@@ -122,4 +122,22 @@ describe('the picture', () => {
     expect(parse('{"face":"<b>-1"}').face).toBeUndefined();
     expect(parse('{"face":"owl-5"}').face).toBe('owl-5');
   });
+});
+
+describe('the star of a lesson', () => {
+  const after = (quiz: [number, number]) => shine({ ...empty(), done: ['a'], quiz: { a: quiz } }, 'a');
+  it('shines by how well the quiz went, and is lit in any case', () => {
+    expect([after([5, 5]), after([4, 5]), after([3, 5]), after([1, 5]), after([0, 5])]).toEqual([5, 3, 2, 1, 1]);
+    expect(shine({ ...empty(), done: ['a'] }, 'a')).toBe(1);
+  });
+  it('never gets worse when the quiz is taken again', () => {
+    expect(shine(answered({ ...empty(), quiz: { a: [5, 5] } }, 'a', 1, 5), 'a')).toBe(5);
+  });
+});
+
+it('keeps the newest name when two devices join', () => {
+  const a = { ...empty(), name: 'Mabi', nameAt: 2 };
+  expect(merge(a, { ...empty(), time: 9 }).name).toBe('Mabi');
+  expect(merge(a, { ...a, name: 'Mabisha', nameAt: 5 }).name).toBe('Mabisha');
+  expect(parse(JSON.stringify({ name: 'x'.repeat(50) })).name).toHaveLength(20);
 });

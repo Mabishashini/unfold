@@ -63,7 +63,7 @@ function show(n: number) {
   $('to-go').hidden = $('to-skip').hidden = last;
   $('to-in').hidden = !last;
   if (n === 0) playFilm();
-  if (n === 1) change((k) => `<svg viewBox="-50 -50 100 100" class="stars pop" aria-hidden="true">${gem(0, 0, 30, 'var(--s3)', k)}</svg>`, FOLD, 5);
+  if (n === 1) change((k) => `<svg viewBox="-50 -50 100 100" class="stars pop" aria-hidden="true">${gem(0, 0, 30, 'var(--s1)', k)}</svg>`, FOLD, 5);
   if (n === 2) change((k) => constellation(SHAPES[2], k, { size: 280, grow: true }), LIGHT, SHAPES[2].stars.length);
   if (n === 3) drawFaces();
   if (last) $('to-pic').innerHTML = `<div class="me">${face(picture())}</div>`;

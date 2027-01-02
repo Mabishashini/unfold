@@ -73,10 +73,10 @@ async function trySync() {
   refresh();
 }
 
-/** What to call them. Empty for people who are not signed in. */
-export const firstName = () => (signedIn() && store.get(NAME)) || '';
+/** What to call them: the name they typed, or else the one of their account. */
+export const firstName = () => load().name ?? ((signedIn() && store.get(NAME)) || '');
 /** True also while offline, when the session cannot be checked yet. */
-const signedIn = () => !!user || !!store.get(AUTH);
+export const signedIn = () => !!user || !!store.get(AUTH);
 /** False when this story needs an account first. */
 export const mayWatch = (story: string) => !SERVER_URL || !SERVER_KEY || signedIn() || isFree(load(), story, FREE_STORIES);
 /** True when signing in would help this visitor keep what they have. */
@@ -95,16 +95,11 @@ export function askToSignIn(page = '', limit = false) {
 
 const say = (text: string) => all('.say').forEach((el) => (el.textContent = text));
 function show() {
-  const name = user?.user_metadata?.full_name || user?.email || 'Signed in';
-  $('account').hidden = !!user;
-  $('y-acc').textContent = user ? 'Account' : 'Sign in';
-  if (user) store.set(NAME, name.split(/[ @]/)[0]);
+  if (user) store.set(NAME, String(user.user_metadata?.full_name || user.email || '').split(/[ @]/)[0]);
+  $('y-acc').hidden = signedIn();
   $('y-name').textContent = firstName();
   $('a-face').innerHTML = face(picture());
-  $('a-h').textContent = user ? name : 'Save your progress';
-  $('a-save').hidden = !!user;
-  $('a-in').hidden = !!user;
-  $('a-out').hidden = !user;
+  $('a-h').textContent = 'Save your progress';
 }
 
 async function signIn(provider: (typeof SIGN_IN)[number]['id']) {
@@ -138,7 +133,7 @@ function forget() {
   show();
   refresh();
 }
-async function signOut() {
+export async function signOut() {
   say('Saving...');
   try {
     await sync();
@@ -147,31 +142,26 @@ async function signOut() {
   }
   await client!.auth.signOut({ scope: 'local' });
   forget();
-  $('acc').close();
+  for (const id of ['settings', 'edit']) $(id).close();
 }
-async function deleteAccount() {
+export async function deleteAccount() {
   if (!confirm('Delete your account and all saved progress? This cannot be undone.')) return;
   const { error } = await client!.rpc('delete_my_account');
   if (error) return say('That did not work. Please try again.');
   await client!.auth.signOut({ scope: 'local' });
   forget();
-  $('acc').close();
+  for (const id of ['settings', 'edit']) $(id).close();
 }
 
 export async function setupAccount(onChange: () => void) {
   if (!SERVER_URL || !SERVER_KEY) return;
   refresh = onChange;
-  $('account').hidden = false;
   $('a-in').append(signInButtons());
   show();
-  $('y-acc').hidden = false;
-  $('account').onclick = $('y-acc').onclick = () => askToSignIn();
   $('a-x').onclick = () => $('acc').close();
   $('acc').onclick = (e: MouseEvent) => {
     if (e.target === $('acc')) $('acc').close();
   };
-  $('a-leave').onclick = signOut;
-  $('a-delete').onclick = deleteAccount;
 
   // Someone is signed in already, or is just coming back from the sign-in page.
   const back = new URLSearchParams(location.search);

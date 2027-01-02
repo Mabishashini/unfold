@@ -1,9 +1,10 @@
 import { streak, today } from './days';
 import { $, all, still } from './dom';
-import { badges, cheer, dayCheer, drawing, level, points, shapeDays } from './game';
+import { flame } from './flame';
+import { badges, cheer, dayCheer, drawing, level, points } from './game';
 import { AREA_STORIES, DESIGNS, following, ORDER, skyFolds } from './home';
 import { questionsName } from './player';
-import { folds, FOLDS, type Progress } from './progress';
+import { FOLDS, shine, type Progress } from './progress';
 import { constellation, gem, shape, star } from './sky';
 import { applause, chime, hush, setSound, soundOn } from './sound';
 import { title } from './library';
@@ -131,18 +132,6 @@ function drawMute() {
   $('pt-mute').setAttribute('aria-pressed', String(on));
 }
 
-/** Seven stars for this week's shape, with the day each one was lit. */
-function weekRow(after: Progress, now: string) {
-  const { stars } = drawing(after.days, now);
-  const week = shapeDays(after.days, now).at(-1)!;
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = week[i];
-    const name = day ? new Date(`${day}T00:00:00Z`).toLocaleDateString('en', { weekday: 'narrow', timeZone: 'UTC' }) : '';
-    const picture = i < stars ? gem(0, 0, 13, ['var(--s1)', 'var(--s2)', 'var(--s3)'][i % 3], day ? folds(after, day) : 1) : gem(0, 0, 7, 'var(--s-off)', 1);
-    return `<div${i === stars - 1 ? ' class="new"' : ''}><svg viewBox="-20 -20 40 40" fill="none">${picture}</svg><small>${name}</small></div>`;
-  }).join('');
-}
-
 /** After a finished lesson: first the applause for it, and then, once a day, the day it adds to the streak. */
 export function celebrate(before: Progress, after: Progress, story: string) {
   const now = today();
@@ -153,7 +142,6 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   const had = new Set(badges(before, AREA_STORIES, DESIGNS).flatMap((b) => (b.got ? b.id : [])));
   const won = badges(after, AREA_STORIES, DESIGNS).filter((b) => b.got && !had.has(b.id));
   const everything = ORDER.every((id) => after.done.includes(id));
-  const count = folds(after, now);
 
   const next = following(story);
   $('pt-next').href = `#${next}`;
@@ -173,9 +161,11 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   show('lesson');
   $('pt-h').textContent = cheer(after, false, now, everything);
   $('pt-s').textContent = title(story);
+  // The same star as on the learning path: the better the quiz went, the more it shines.
+  const look = shine(after, story);
   $('pt-f').innerHTML =
-    `<svg class="stars" viewBox="-50 -50 100 100" width="210" height="203" fill="none" aria-hidden="true">${newDay ? '' : `<g class="fold-a">${gem(0, 0, 30, 'var(--s3)', folds(before, now))}</g>`}<g class="fold-b">${gem(0, 0, 30, 'var(--s3)', count)}</g></svg>`;
-  $('pt-d').textContent = newDay ? '' : count >= FOLDS ? 'Your star shines like a diamond' : `${count} lessons today, so your star has ${count} folds`;
+    `<svg class="stars" viewBox="-50 -50 100 100" width="210" height="203" fill="none" aria-hidden="true">${look > 1 ? `<g class="fold-a">${gem(0, 0, 30, 'var(--s1)', 1)}</g>` : ''}<g class="fold-b">${gem(0, 0, 30, 'var(--s1)', look)}</g></svg>`;
+  $('pt-d').textContent = look >= FOLDS ? 'Your star shines like a diamond' : after.quiz[story] ? 'A perfect quiz makes it shine' : '';
   const gained = points(after) - points(before);
   const notes = gained
     ? [
@@ -207,9 +197,9 @@ export function celebrate(before: Progress, after: Progress, story: string) {
     show('day');
     $('pt-claps').innerHTML = '';
     countUp($('pt-day'), days - 1, days, 700);
+    $('pt-flame').innerHTML = flame(true);
     $('pt-dh').textContent = dayCheer(days);
     $('pt-f').innerHTML = constellation(shape(index), stars, { size: 190, grow: true, folds: skyFolds(after).at(-1) });
-    $('pt-week').innerHTML = weekRow(after, now);
     $('pt-d').textContent = left ? `${left} more ${left === 1 ? 'day' : 'days'} to finish the ${name}` : `You finished the ${name}`;
     chime(left ? [523, 659, 784] : [523, 659, 784, 1047, 1319], 0.13);
     if (!left) {

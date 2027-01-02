@@ -1,6 +1,5 @@
 // Keeps a copy of Unfold on the device, so it opens without internet.
 const CACHE = 'unfold-v4';
-const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 /** Saves a page and the files it uses, and drops files from older versions. */
 async function keep(page) {
@@ -44,8 +43,8 @@ self.addEventListener('fetch', (e) => {
     e.waitUntil(fresh.then((r) => r.ok && keep(r)).catch(() => {}));
     return;
   }
-  // Files with a version in their name, and fonts: saved copy first.
-  if (url.href.startsWith(registration.scope) || FONTS.includes(url.origin)) {
+  // Files with a version in their name: saved copy first.
+  if (url.href.startsWith(registration.scope)) {
     e.respondWith(
       caches.match(request).then(
         (hit) =>

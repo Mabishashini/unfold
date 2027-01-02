@@ -134,7 +134,7 @@ export const people = (s: number) =>
   )
     .map(([x, l, c], i) => {
       const y = 40 + Math.sin(s * 1.6 + i) * 1.2;
-      return `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="${c}" stroke-width="1" opacity="${0.35 + 0.25 * Math.sin(s * 2 + i * 2)}"/><circle cx="${x}" cy="${y}" r="17" fill="${c}"/><text x="${x}" y="${y + 6}" text-anchor="middle" style="font:400 19px Outfit,sans-serif;fill:var(--on)">${l}</text>`;
+      return `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="${c}" stroke-width="1" opacity="${0.35 + 0.25 * Math.sin(s * 2 + i * 2)}"/><circle cx="${x}" cy="${y}" r="17" fill="${c}"/><text x="${x}" y="${y + 6}" text-anchor="middle" style="font:400 19px Figtree,sans-serif;fill:var(--on)">${l}</text>`;
     })
     .join('');
 export const balancer = (y = 112) =>

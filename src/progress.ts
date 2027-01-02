@@ -5,7 +5,7 @@ import { anyFace, isFace } from './faces';
  * What this visitor has watched. It lives in their browser. If they sign in, account.ts keeps a copy on the server.
  * `part` is the scene to continue from, and `seen` are the scenes played so far, both for unfinished stories.
  * `days` are the days they finished a story, for the streak. `quiz` holds the best result of each quiz.
- * `watched` are stories seen to the end whose quiz is still open. `lessons` are the first lessons finished on each day: each one is a fold in the star of that day. `face` is their picture, and `faceAt` when they chose it, or 0 if it was picked for them. `time` is when this was last changed.
+ * `watched` are stories seen to the end whose quiz is still open. `lessons` are the first lessons finished on each day: each one is a fold in the star of that day. `name` is what they want to be called, if they typed one. `face` is their picture, and `faceAt` when they chose it, or 0 if it was picked for them. `time` is when this was last changed.
  */
 export type Progress = {
   done: string[];
@@ -15,12 +15,15 @@ export type Progress = {
   quiz: Record<string, [right: number, total: number]>;
   watched: string[];
   lessons: Record<string, string[]>;
+  name?: string;
+  nameAt?: number;
   face?: string;
   faceAt?: number;
   last?: string;
   time?: number;
 };
 const KEY = 'unfold-progress';
+export const NAME_LENGTH = 20;
 
 export const empty = (): Progress => ({ done: [], part: {}, seen: {}, days: [], quiz: {}, watched: [], lessons: {} });
 
@@ -41,8 +44,9 @@ export function parse(text: string | null): Progress {
     const watched = Array.isArray(data.watched) ? data.watched.filter((id: unknown) => typeof id === 'string' && !done.includes(id)) : [];
     const ids = (x: unknown) => Array.isArray(x) && x.every((id) => typeof id === 'string');
     const lessons = Object.fromEntries(Object.entries(data.lessons ?? {}).filter(([day, x]) => isDay(day) && ids(x))) as Progress['lessons'];
+    const called = typeof data.name === 'string' ? { name: data.name.slice(0, NAME_LENGTH), nameAt: Number(data.nameAt) || 0 } : {};
     const picture = isFace(data.face) ? { face: data.face, faceAt: Number(data.faceAt) || 0 } : {};
-    return { done, part, seen, days, quiz, watched, lessons, ...picture, time, last: typeof data.last === 'string' ? data.last : undefined };
+    return { done, part, seen, days, quiz, watched, lessons, ...called, ...picture, time, last: typeof data.last === 'string' ? data.last : undefined };
   } catch {
     return empty();
   }
@@ -84,6 +88,13 @@ export function missing(p: Progress, id: string, total: number): { first: number
 /** How many folds the star of a day has. Days from before lessons were counted have one. */
 export const folds = (p: Progress, day: string) => Math.max(1, p.lessons[day]?.length ?? 0);
 
+/** How many folds the star of a finished lesson has on the learning path: the better the quiz went, the more it shines. */
+export function shine(p: Progress, id: string): number {
+  const [right, all] = p.quiz[id] ?? [0, 1];
+  const part = right / all;
+  return part >= 1 ? 5 : part >= 0.8 ? 3 : part >= 0.6 ? 2 : 1;
+}
+
 /** Keeps the best result of a quiz. */
 const better = (a?: [number, number], b?: [number, number]) => (!a || (b && b[0] / b[1] >= a[0] / a[1]) ? b! : a);
 export const answered = (p: Progress, id: string, right: number, total: number): Progress => ({
@@ -107,9 +118,11 @@ export function merge(a: Progress, b: Progress): Progress {
   const lessons = Object.fromEntries(
     Object.keys({ ...older.lessons, ...newer.lessons }).map((day) => [day, join(older.lessons[day] ?? [], newer.lessons[day] ?? []).slice(0, FOLDS)]),
   );
+  const called = (a.nameAt ?? -1) > (b.nameAt ?? -1) ? a : b;
   // A chosen picture wins over one that was picked for them, and the latest choice over older ones.
   const { face, faceAt } = a.face && (!b.face || (a.faceAt ?? 0) > (b.faceAt ?? 0)) ? a : b;
   return {
+    ...(called.name !== undefined && { name: called.name, nameAt: called.nameAt }),
     ...(face && { face, faceAt }),
     done,
     watched: join(older.watched, newer.watched).filter((id) => !done.includes(id)),

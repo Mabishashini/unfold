@@ -2,7 +2,7 @@ import { today } from './days';
 
 /** Stars and constellations: the streak, the month, the badges and the celebration all use these. */
 /** The colours are in style.css, one set for the light sky and one for the night. */
-const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+const STAR = 'var(--s1)';
 const LINE = 'var(--s-line)';
 const OFF = 'var(--s-off)';
 type Point = [x: number, y: number];
@@ -89,7 +89,7 @@ export function constellation({ stars, lines }: Shape, lit: number, { folds = []
     return `<path${fresh} d="M${stars[a]}L${stars[b]}" stroke="${on ? LINE : OFF}" stroke-width="1.3" stroke-linecap="round"${on ? '' : ' stroke-dasharray=".1 3.6"'}/>`;
   });
   const dots = stars.map(([x, y], i) => {
-    if (i < lit) return gem(x, y, 8, COLORS[i % 3], folds[i] ?? 1, i === newest ? 'class="light"' : '');
+    if (i < lit) return gem(x, y, 8, STAR, folds[i] ?? 1, i === newest ? 'class="light"' : '');
     const next = wait && i === lit;
     return (
       (next ? `<circle class="next" cx="${x}" cy="${y}" r="8" stroke="var(--s3)" stroke-width="1.1" stroke-dasharray="2.5 2"/>` : '') + star(x, y, 4.4, OFF)
@@ -110,14 +110,31 @@ export function monthSky(cells: (string | null)[], days: string[], folds: (day: 
     if (!day) return '';
     const [x, y] = spot(i);
     const ring = day === now ? `<circle cx="${x}" cy="${y}" r="18" stroke="var(--s3)" stroke-width="2"/>` : '';
-    if (have.has(day)) return ring + gem(x, y, 12, COLORS[i % 3], folds(day));
-    return `${ring}<text x="${x}" y="${y + 5}" text-anchor="middle" opacity="${day > now ? 0.5 : 1}">${+day.slice(8)}</text>`;
+    if (have.has(day)) return ring + gem(x, y, 12, STAR, folds(day));
+    return `${ring}<text x="${x}" y="${y + 5}" text-anchor="middle" >${+day.slice(8)}</text>`;
   });
   const joined = cells.map((day, i) => {
     const next = cells[i + 1];
     return day && next && i % 7 < 6 && have.has(day) && have.has(next) ? `<path d="M${spot(i)}L${spot(i + 1)}" stroke="${LINE}" stroke-width="2"/>` : '';
   });
   return `<svg viewBox="0 0 308 ${Math.ceil(cells.length / 7) * 45 + 8}" width="100%" fill="none" aria-hidden="true">${joined.join('')}${parts.join('')}</svg>`;
+}
+
+/** The star of a lesson that is not finished yet: 16 folds, and the part that is done is gold. */
+export function foldingStar(part: number, size: number) {
+  const r = 62;
+  const lit = Math.round(Math.min(1, Math.max(0, part)) * 16);
+  const at = (i: number) => {
+    const long = i % 4 === 0 ? r : i % 4 === 2 ? r * 0.74 : r * 0.42;
+    const turn = (i * Math.PI) / 8;
+    return `${(long * Math.sin(turn)).toFixed(1)} ${(-long * Math.cos(turn)).toFixed(1)}`;
+  };
+  const gold = ['#fff', '#f5b92e', '#fbd06a', '#f5b92e'];
+  const folds = Array.from({ length: 16 }, (_, i) => {
+    const [fill, edge] = i < lit ? [gold[i % 4], '#f5b92e'] : [i % 2 ? '#f9bcd5' : '#fccfe1', '#f28fb8'];
+    return `<path d="M0 0L${at(i)}L${at(i + 1)}Z" fill="${fill}" stroke="${edge}" stroke-linejoin="round"/>`;
+  });
+  return `<svg viewBox="-64 -64 128 128" width="${size}" height="${size}" aria-hidden="true">${folds.join('')}</svg>`;
 }
 
 /** A badge: a folded star. Badges still to earn are pale. */

@@ -69,12 +69,10 @@ export function open(story: string, from?: number) {
   at = from ?? starts[load().part[story] ?? 0] ?? 0;
   // Scenes that have a story of their own, as far as it exists.
   deeper = scenes.map((scene) => (scene[4] && scene[4] !== story && CATALOG[scene[4]] ? scene[4] : ''));
-  $('deeper').hidden = !deeper.some(Boolean);
   shown = -1;
   $('parts').innerHTML = scenes.map(() => '<i></i>').join('');
   const chapters = scenes.map((scene, i) => [scene[0], i] as const).filter(([name]) => name);
   $('chaps').innerHTML = chapters.map(([name, i]) => `<button data-c="${i}">${name}</button>`).join('');
-  $('chaps').scrollLeft = 0;
   $('script').innerHTML = chapters.map(([name, first], k) => chapterText(name, first, chapters[k + 1]?.[1] ?? scenes.length)).join('');
   const next = following(story);
   const links = [...deeper.filter(Boolean).map((to) => [`#${to}`, title(to)] as const), ...more];
@@ -117,7 +115,7 @@ function draw() {
       .slice(0, i + 1)
       .filter(Boolean)
       .pop();
-    $('deeper').style.visibility = to ? '' : 'hidden';
+    $('deeper').hidden = !to;
     if (to) {
       $('deeper').href = `#${to}`;
       $('deeper').innerHTML = `Go deeper: <b>${title(to)}</b>`;
@@ -126,6 +124,8 @@ function draw() {
   }
   if (atEnd() && $('end').hidden) offerAccount();
   $('end').hidden = !atEnd();
+  // What to do next only shows once this story has been watched, and the end has its own buttons for it.
+  $('after').hidden = ![...load().done, ...load().watched].includes(id);
   $('cap').hidden = atEnd();
 }
 
@@ -153,8 +153,6 @@ function markCurrent(i: number) {
     if (b === current) b.setAttribute('aria-current', 'true');
     else b.removeAttribute('aria-current');
   }
-  const row = $('chaps');
-  row.scrollTo({ left: current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
   for (const p of all('#script p')) p.classList.toggle('now', +p.dataset.line === i);
 }
 
@@ -283,6 +281,11 @@ export function setupPlayer() {
     goTo(+b.dataset.miss!);
     toFilm();
   });
+  $('more-b').onclick = () => {
+    setPlay(false);
+    $('l-t').textContent = title(id);
+    $('lesson').showModal();
+  };
   $('keep').onclick = () => askToSignIn(id);
   $('playb').onclick = () => setPlay(!playing);
   $('film').onclick = () => (sceneDone() && !still ? replay() : setPlay(!playing));
@@ -300,6 +303,7 @@ export function setupPlayer() {
   $('chaps').onclick = $('script').onclick = (e: MouseEvent) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-c]');
     if (!b) return;
+    $('lesson').close();
     goTo(+b.dataset.c!);
     toFilm();
   };
