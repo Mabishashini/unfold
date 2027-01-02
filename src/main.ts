@@ -1,7 +1,7 @@
 import './style.css';
 import { askToSignIn, mayWatch, setupAccount } from './account';
 import { TOPICS } from './content/topics';
-import { $, all, still } from './dom';
+import { $, all } from './dom';
 import { isPrep, refreshHome, setupHome, showAreaOf, TABS } from './home';
 import { setupInstall } from './install';
 import { setupParty } from './party';
@@ -162,7 +162,7 @@ function showStory({ story, step }: Page, at?: number) {
   }
   if (watching) {
     open(story, at);
-    if (!still) setPlay(true);
+    setPlay(false);
   } else setPlay(false);
   scrollTo(0, 0);
 }

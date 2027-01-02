@@ -1,5 +1,5 @@
-import { $, all, clock, still } from './dom';
-import { clamp, ease, seg, type Scene } from './draw';
+import { $, all, still } from './dom';
+import { clamp, ease, type Scene } from './draw';
 import { askToSignIn, canSignIn } from './account';
 import { streak, today } from './days';
 import { following, isPrep } from './home';
@@ -11,8 +11,8 @@ import { CATALOG, fetchSoon, hasCheck, pack, title } from './library';
 import { PARENT, readTime } from './reading';
 
 /**
- * Plays a story. The picture is always drawn from the current time, so
- * pausing, slowing down and jumping around all work the same way.
+ * Plays a story, one scene at a time and never by itself: people read the words, press Play, watch, and press Next.
+ * The picture is always drawn from the current time, so pausing, slowing down and replaying all work the same way.
  */
 let id = '';
 let scenes: Scene[] = [];
@@ -38,11 +38,11 @@ const sceneAt = (t: number) => {
   while (i > 0 && starts[i] > t + 1e-6) i--;
   return i;
 };
-/** The end of a scene that waits for a tap, if `t` is in one. */
-const holdAt = (t: number) => {
-  const i = sceneAt(t);
-  return scenes[i][3].hold ? starts[i] + reads[i] + scenes[i][1] - 0.02 : Infinity;
-};
+/** The last moment of scene `i`. Its finished picture stays there until someone goes on. */
+const endOf = (i: number) => starts[i] + reads[i] + scenes[i][1] - 0.02;
+/** People who asked for less motion see each scene as one still picture, so it is complete from the start. */
+const sceneDone = () => still || at >= endOf(sceneAt(at)) - 1e-6;
+const reading = () => at < starts[sceneAt(at)] + reads[sceneAt(at)];
 const atEnd = () => at >= total - 0.05;
 
 async function showCachingWords() {
@@ -71,7 +71,7 @@ export function open(story: string, from?: number) {
   deeper = scenes.map((scene) => (scene[4] && scene[4] !== story && CATALOG[scene[4]] ? scene[4] : ''));
   $('deeper').hidden = !deeper.some(Boolean);
   shown = -1;
-  $('bar').max = total;
+  $('parts').innerHTML = scenes.map(() => '<i></i>').join('');
   const chapters = scenes.map((scene, i) => [scene[0], i] as const).filter(([name]) => name);
   $('chaps').innerHTML = chapters.map(([name, i]) => `<button data-c="${i}">${name}</button>`).join('');
   $('chaps').scrollLeft = 0;
@@ -96,14 +96,13 @@ function draw() {
   const [, seconds, caption, picture] = scenes[i];
   const s = still ? seconds * 0.62 : at - starts[i] - reads[i];
   const reading = s < 0;
-  // The words leave before the picture arrives, so they never compete.
-  const words = still ? 0 : 1 - seg(s, -0.3, 0);
   paint($('film'), reading ? '' : `<g opacity="${still ? 1 : ease(clamp(s / 0.45))}">${picture(s)}</g>`);
   $('card').hidden = !reading;
-  $('card').style.opacity = String(words);
   $('cap').classList.toggle('wait', reading);
   if (i !== shown) {
     shown = i;
+    $('parts').ariaLabel = `Scene ${i + 1} of ${scenes.length}`;
+    [...$('parts').children].forEach((el, k) => (el.className = k < i ? 'past' : k === i ? 'now' : ''));
     const chapter = scenes
       .slice(0, i + 1)
       .filter(([name]) => name)
@@ -128,8 +127,6 @@ function draw() {
   if (atEnd() && $('end').hidden) offerAccount();
   $('end').hidden = !atEnd();
   $('cap').hidden = atEnd();
-  $('bar').value = at;
-  $('clock').textContent = `${clock(at)} / ${clock(total)}`;
 }
 
 /** At the end of a story, visitors can save their streak. It is only an offer. */
@@ -207,49 +204,65 @@ function drawNext() {
   $('end-b').innerHTML = (ask || questions(' go')) + onward;
   $('onward').innerHTML = ask + questions(ask ? '' : ' go') + onward;
 }
-const label = () => (atEnd() ? 'Replay' : at >= holdAt(at) ? 'Go on' : 'Play');
+/** The buttons follow the scene: Play, then Pause, then Replay and Next. */
+function drawButtons() {
+  const done = sceneDone() && !playing;
+  $('playb').hidden = done;
+  $('playb').textContent = playing ? 'Pause' : 'Play';
+  $('againb').hidden = !done || still;
+  $('nextb').hidden = !done || atEnd();
+  $('nextb').textContent = sceneAt(at) === scenes.length - 1 ? 'Finish' : 'Next';
+  $('prevb').disabled = sceneAt(at) === 0;
+}
 
+/** Starts or stops the picture of this scene. */
 export function setPlay(on: boolean) {
-  if (on && atEnd()) at = 0;
-  // A tap on the finished diagram moves on to the next scene.
-  if (on && at >= holdAt(at)) at = starts[sceneAt(at) + 1];
+  if (!scenes.length || (on && sceneDone())) on = false;
+  if (on && reading()) at = starts[sceneAt(at)] + reads[sceneAt(at)];
   if (on && !playing) {
     lastTick = performance.now();
     requestAnimationFrame(tick);
   }
   playing = on;
-  $('playb').textContent = on ? 'Pause' : label();
+  if (scenes.length) drawButtons();
 }
 
 function tick(now: number) {
   if (!playing) return;
-  const before = sceneAt(at);
-  const hold = holdAt(at);
+  const i = sceneAt(at);
   at += Math.min(0.1, Math.max(0, (now - lastTick) / 1000)) * rate;
   lastTick = now;
-  if (at >= hold) {
-    at = hold;
-    finish(before);
+  if (at < endOf(i)) {
     draw();
-    setPlay(false);
+    requestAnimationFrame(tick);
     return;
   }
-  if (at < total && sceneAt(at) !== before) finish(before);
-  if (at >= total) {
-    at = total - 0.01;
-    finish(before);
-    draw();
-    setPlay(false);
-    return;
-  }
+  at = endOf(i);
+  playing = false;
+  finish(i);
   draw();
-  requestAnimationFrame(tick);
+  drawButtons();
 }
 
-function seek(t: number) {
-  at = Math.max(0, Math.min(total - 0.01, t));
+/** Shows scene `i` from its words, and waits. */
+function goTo(i: number) {
+  playing = false;
+  at = starts[i];
   draw();
-  if (!playing) $('playb').textContent = label();
+  drawButtons();
+}
+function replay() {
+  const i = sceneAt(at);
+  at = starts[i] + reads[i];
+  setPlay(true);
+}
+function goOn() {
+  const i = sceneAt(at);
+  if (still) finish(i);
+  if (i < scenes.length - 1) return goTo(i + 1);
+  at = total - 0.01;
+  draw();
+  drawButtons();
 }
 
 function setRate(value: number) {
@@ -263,35 +276,32 @@ function setRate(value: number) {
 }
 
 export function setupPlayer() {
+  const toFilm = () => $('stage').getBoundingClientRect().top < 0 && $('stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   $('s-watch').addEventListener('click', (e: MouseEvent) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-miss]');
     if (!b) return;
-    seek(starts[+b.dataset.miss!]);
-    setPlay(true);
-    $('stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    goTo(+b.dataset.miss!);
+    toFilm();
   });
   $('keep').onclick = () => askToSignIn(id);
-  $('bar').oninput = () => seek(+$('bar').value);
-  $('playb').onclick = $('film').onclick = () => setPlay(!playing);
-  // Fast readers can tap the words to start the picture straight away.
+  $('playb').onclick = () => setPlay(!playing);
+  $('film').onclick = () => (sceneDone() && !still ? replay() : setPlay(!playing));
   $('card').onclick = (e: MouseEvent) => {
-    if ((e.target as HTMLElement).closest('.t')) return;
-    const i = sceneAt(at);
-    seek(starts[i] + reads[i]);
-    setPlay(true);
+    if (!(e.target as HTMLElement).closest('.t')) setPlay(true);
   };
-  $('nextb').onclick = () => seek(starts[Math.min(scenes.length - 1, sceneAt(at) + 1)]);
+  $('againb').onclick = replay;
+  $('nextb').onclick = goOn;
+  // Back goes to the words of this scene first, and then to the scene before.
   $('prevb').onclick = () => {
     const i = sceneAt(at);
-    seek(starts[at - starts[i] > 1.5 ? i : Math.max(0, i - 1)]);
+    goTo(at > starts[i] && !still ? i : Math.max(0, i - 1));
   };
   $('speed').onchange = () => setRate(+$('speed').value);
   $('chaps').onclick = $('script').onclick = (e: MouseEvent) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-c]');
     if (!b) return;
-    seek(starts[+b.dataset.c!]);
-    setPlay(true);
-    if ($('stage').getBoundingClientRect().top < 0) $('stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    goTo(+b.dataset.c!);
+    toFilm();
   };
   let saved = 1;
   try {

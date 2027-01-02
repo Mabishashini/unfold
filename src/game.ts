@@ -6,9 +6,9 @@ import type { Progress } from './progress';
  * Everything here is worked out from the progress, so there is nothing extra to save or to sync.
  */
 const WEEK = 7;
-const PER_STORY = 10;
-const PER_DAY = 5;
-const PER_ANSWER = 2;
+export const PER_STORY = 10;
+export const PER_DAY = 5;
+export const PER_ANSWER = 2;
 export const points = (p: Progress) =>
   p.done.length * PER_STORY + p.days.length * PER_DAY + Object.values(p.quiz).reduce((sum, [right]) => sum + right * PER_ANSWER, 0);
 

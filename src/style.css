@@ -337,9 +337,6 @@ svg text {
   font-weight: 600;
   color: var(--hotink);
 }
-#bar {
-  height: 44px;
-}
 .ctl .btn {
   padding: 8px 11px;
 }
@@ -360,9 +357,6 @@ svg text {
   margin-left: auto;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
-}
-#playb {
-  min-width: 80px;
 }
 .ctl .icon {
   width: 44px;
@@ -837,7 +831,6 @@ dialog .btn {
   }
   #s-watch > #cap,
   #s-watch > #end,
-  #s-watch > #bar,
   #s-watch > .ctl {
     grid-column: 2;
   }
@@ -1947,4 +1940,56 @@ main {
 }
 #save-all[hidden] {
   display: none;
+}
+
+/* one scene at a time: read, play, go on */
+#parts {
+  display: flex;
+  gap: 4px;
+  margin: 2px 0 12px;
+}
+#parts i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--lav);
+}
+#parts .past,
+#parts .now {
+  background: var(--hotink);
+  opacity: 1;
+}
+#parts .past {
+  opacity: 0.55;
+}
+#ctl {
+  margin-top: 14px;
+}
+#ctl .btn {
+  min-height: 54px;
+  border-radius: 27px;
+}
+#ctl .icon {
+  width: 54px;
+}
+#ctl #playb,
+#ctl #againb,
+#ctl #nextb {
+  flex: 1;
+  font-size: 18px;
+}
+#ctl .go {
+  font-weight: 600;
+}
+#ctl select {
+  min-height: 54px;
+  border-radius: 27px;
+}
+#ctl [hidden] {
+  display: none;
+}
+#y-how {
+  margin: 10px 0 0;
+  color: var(--dim);
+  font-size: 15px;
 }

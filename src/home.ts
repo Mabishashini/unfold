@@ -1,10 +1,10 @@
 import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
 import { monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
 import { WORDS } from './content/office';
-import { $, all, clock, still } from './dom';
+import { $, all, still } from './dom';
 import type { Scene } from './draw';
 import { paint } from './film';
-import { badges, best, drawing, level, points, shapeDays } from './game';
+import { badges, best, drawing, level, PER_ANSWER, PER_DAY, PER_STORY, points, shapeDays } from './game';
 import { folds, load, next, started, type Progress } from './progress';
 import { plain, search } from './search';
 import { badgeStar, constellation, dust, monthSky, shape } from './sky';
@@ -26,6 +26,9 @@ export const isPrep = (id: string) => !!AREAS.find((area) => area.sections.some(
 /** The story that comes after this one in the list. */
 export const following = (id: string) => ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
 
+/** About how long a story takes. Everyone goes at their own pace, so this is only a guide. */
+const minutes = (id: string) => `${Math.max(1, Math.round(length(id) / 60))} min`;
+
 const ROW = 96;
 /** The path swings gently from side to side. */
 const swing = (i: number) => 44 + Math.round(30 * (1 + Math.sin(i * 1.15 - 1.2)));
@@ -42,7 +45,7 @@ function sectionHtml([name, color, topics]: (typeof AREAS)[number]['sections'][n
     })
     .join('');
   const stops = ids.map((id, i) => {
-    return `<a class="stop" id="t-${id}" href="#${id}" style="padding-left:${swing(i) - 34}px"><i></i><span><b>${title(id)}</b><small data-time="${clock(length(id))}"></small></span></a>`;
+    return `<a class="stop" id="t-${id}" href="#${id}" style="padding-left:${swing(i) - 34}px"><i></i><span><b>${title(id)}</b><small data-time="${minutes(id)}"></small></span></a>`;
   });
   return `<section class="grp" style="--c:var(--${color})"><h2>${name}<em data-ids="${ids.join(' ')}"></em></h2><div class="path"><svg width="160" height="${ids.length * ROW}" aria-hidden="true">${trail}</svg>${stops.join('')}</div></section>`;
 }
@@ -110,7 +113,7 @@ function refreshToday(p: Progress) {
 
   $('today').href = `#${id}`;
   $('today-t').textContent = title(id);
-  $('today-c').textContent = p.done.includes(id) ? 'Learned' : p.watched.includes(id) ? 'Quiz left' : clock(length(id));
+  $('today-c').textContent = p.done.includes(id) ? 'Learned' : p.watched.includes(id) ? 'Quiz left' : minutes(id);
 
   // When everything is learned, an old lesson comes back. Its quiz lights the star too.
   const mine = p.done.filter((x) => CATALOG[x]);
@@ -177,6 +180,7 @@ function refreshYou(p: Progress) {
   const { number, name, next: up, left, part } = level(score);
   $('y-level').textContent = `Level ${number}: ${name}`;
   $('y-points').textContent = up ? `${score} of ${score + left} points` : `${score} points`;
+  $('y-how').textContent = `${PER_STORY} for each lesson, ${PER_ANSWER} for each right quiz answer, ${PER_DAY} for each day.`;
   $('y-bar').style.width = `${part * 100}%`;
   $('y-badges').innerHTML = badges(p, AREA_STORIES, DESIGNS)
     .map((b) => `<li>${badgeStar(b.points, b.color, b.got)}<b>${b.name}</b>${b.got ? '' : `<span>${b.how}</span>`}</li>`)
