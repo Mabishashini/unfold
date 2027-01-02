@@ -37,7 +37,12 @@ function progress() {
   const gap = 34;
   const n = list().length;
   const stars = list()
-    .map((_, i) => star(17 + i * gap, 17, i < marks.length && marks[i] ? 12 : 9, i < marks.length ? (marks[i] ? 'var(--gold)' : 'var(--hot)') : 'var(--faint)'))
+    .map((_, i) => {
+      const x = 17 + i * gap;
+      if (i >= marks.length) return `<circle cx="${x}" cy="17" r="6" fill="none" stroke="var(--faint)" stroke-width="2.5"/>`;
+      if (marks[i]) return star(x, 17, 12, 'var(--gold)');
+      return `<path d="M${x - 6} 11l12 12M${x + 6} 11l-12 12" stroke="var(--hotink)" stroke-width="3" stroke-linecap="round"/>`;
+    })
     .join('');
   $('ck-n').innerHTML = `<svg viewBox="0 0 ${n * gap} 34" width="${n * gap}" height="34" aria-hidden="true">${stars}</svg>`;
   $('ck-n').ariaLabel = `Question ${Math.min(at + 1, n)} of ${n}`;
@@ -112,12 +117,20 @@ function result(total: number) {
 
 /** Opens the quiz of a story. Answering all of it finishes the lesson. */
 export function check(id: string) {
+  const total = pack(id).quiz.length;
+  // Someone who closed it halfway goes on with the next question.
+  if (id !== story || !marks.length || at >= total) {
+    at = right = 0;
+    marks = [];
+  }
   story = id;
-  at = right = 0;
-  marks = [];
+  const all = marks.length === total;
+  at = Math.min(marks.length, total - 1);
   $('ck-t').textContent = title(id);
   ask();
   if (!$('check').open) $('check').showModal();
+  // Everything was answered already, and only the result is missing.
+  if (all) $('ck-next').click();
 }
 
 export function setupCheck() {

@@ -138,6 +138,7 @@ const ANIMALS: Record<string, Animal> = {
   },
 };
 export const FACES = Object.keys(ANIMALS);
+export const BACK_NAMES = ['Pink', 'Lavender', 'Blue', 'Mint', 'Yellow', 'Night purple'];
 export const BACKS = ['#ffd3e3', '#dccdfb', '#cde2ff', '#c9f0df', '#ffe6a6', '#4a3470'];
 
 /** A picture is saved as an animal and a background, such as "fox-2". */

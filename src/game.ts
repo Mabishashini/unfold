@@ -46,9 +46,9 @@ export function badges(p: Progress, areas: string[][], designs: string[]): Badge
   const done = new Set(p.done);
   const top = best(p.days);
   return [
-    { id: 'first', name: 'First star', how: 'Watch one story', points: 4, color: '#f7a8c8', got: done.size >= 1 },
+    { id: 'first', name: 'First star', how: 'Finish one lesson', points: 4, color: '#f7a8c8', got: done.size >= 1 },
     { id: 'three', name: 'Three in a row', how: 'Keep a 3-day streak', points: 5, color: '#f5c95e', got: top >= 3 },
-    { id: 'five', name: 'Curious', how: 'Watch 5 stories', points: 6, color: '#a9c9f7', got: done.size >= 5 },
+    { id: 'five', name: 'Curious', how: 'Finish 5 lessons', points: 6, color: '#a9c9f7', got: done.size >= 5 },
     {
       id: 'sharp',
       name: 'Sharp mind',
@@ -61,7 +61,7 @@ export function badges(p: Progress, areas: string[][], designs: string[]): Badge
     {
       id: 'explorer',
       name: 'Explorer',
-      how: 'One story from each subject',
+      how: 'One lesson from each subject',
       points: 5,
       color: '#8fdcb9',
       got: areas.every((ids) => ids.some((id) => done.has(id))),
@@ -69,7 +69,7 @@ export function badges(p: Progress, areas: string[][], designs: string[]): Badge
     {
       id: 'architect',
       name: 'Architect',
-      how: 'Watch every full design',
+      how: 'Finish every full design',
       points: 12,
       color: '#ee7fae',
       got: designs.length > 0 && designs.every((id) => done.has(id)),

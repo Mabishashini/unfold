@@ -5,6 +5,7 @@ import { streak, today } from './days';
 import { following, isPrep } from './home';
 import { check } from './check';
 import { paint } from './film';
+import { face, NEXT, PAUSE, PLAY, REPLAY } from './icons';
 import { celebrate } from './party';
 import { load, missing, played, save, visit } from './progress';
 import { CATALOG, fetchSoon, hasCheck, pack, title } from './library';
@@ -65,8 +66,8 @@ export function open(story: string, from?: number) {
     total += reads[i] + scene[1];
     return start;
   });
-  // Come back to the scene where they stopped.
-  at = from ?? starts[load().part[story] ?? 0] ?? 0;
+  // Come back to the scene where they stopped, or to the end if only the quiz is left.
+  at = from ?? (load().watched.includes(story) ? total - 0.01 : (starts[load().part[story] ?? 0] ?? 0));
   // Scenes that have a story of their own, as far as it exists.
   deeper = scenes.map((scene) => (scene[4] && scene[4] !== story && CATALOG[scene[4]] ? scene[4] : ''));
   shown = -1;
@@ -110,22 +111,14 @@ function draw() {
     keepMarks($('card-p'));
     keepMarks($('cap'));
     markCurrent(i);
-    // The link stays after its scene, so there is time to tap it.
-    const to = deeper
-      .slice(0, i + 1)
-      .filter(Boolean)
-      .pop();
-    $('deeper').hidden = !to;
-    if (to) {
-      $('deeper').href = `#${to}`;
-      $('deeper').innerHTML = `Go deeper: <b>${title(to)}</b>`;
-    }
     save(visit(load(), id, i, scenes.length));
   }
   if (atEnd() && $('end').hidden) offerAccount();
   $('end').hidden = !atEnd();
-  // What to do next only shows once this story has been watched, and the end has its own buttons for it.
-  $('after').hidden = ![...load().done, ...load().watched].includes(id);
+  // What to do next only shows at the end of a story that has been watched.
+  const known = [...load().done, ...load().watched].includes(id);
+  $('after').hidden = !known || !atEnd();
+  $('l-quiz').hidden = !known || !hasCheck(id);
   $('cap').hidden = atEnd();
 }
 
@@ -191,26 +184,31 @@ const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0
 /** The buttons after a story. The quiz stays locked until every scene has played, and its button goes to the first one missing. */
 function drawNext() {
   const next = following(id);
-  const onward = `<a class="btn" href="#${next}">Next: ${title(next)}</a>`;
+  const done = load().done.includes(id);
+  const onward = `<a class="btn${done ? ' go' : ''}" href="#${next}">Next: ${title(next)}</a>`;
   const questions = (main: string) => `<a class="btn${main}" href="#${PARENT[id] ?? id}-interview">${questionsName(id)}</a>`;
   const gap = hasCheck(id) && missing(load(), id, scenes.length);
   const ask = !hasCheck(id)
     ? ''
     : gap
       ? `<button class="btn lock" data-miss="${gap.first}">${LOCK}Quiz: ${gap.left} ${gap.left === 1 ? 'scene' : 'scenes'} left</button>`
-      : '<button class="btn go" data-check>Quick quiz</button>';
-  $('end-b').innerHTML = (ask || questions(' go')) + onward;
-  $('onward').innerHTML = ask + questions(ask ? '' : ' go') + onward;
+      : `<button class="btn${done ? '' : ' go'}" data-check>${done ? 'Quiz again' : 'Quick quiz'}</button>`;
+  // One pink button: the quiz while it is open, and the next story after that.
+  $('end-b').innerHTML = done ? onward + (ask || questions('')) : (ask || questions(' go')) + onward;
+  $('onward').innerHTML = done ? onward + ask + questions('') : ask + questions(ask ? '' : ' go') + onward;
 }
 /** The buttons follow the scene: Play, then Pause, then Replay and Next. */
 function drawButtons() {
+  const inside = $('ctl').contains(document.activeElement);
   const done = sceneDone() && !playing;
   $('playb').hidden = done;
-  $('playb').textContent = playing ? 'Pause' : 'Play';
+  face($('playb'), playing ? PAUSE : PLAY, playing ? 'Pause' : 'Play');
   $('againb').hidden = !done || still;
   $('nextb').hidden = !done || atEnd();
-  $('nextb').textContent = sceneAt(at) === scenes.length - 1 ? 'Finish' : 'Next';
   $('prevb').disabled = sceneAt(at) === 0;
+  // The button that was just used may be gone. Keyboards and screen readers then go on with the next one.
+  if (inside && !$('ctl').contains(document.activeElement?.closest('button:not([hidden]):not(:disabled)') ?? null))
+    (done ? ($('nextb').hidden ? $('againb') : $('nextb')) : $('playb')).focus({ preventScroll: true });
 }
 
 /** Starts or stops the picture of this scene. */
@@ -286,12 +284,15 @@ export function setupPlayer() {
     $('l-t').textContent = title(id);
     $('lesson').showModal();
   };
+  for (const id of ['check', 'party']) $(id).addEventListener('close', () => scenes.length && drawNext());
   $('keep').onclick = () => askToSignIn(id);
   $('playb').onclick = () => setPlay(!playing);
   $('film').onclick = () => (sceneDone() && !still ? replay() : setPlay(!playing));
   $('card').onclick = (e: MouseEvent) => {
     if (!(e.target as HTMLElement).closest('.t')) setPlay(true);
   };
+  face($('againb'), REPLAY, 'Replay');
+  face($('nextb'), NEXT, 'Next');
   $('againb').onclick = replay;
   $('nextb').onclick = goOn;
   // Back goes to the words of this scene first, and then to the scene before.

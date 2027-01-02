@@ -1,6 +1,6 @@
 import { deleteAccount, firstName, askToSignIn, signedIn, signOut } from './account';
 import { $, all } from './dom';
-import { BACKS, face, FACES } from './faces';
+import { BACK_NAMES, BACKS, face, FACES } from './faces';
 import { NAME_LENGTH, load, picture, save } from './progress';
 import { setSound, soundOn } from './sound';
 
@@ -20,7 +20,7 @@ function drawChoices() {
   ).join('');
   $('f-back').innerHTML = BACKS.map(
     (color, i) =>
-      `<button type="button" data-face="${animal}-${i}" aria-label="Background ${i + 1}" aria-pressed="${i === +back}" style="background:${color}"></button>`,
+      `<button type="button" data-face="${animal}-${i}" aria-label="${BACK_NAMES[i]}" aria-pressed="${i === +back}" style="background:${color}"></button>`,
   ).join('');
 }
 function edit() {
@@ -51,7 +51,12 @@ export function setupProfile(onChange: () => void) {
 
   $('e-name').maxLength = NAME_LENGTH;
   $('e-x').onclick = () => $('edit').close();
-  $('e-delete').onclick = deleteAccount;
+  $('e-delete').onclick = async () => {
+    const kept = chosen;
+    chosen = '';
+    await deleteAccount();
+    if ($('edit').open) chosen = kept;
+  };
   $('e-pick').onclick = (e: MouseEvent) => {
     const pick = (e.target as HTMLElement).closest<HTMLElement>('[data-face]')?.dataset.face;
     if (!pick) return;
@@ -63,6 +68,11 @@ export function setupProfile(onChange: () => void) {
   };
   $('edit-form').onsubmit = (e: SubmitEvent) => {
     e.preventDefault();
+    $('edit').close();
+  };
+  // Leaving in any way keeps what they chose. Only deleting the account does not.
+  $('edit').onclose = () => {
+    if (!chosen) return;
     const p = load();
     const name = $('e-name').value.trim();
     save({
@@ -70,7 +80,7 @@ export function setupProfile(onChange: () => void) {
       ...(chosen !== p.face && { face: chosen, faceAt: Date.now() }),
       ...(name !== firstName() && { name, nameAt: Date.now() }),
     });
-    $('edit').close();
+    chosen = '';
     onChange();
   };
 }

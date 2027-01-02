@@ -41,8 +41,10 @@
           ></a>
           <button id="word" aria-haspopup="dialog"><small>Today’s word</small><b id="w-w"></b><span id="w-m"></span></button>
         </div>
+        <a id="go-on" hidden
+          ><i id="go-star"></i><span><small id="go-what"></small><b id="go-t"></b></span><u class="round" id="go-i"></u
+        ></a>
         <div id="cats"></div>
-        <a class="btn go" id="go-on" hidden></a>
       </section>
 
       <!-- YOU -->
@@ -79,6 +81,13 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7.500" /></svg><b id="y-done"></b><span id="y-what"></span>
           </div>
         </div>
+        <button id="get" class="rw" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M8 3h8a1.500 1.500 0 011.500 1.500v15A1.500 1.500 0 0116 21H8a1.500 1.500 0 01-1.500-1.500v-15A1.500 1.500 0 018 3zM12 7.500v6M9.500 11l2.500 2.500 2.500-2.500"
+            /></svg
+          ><span>Get the app</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
         <div id="month" class="sky">
           <div id="m-top">
             <button id="m-prev" aria-label="Month before">
@@ -96,11 +105,6 @@
         <div id="y-sky"></div>
         <h2>Badges</h2>
         <ul id="y-badges"></ul>
-
-        <div id="install" hidden>
-          <span id="install-how"></span>
-          <button class="btn go" id="install-b">Install the app</button>
-        </div>
       </section>
 
       <!-- CACHING -->
@@ -135,14 +139,14 @@
             <div id="end-b" class="both"></div>
             <button id="keep" hidden></button>
           </div>
-          <a id="deeper" hidden></a>
+
           <div class="ctl" id="ctl">
             <button class="btn icon" id="prevb" aria-label="Back">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <button class="btn go" id="playb">Play</button>
-            <button class="btn" id="againb" hidden>Replay</button>
-            <button class="btn go" id="nextb" hidden>Next</button>
+            <button class="btn go" id="playb"></button>
+            <button class="btn" id="againb" hidden></button>
+            <button class="btn go" id="nextb" hidden></button>
           </div>
 
           <div id="after" hidden>
@@ -337,7 +341,7 @@
         <p id="pt-s" data-on="lesson"></p>
         <div id="pt-flame" data-on="day"></div>
         <p id="pt-big" data-on="day">Day <b id="pt-day"></b></p>
-        <h2 id="pt-dh" data-on="day"></h2>
+        <h2 id="pt-dh" data-on="day" tabindex="-1" aria-describedby="pt-big"></h2>
         <div id="pt-f"></div>
 
         <b id="pt-d"></b>
@@ -441,11 +445,18 @@
           <option value="2">2×</option>
         </select>
       </div>
+      <button class="rw" id="l-quiz" data-check hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7.500" /></svg><span>Take the quiz</span>
+      </button>
       <nav id="chaps" aria-label="Parts of this story"></nav>
       <details id="read">
         <summary>Read the transcript</summary>
         <div id="script"></div>
       </details>
+    </dialog>
+    <dialog id="get-s" class="sheet" aria-labelledby="get-h">
+      <h2 id="get-h">Get the app</h2>
+      <ol id="get-how"></ol>
     </dialog>
     <dialog id="word-s" class="sheet" aria-labelledby="ws-w">
       <h2 id="ws-w"></h2>

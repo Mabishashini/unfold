@@ -1,4 +1,5 @@
 import './style.css';
+import { here, place, settle, setupBack } from './back';
 import { askToSignIn, mayWatch, setupAccount } from './account';
 import { TOPICS } from './content/topics';
 import { $, all } from './dom';
@@ -16,6 +17,7 @@ import { check, setupCheck } from './check';
 import { CATALOG, fetchStory, isHere, TERMS, title } from './library';
 import { setupOffline } from './offline';
 import { applySky, setupSky } from './theme';
+import { setupShooting } from './shooting';
 import { setupSparkle } from './sparkle';
 import { setupTour } from './tour';
 
@@ -77,50 +79,43 @@ $('s-watch').addEventListener('click', (e: MouseEvent) => {
   if ((e.target as HTMLElement).closest('#deeper, #opt a')) branch = true;
 });
 document.addEventListener('click', (e) => {
-  if ((e.target as HTMLElement).closest('[data-check]') && page) check(page.story);
+  if ((e.target as HTMLElement).closest('[data-check]') && page) {
+    $('lesson').close();
+    check(page.story);
+  }
 });
 let page: Page | null = null;
 /** The tab to go back to, and where the path was, so nobody loses their place. */
 let tab = 'learn';
+let beforeHash = '';
 let pathY = 0;
 history.scrollRestoration = 'manual';
 addEventListener('scroll', () => {
   if (!$('learn').hidden) pathY = scrollY;
 });
-/**
- * Each page knows its place in the history, and the place of the last tab before it.
- * Closing a story then really goes back to that tab, so the Back button never opens the story again.
- */
-type Place = { n: number; home?: number };
-let last: Place | undefined;
-function place(): Place {
-  const known = history.state as Place | null;
-  const here = typeof known?.n === 'number' ? known : { n: (last?.n ?? -1) + 1, home: last?.home };
-  history.replaceState(here, '');
-  return here;
-}
+/** Closing a story really goes back to the tab it was opened from, so the Back button never opens the story again. */
 $('back').addEventListener('click', (e: MouseEvent) => {
-  const to = trail.length || page?.step !== 'watch' ? undefined : last?.home;
+  const to = trail.length || page?.step !== 'watch' ? undefined : here()?.home;
   e.preventDefault();
-  if (to !== undefined && to < last!.n) history.go(to - last!.n);
+  if (to !== undefined && to < here()!.n) history.go(to - here()!.n);
   else location.replace($('back').hash);
 });
 function route() {
-  const here = place();
-  const open = all('dialog[open]');
-  for (const dialog of open) dialog.close();
-  // Back closes what is on top, and stays on the page below it.
-  if (open.length && last && here.n < last.n) return history.go(last.n - here.n);
-  last = here;
+  const now = place();
+  for (const dialog of all('dialog[open]')) dialog.close();
   const hash = location.hash.slice(1);
   const before = page;
   const from = before?.step === 'watch' ? { story: before.story, at: where() } : undefined;
   page = readPage(hash);
   if (page && !mayWatch(page.story)) {
     askToSignIn(hash, true);
-    history.replaceState(here, '', `#${tab}`);
-    page = null;
+    // Inside a story, the question comes on top of it, and "Not now" goes on where they were.
+    settle(now, before ? `#${beforeHash}` : `#${tab}`);
+    page = before;
+    branch = false;
+    if (before) return setPlay(false);
   }
+  beforeHash = hash;
   let at: number | undefined;
   if (!page) trail = [];
   else if (page.story === trail.at(-1)?.story) at = page.step === 'watch' ? trail.pop()!.at : undefined;
@@ -133,8 +128,7 @@ function route() {
   for (const a of all('#tabs a')) a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   $('topic').hidden = !page;
   if (!page) {
-    last = { n: here.n, home: here.n };
-    history.replaceState(last, '');
+    settle({ n: now.n, home: now.n });
     setPlay(false);
     document.title = 'Unfold';
     refreshHome();
@@ -202,6 +196,7 @@ function showStory({ story, step }: Page, at?: number) {
 setupFit();
 setupSky();
 setupSparkle();
+setupShooting();
 setupHome();
 setupInstall();
 setupOffline();
@@ -215,6 +210,7 @@ drawMem();
 $('i-say').textContent = 'Pick a user above.';
 pick('stampede');
 $('wait-b').onclick = route;
+setupBack();
 addEventListener('hashchange', route);
 route();
 const refreshIfHome = () => {

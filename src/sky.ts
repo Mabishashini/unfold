@@ -92,7 +92,7 @@ export function constellation({ stars, lines }: Shape, lit: number, { folds = []
     if (i < lit) return gem(x, y, 8, STAR, folds[i] ?? 1, i === newest ? 'class="light"' : '');
     const next = wait && i === lit;
     return (
-      (next ? `<circle class="next" cx="${x}" cy="${y}" r="8" stroke="var(--s3)" stroke-width="1.1" stroke-dasharray="2.5 2"/>` : '') + star(x, y, 4.4, OFF)
+      (next ? `<circle class="next" cx="${x}" cy="${y}" r="8" stroke="var(--s-line)" stroke-width="1.1" stroke-dasharray="2.5 2"/>` : '') + star(x, y, 4.4, OFF)
     );
   });
   return `<svg class="stars" viewBox="-4 0 108 104" width="${size}" height="${Math.round((size * 104) / 108)}" fill="none" aria-hidden="true">${edges.join('')}${dots.join('')}</svg>`;
@@ -109,7 +109,7 @@ export function monthSky(cells: (string | null)[], days: string[], folds: (day: 
   const parts = cells.map((day, i) => {
     if (!day) return '';
     const [x, y] = spot(i);
-    const ring = day === now ? `<circle cx="${x}" cy="${y}" r="18" stroke="var(--s3)" stroke-width="2"/>` : '';
+    const ring = day === now ? `<circle cx="${x}" cy="${y}" r="18" stroke="var(--s-line)" stroke-width="2"/>` : '';
     if (have.has(day)) return ring + gem(x, y, 12, STAR, folds(day));
     return `${ring}<text x="${x}" y="${y + 5}" text-anchor="middle" >${+day.slice(8)}</text>`;
   });

@@ -1,4 +1,5 @@
 import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
+import { PLAY, REPLAY } from './icons';
 import { greeting, monthCells, monthName, moveMonth, streak, today } from './days';
 import { WORDS } from './content/office';
 import { $, all } from './dom';
@@ -26,7 +27,26 @@ export const DESIGNS = ready(AREAS[0].sections.at(-1)![2]);
 /** Whether the questions of this topic come up in job interviews. */
 export const isPrep = (id: string) => !!AREAS.find((area) => area.sections.some((section) => section[2].some((topic) => topic[0] === id)))?.prep;
 /** The story that comes after this one in the list. */
-export const following = (id: string) => ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
+export const following = (id: string) => {
+  const done = load().done;
+  const i = ORDER.indexOf(id);
+  const area = AREA_STORIES.find((ids) => ids.includes(id)) ?? ORDER;
+  // After a jump ahead, such as today's concept, they go back to where their own path waits.
+  const jumped = area.indexOf(id) > 0 && !done.includes(ORDER[i - 1]);
+  return (jumped && area.find((x) => x !== id && !done.includes(x))) || ORDER[(i + 1) % ORDER.length];
+};
+const NEWCOMER = 5;
+/** Newcomers get an easy concept: the first lesson of another subject. */
+function concept(p: Progress, now: string) {
+  // Only what was done before today counts, so the concept stays the same all day.
+  const done = p.done.filter((id) => !p.lessons[now]?.includes(id));
+  const firsts = AREA_STORIES.slice(1).map((ids) => ids[0]);
+  const turn = Math.floor(Date.parse(now) / 86_400_000) % firsts.length;
+  const easy = [...firsts.slice(turn), ...firsts.slice(0, turn)].find((id) => !done.includes(id));
+  if (easy && done.length < NEWCOMER) return easy;
+  const pick = daily('concepts', now);
+  return CATALOG[pick] ? pick : ORDER[0];
+}
 
 /** About how long a story takes. Everyone goes at their own pace, so this is only a guide. */
 const minutes = (id: string) => `${Math.max(1, Math.round(length(id) / 60))} min`;
@@ -50,7 +70,6 @@ export function showArea(id: string) {
   for (const b of all('#areas button')) b.setAttribute('aria-pressed', String(b.dataset.area === id));
   $('area-name').textContent = AREAS.find((area) => area.id === id)!.name;
   for (const el of all('#cats > div')) el.hidden = el.dataset.area !== id;
-  showGoOn();
   try {
     localStorage.setItem('unfold-area', id);
   } catch {
@@ -71,7 +90,7 @@ function weekRow(p: Progress, wait: boolean) {
   const { stars } = drawing(p.days, today());
   const look = skyFolds(p).at(-1) ?? [];
   return Array.from({ length: 7 }, (_, i) => {
-    const ring = wait && i === stars ? '<circle r="15" stroke="var(--s3)" stroke-width="2" stroke-dasharray="4 3.500"/>' : '';
+    const ring = wait && i === stars ? '<circle r="15" stroke="var(--s-line)" stroke-width="2" stroke-dasharray="4 3.500"/>' : '';
     const star = i < stars ? gem(0, 0, 13, 'var(--s1)', look[i] ?? 1) : gem(0, 0, 8, 'var(--s-off)', 1);
     return `<svg viewBox="-17 -17 34 34" fill="none">${ring}${star}</svg>`;
   }).join('');
@@ -86,26 +105,26 @@ function refreshStreak(p: Progress) {
   for (const b of all('.flames')) {
     b.hidden = !days;
     b.innerHTML = `${flame(lit)}<b>${days}</b>`;
-    b.ariaLabel = `${days}-day streak`;
+    b.ariaLabel = `${days}-day streak${lit ? '' : ', today’s lesson is not done yet'}`;
   }
   $('st-flame').innerHTML = flame(lit);
   $('st-n').textContent = `${days}-day streak`;
   $('st-f').innerHTML = weekRow(p, !lit);
-  $('st-b').textContent = `Best: ${longest} ${longest === 1 ? 'day' : 'days'}`;
+  $('st-b').textContent = days && !lit ? 'Today’s lesson lights it again' : `Best: ${longest} ${longest === 1 ? 'day' : 'days'}`;
 }
 
 /** How much of a story has been watched, from 0 to 1. */
 const part = (p: Progress, id: string) => (p.done.includes(id) || p.watched.includes(id) ? 1 : (p.seen[id]?.length ?? 0) / CATALOG[id].scenes);
 /** What tapping a story does for this person. */
+/** The same as a picture. A quiz stays a word, because no picture says it. */
+const mark = (p: Progress, id: string) => (p.done.includes(id) ? REPLAY : p.watched.includes(id) ? 'Quiz' : PLAY);
 const verb = (p: Progress, id: string) =>
   p.done.includes(id) ? 'Watch again' : p.watched.includes(id) ? 'Take the quiz' : started(p).has(id) ? 'Continue' : 'Start';
 
 /** The concept and the word of the day, and the story they have begun. */
-let begun = '';
 function refreshToday(p: Progress) {
   const now = today();
-  const pick = daily('concepts', now);
-  const id = CATALOG[pick] ? pick : ORDER[0];
+  const id = concept(p, now);
   // So it opens at once, and also without internet.
   fetchSoon([id]);
   $('today').href = `#${id}`;
@@ -113,7 +132,8 @@ function refreshToday(p: Progress) {
   // One very long word needs smaller letters to stay on one line.
   $('today-t').classList.toggle('long', /\S{15}/.test(title(id)));
   $('today-s').innerHTML = foldingStar(part(p, id), 40);
-  $('today-b').textContent = verb(p, id);
+  $('today-b').innerHTML = mark(p, id);
+  $('today').ariaLabel = `Today’s concept: ${title(id)}. ${verb(p, id)}`;
 
   const todays = daily('words', now);
   const [word, kind, meaning, example] = WORDS.find((w) => w[0] === todays) ?? WORDS[0];
@@ -123,34 +143,35 @@ function refreshToday(p: Progress) {
   $('ws-e').textContent = example;
 
   const open = next(p, ORDER);
-  begun = (open?.resume ? open.id : p.watched.find((x) => CATALOG[x])) ?? '';
-  $('go-on').href = `#${begun}`;
-  if (begun) $('go-on').textContent = `${verb(p, begun)}: ${title(begun)}`;
-  showGoOn();
-}
-/** One tap back to the story they have begun, for as long as its star is not on the screen. */
-function showGoOn() {
-  const star = begun && $('learn').hidden === false ? $(`t-${begun}`).getBoundingClientRect() : undefined;
-  $('go-on').hidden = !star || (star.height > 0 && star.top > 0 && star.bottom < innerHeight - 90);
+  const begun = (open?.resume ? open.id : p.watched.find((x) => CATALOG[x])) ?? '';
+  $('go-on').hidden = !begun || begun === id;
+  if (begun) {
+    $('go-on').href = `#${begun}`;
+    $('go-star').innerHTML = foldingStar(part(p, begun), 40);
+    $('go-what').textContent = verb(p, begun);
+    $('go-t').textContent = title(begun);
+    $('go-i').innerHTML = PLAY;
+  }
 }
 
 /** The path. Finished lessons shine by how well their quiz went, and one star in each subject says where to go on. */
 function refreshPath(p: Progress) {
   const begun = started(p);
-  const last = next(p, ORDER)?.id;
-  const current = new Set(AREA_STORIES.map((ids) => ids.find((id) => id === last) ?? ids.find((id) => !p.done.includes(id))));
+  // In each subject: the one they have begun, or else the first one they have not done.
+  const open = next(p, ORDER);
+  const current = new Set(AREA_STORIES.map((ids) => ids.find((id) => open?.resume && id === open.id) ?? ids.find((id) => !p.done.includes(id))));
   for (const id of ORDER) {
     const el = $(`t-${id}`);
     const done = p.done.includes(id);
     const now = current.has(id) && !done;
     el.classList.toggle('done', done);
     el.classList.toggle('now', now);
-    const star = done ? gem(0, 0, 25, 'var(--s1)', shine(p, id)) : now ? gem(0, 0, 21, 'var(--s3)', 1) : gem(0, 0, 14, 'var(--s-off)', 1);
+    const star = done ? gem(0, 0, 25, 'var(--s1)', shine(p, id)) : now ? gem(0, 0, 21, 'var(--s2)', 1) : gem(0, 0, 14, 'var(--s-off)', 1);
     el.querySelector('i').innerHTML = `<svg viewBox="-34 -34 68 68" aria-hidden="true">${star}</svg>`;
     const score = p.quiz[id];
-    el.ariaLabel = title(id) + (done ? ', learned' + (score ? `, ${score[0]} of ${score[1]} in the quiz` : '') : '');
+    el.ariaLabel = title(id) + (now ? `. ${verb(p, id)}` : '') + (done ? ', learned' + (score ? `, ${score[0]} of ${score[1]} in the quiz` : '') : '');
     el.querySelector('small').textContent = done ? '' : p.watched.includes(id) ? 'Quiz left' : begun.has(id) ? 'Started' : now ? minutes(id) : '';
-    el.querySelector('u').textContent = now ? (p.watched.includes(id) ? 'Quiz' : verb(p, id)) : '';
+    el.querySelector('u').innerHTML = now ? mark(p, id) : '';
   }
   for (const line of all('.path path')) line.classList.toggle('done', p.done.includes(line.dataset.from));
   all('#areas small').forEach((el, i) => (el.textContent = `${AREA_STORIES[i].filter((id) => p.done.includes(id)).length} of ${AREA_STORIES[i].length}`));
@@ -235,7 +256,6 @@ function showFound() {
 export function setupHome() {
   for (const b of [...all('.flames'), $('y-streak')]) b.onclick = () => $('streak').showModal();
   $('word').onclick = () => $('word-s').showModal();
-  addEventListener('scroll', showGoOn, { passive: true });
   for (const sheet of all('dialog.sheet')) sheet.addEventListener('click', (e: MouseEvent) => e.target === sheet && sheet.close());
   const turn = (by: number) => () => {
     month = moveMonth(month || today().slice(0, 7), by);

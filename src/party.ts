@@ -5,6 +5,7 @@ import { badges, cheer, dayCheer, drawing, level, points } from './game';
 import { AREA_STORIES, DESIGNS, following, ORDER, skyFolds } from './home';
 import { questionsName } from './player';
 import { FOLDS, shine, type Progress } from './progress';
+import { shower } from './shooting';
 import { constellation, gem, shape, star } from './sky';
 import { applause, chime, hush, setSound, soundOn } from './sound';
 import { title } from './library';
@@ -187,6 +188,8 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   }
   confetti($('pt-c'));
   applause();
+  // A perfect quiz brings shooting stars.
+  if (look >= FOLDS) shower($('party'));
   if (!still) navigator.vibrate?.([30, 60, 30]);
 
   // The day.
@@ -202,6 +205,8 @@ export function celebrate(before: Progress, after: Progress, story: string) {
     $('pt-f').innerHTML = constellation(shape(index), stars, { size: 190, grow: true, folds: skyFolds(after).at(-1) });
     $('pt-d').textContent = left ? `${left} more ${left === 1 ? 'day' : 'days'} to finish the ${name}` : `You finished the ${name}`;
     chime(left ? [523, 659, 784] : [523, 659, 784, 1047, 1319], 0.13);
+    $('pt-dh').focus({ preventScroll: true });
+    shower($('party'), left ? 2 : 6);
     if (!left) {
       confetti($('pt-c'));
       applause();
@@ -215,7 +220,7 @@ export function setupParty() {
   for (const id of ['pt-next', 'pt-quiz', 'pt-x']) $(id).onclick = close;
   $('party').addEventListener('close', () => {
     hush();
-    all('.fly').forEach((el) => el.remove());
+    all('.fly, #party .shoot').forEach((el) => el.remove());
   });
   $('pt-mute').onclick = () => {
     setSound(!soundOn());

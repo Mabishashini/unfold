@@ -94,7 +94,13 @@ export function setupTour(onEnd: () => void) {
   privacy.removeAttribute('id');
   $('to-in').append(privacy);
   $('to-go').onclick = () => show(step + 1);
-  $('to-skip').onclick = () => show(STEPS.length - 1);
+  $('to-skip').onclick = () => $('tour').close();
+  // Back goes one step back first.
+  $('tour').addEventListener('back', (e: Event) => {
+    if (!step) return;
+    e.preventDefault();
+    show(step - 1);
+  });
   $('to-x').onclick = () => $('tour').close();
   $('to-pic').onclick = (e: MouseEvent) => {
     const look = (e.target as HTMLElement).closest<HTMLElement>('[data-look]')?.dataset.look;
