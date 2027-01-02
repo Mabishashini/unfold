@@ -3,6 +3,7 @@ import { askToSignIn, mayWatch, setupAccount } from './account';
 import { TOPICS } from './content/topics';
 import { $, all } from './dom';
 import { isPrep, refreshHome, setupHome, showAreaOf, TABS, setupFaces } from './home';
+import { setupFit } from './fit';
 import { setupInstall } from './install';
 import { setupParty } from './party';
 import { pick } from './play/break';
@@ -169,6 +170,7 @@ function showStory({ story, step }: Page, at?: number) {
   scrollTo(0, 0);
 }
 
+setupFit();
 setupSky();
 setupSparkle();
 setupHome();
