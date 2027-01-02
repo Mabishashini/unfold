@@ -315,8 +315,9 @@ svg text {
   border-radius: 0 0 28px 28px;
   background: #fff;
   color: var(--dim);
-  padding: 14px 20px;
-  margin: 0;
+  padding: 15px 20px 14px;
+  /* Overlap by one pixel, so the dark page never shows through between the picture and the words. */
+  margin: -1px 0 0;
   max-width: none;
   font-size: 16px;
   line-height: 1.4;
