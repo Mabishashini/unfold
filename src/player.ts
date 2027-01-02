@@ -4,6 +4,8 @@ import { clamp, ease, seg, type Scene } from './draw';
 import { askToSignIn, canSignIn } from './account';
 import { streak, today } from './days';
 import { following, isPrep } from './home';
+import { check, hasCheck } from './check';
+import { paint } from './film';
 import { celebrate } from './party';
 import { load, played, save, visit } from './progress';
 import { PARENT, readTime, STORIES } from './stories';
@@ -69,13 +71,16 @@ export function open(story: string, from?: number) {
   $('script').innerHTML = chapters.map(([name, first], k) => chapterText(name, first, chapters[k + 1]?.[1] ?? scenes.length)).join('');
   const quiz = `#${PARENT[story] ?? story}-interview`;
   const next = following(story);
-  const both = `<a class="btn go" href="${quiz}">${questionsName(story)}</a><a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
+  const onward = `<a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
+  const questions = (main: string) => `<a class="btn${main}" href="${quiz}">${questionsName(story)}</a>`;
+  const ask = hasCheck(story) ? '<button class="btn go" data-check>Quick quiz</button>' : '';
   const links = [...deeper.filter(Boolean).map((to) => [`#${to}`, STORIES[to].title] as const), ...more];
   const extras = links.filter(
     ([href], i) =>
       !/-interview$/.test(href) && href !== `#${next}` && (/^#caching-/.test(href) || STORIES[href.slice(1)]) && links.findIndex((l) => l[0] === href) === i,
   );
-  $('end-b').innerHTML = $('onward').innerHTML = both;
+  $('end-b').innerHTML = (ask || questions(' go')) + onward;
+  $('onward').innerHTML = ask + questions(ask ? '' : ' go') + onward;
   $('more').hidden = !extras.length;
   $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${STORIES[href.slice(1)]?.title ?? label}</a>`).join('');
   $('words').hidden = story !== 'caching-deep';
@@ -89,10 +94,7 @@ function draw() {
   const reading = s < 0;
   // The words leave before the picture arrives, so they never compete.
   const words = still ? 0 : 1 - seg(s, -0.3, 0);
-  $('film').innerHTML = reading ? '' : `<g opacity="${still ? 1 : ease(clamp(s / 0.45))}">${picture(s)}</g>`;
-  // Lines are at the back. Moving labels come next, and go behind the boxes, as if they enter on one side and leave on the other.
-  const box = $('film').querySelector('.box');
-  for (const el of [...all('#film .wire'), ...all('#film .move')]) if (box && el.parentNode === box.parentNode) box.before(el);
+  paint($('film'), reading ? '' : `<g opacity="${still ? 1 : ease(clamp(s / 0.45))}">${picture(s)}</g>`);
   $('card').hidden = !reading;
   $('card').style.opacity = String(words);
   $('cap').classList.toggle('wait', reading);
@@ -178,7 +180,9 @@ function finish(i: number) {
   if (!gained) return;
   const story = id;
   setTimeout(() => {
-    if (story === id && !$('topic').hidden) celebrate(before, after, story);
+    if (story !== id || $('topic').hidden) return;
+    const done = () => celebrate(before, load(), story);
+    hasCheck(story) ? check(story, done) : done();
   }, 700);
 }
 const label = () => (atEnd() ? 'Replay' : at >= holdAt(at) ? 'Go on' : 'Play');

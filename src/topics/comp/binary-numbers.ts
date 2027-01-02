@@ -112,7 +112,6 @@ const SCENES: Scene[] = [
         txt(180, 326, `${k} ${k === 1 ? 'bit' : 'bits'}: ${2 ** k} patterns`, 22),
       );
     },
-    'exponential',
   ],
   [
     'Letters',

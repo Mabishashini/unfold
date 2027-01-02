@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { QUESTIONS } from '../src/content/questions';
 import { TERMS } from '../src/content/terms';
 import { TOPICS } from '../src/content/topics';
+import { CHECKS } from '../src/checks';
 import { search } from '../src/search';
 import { skyAt } from '../src/theme';
 import { PARENT, readTime, STORIES } from '../src/stories';
@@ -30,6 +31,21 @@ describe.each(Object.entries(STORIES))('%s story', (id, story) => {
   it('belongs to a topic and has questions', () => {
     expect(topicIds).toContain(id);
     expect(QUESTIONS).toHaveProperty([PARENT[id] ?? id]);
+  });
+
+  it('ends with a fair quiz about its own scenes', () => {
+    const quiz = CHECKS[id];
+    if (!quiz) return;
+    expect(quiz.length).toBeGreaterThanOrEqual(3);
+    for (const [question, answers, why, scene] of quiz) {
+      expect(question).not.toBe('');
+      expect(why).not.toBe('');
+      expect(answers.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(answers).size).toBe(answers.length);
+      expect(story.scenes[scene - 1]).toBeDefined();
+      // The right answer comes first here, and must not stand out as the longest.
+      if (answers[0].length > 24) expect(answers[0].length).toBeLessThan(1.35 * Math.max(...answers.slice(1).map((a) => a.length)));
+    }
   });
 
   it('goes deeper only into other stories', () => {

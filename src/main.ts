@@ -12,6 +12,7 @@ import { drawMem } from './play/inside';
 import { why } from './play/why';
 import { isPlaying, open, setPlay, setupPlayer, where } from './player';
 import { setupQuiz, showQuiz } from './quiz';
+import { check, setupCheck } from './check';
 import { STORIES } from './stories';
 import { applySky, setupSky } from './theme';
 
@@ -70,6 +71,9 @@ let trail: { story: string; at: number }[] = [];
 let branch = false;
 $('s-watch').addEventListener('click', (e: MouseEvent) => {
   if ((e.target as HTMLElement).closest('#deeper, #opt a')) branch = true;
+});
+document.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('[data-check]') && page) check(page.story);
 });
 let page: Page | null = null;
 /** The tab to go back to, and where the path was, so nobody loses their place. */
@@ -139,6 +143,7 @@ setupInstall();
 setupPlayer();
 setupParty();
 setupQuiz();
+setupCheck();
 why();
 drawMem();
 $('i-say').textContent = 'Pick a user above.';

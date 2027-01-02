@@ -77,12 +77,19 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   const had = new Set(badges(before, AREA_STORIES, DESIGNS).flatMap((b) => (b.got ? b.id : [])));
   const won = badges(after, AREA_STORIES, DESIGNS).filter((b) => b.got && !had.has(b.id));
 
-  $('pt-h').textContent = cheer(after, newDay, now, ORDER.length);
+  $('pt-h').textContent = cheer(
+    after,
+    newDay,
+    now,
+    ORDER.every((id) => after.done.includes(id)),
+  );
   $('pt-s').textContent = STORIES[story].title;
   const { index, stars } = drawing(after.days, now);
   $('pt-f').innerHTML = constellation(shape(index), stars, { size: 230, grow: newDay });
   $('pt-d').textContent = newDay && stars === 7 ? `${days}-day streak. You completed the ${shape(index).name}` : `${days}-day streak`;
   const notes = [`+${gained} points`];
+  const score = after.quiz[story];
+  if (score && before.quiz[story] !== score) notes.push(`Quiz: ${score[0]} of ${score[1]}`);
   if (is.number > was.number) notes.push(`Level ${is.number}: ${is.name}`);
   notes.push(...won.map((b) => `Badge: ${b.name}`));
   $('pt-n').innerHTML = notes.map((n) => `<span>${n}</span>`).join('');

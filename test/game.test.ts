@@ -53,7 +53,7 @@ it('gives each badge only when it is earned', () => {
 });
 
 it('says something different after each story, and notices the big days', () => {
-  const say = (n: number, d: number, newDay = false) => cheer({ ...empty(), done: days(n), days: days(d) }, newDay, days(d).at(-1)!, 30);
+  const say = (n: number, d: number, newDay = false) => cheer({ ...empty(), done: days(n), days: days(d) }, newDay, days(d).at(-1)!, n === 30);
   expect(say(2, 1)).not.toBe(say(3, 1));
   expect(say(5, 7, true)).toBe('You drew a constellation!');
   expect(say(30, 9)).toBe('You unfolded everything!');

@@ -1,0 +1,135 @@
+import { CHECKS, type Check } from './checks';
+import { $, still } from './dom';
+import { paint } from './film';
+import { answered, load, save } from './progress';
+import { star } from './sky';
+import { STORIES } from './stories';
+
+/** The quiz after a story: one question at a time, and the scene plays again when it helps. */
+let story = '';
+let at = 0;
+let right = 0;
+let marks: boolean[] = [];
+let order: number[] = [];
+/** What comes after the quiz. Without it, the quiz shows its own result. */
+let after: (() => void) | undefined;
+let playing = 0;
+
+/** SVG has no `hidden` property, only the attribute. */
+const film = (on: boolean) => $('ck-film').toggleAttribute('hidden', !on);
+const list = (): Check[] => CHECKS[story];
+export const hasCheck = (id: string) => !!CHECKS[id]?.length;
+
+function shuffled(n: number) {
+  const all = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return all;
+}
+
+function progress() {
+  const gap = 34;
+  const n = list().length;
+  const stars = list()
+    .map((_, i) => star(17 + i * gap, 17, i < marks.length && marks[i] ? 12 : 9, i < marks.length ? (marks[i] ? 'var(--gold)' : 'var(--hot)') : 'var(--faint)'))
+    .join('');
+  $('ck-n').innerHTML = `<svg viewBox="0 0 ${n * gap} 34" width="${n * gap}" height="34" aria-hidden="true">${stars}</svg>`;
+  $('ck-n').ariaLabel = `Question ${Math.min(at + 1, n)} of ${n}`;
+}
+
+function ask() {
+  cancelAnimationFrame(playing);
+  const [question, answers] = list()[at];
+  order = shuffled(answers.length);
+  progress();
+  $('ck-q').textContent = question;
+  $('ck-a').innerHTML = order.map((i) => `<button data-a="${i}"></button>`).join('');
+  [...$('ck-a').children].forEach((b, k) => (b.textContent = answers[order[k]]));
+  $('ck-r').hidden = true;
+  $('check').scrollTop = 0;
+}
+
+function answer(choice: number) {
+  if (marks.length > at) return;
+  const ok = choice === 0;
+  marks.push(ok);
+  if (ok) right++;
+  for (const b of $('ck-a').children as HTMLCollectionOf<HTMLButtonElement>) {
+    b.disabled = true;
+    if (b.dataset.a === '0') b.className = 'yes';
+    else if (+b.dataset.a! === choice) b.className = 'no';
+  }
+  progress();
+  $('ck-h').textContent = ok ? ['Yes, exactly', 'Right', 'You have it', 'Correct'][at % 4] : 'Not quite';
+  $('ck-w').textContent = list()[at][2];
+  film(false);
+  $('ck-again').hidden = false;
+  $('ck-again').textContent = 'Show me again';
+  $('ck-next').textContent = at + 1 < list().length ? 'Next question' : 'See how you did';
+  $('ck-r').hidden = false;
+  $('ck-r').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+  $('ck-next').focus({ preventScroll: true });
+}
+
+/** Plays the scene the question is about, here in the quiz. */
+function again() {
+  const [, seconds, , picture] = STORIES[story].scenes[list()[at][3] - 1];
+  $('ck-again').hidden = true;
+  film(true);
+  cancelAnimationFrame(playing);
+  const begin = performance.now();
+  const tick = (now: number) => {
+    const s = still ? seconds * 0.62 : Math.min(seconds - 0.02, (now - begin) / 1000);
+    paint($('ck-film'), picture(s));
+    if (!still && s < seconds - 0.02) playing = requestAnimationFrame(tick);
+  };
+  tick(begin);
+  $('ck-film').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+}
+
+function result(total: number) {
+  cancelAnimationFrame(playing);
+  $('ck-q').textContent = right === total ? `All ${total} right` : `${right} of ${total} right`;
+  $('ck-a').innerHTML = '';
+  $('ck-h').textContent = '';
+  $('ck-w').textContent = right === total ? 'You could explain this to someone now.' : 'Watch it once more, or try the quiz again.';
+  film(false);
+  $('ck-again').hidden = false;
+  $('ck-again').textContent = 'Try again';
+  $('ck-next').textContent = 'Done';
+}
+
+/** Opens the quiz of a story. `then` runs when it closes, finished or not. */
+export function check(id: string, then?: () => void) {
+  story = id;
+  at = right = 0;
+  marks = [];
+  after = then;
+  $('ck-t').textContent = STORIES[id].title;
+  ask();
+  if (!$('check').open) $('check').showModal();
+}
+
+export function setupCheck() {
+  $('ck-a').onclick = (e: MouseEvent) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a]');
+    if (b) answer(+b.dataset.a!);
+  };
+  $('ck-again').onclick = () => (at < list().length ? again() : check(story));
+  $('ck-next').onclick = () => {
+    const total = list().length;
+    if (++at < total) return ask();
+    // On the result screen this button only closes.
+    if (at > total) return $('check').close();
+    save(answered(load(), story, right, total));
+    if (after) $('check').close();
+    else result(total);
+  };
+  $('ck-x').onclick = () => $('check').close();
+  $('check').onclose = () => {
+    cancelAnimationFrame(playing);
+    after?.();
+  };
+}

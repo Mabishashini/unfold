@@ -8,7 +8,9 @@ import type { Progress } from './progress';
 const WEEK = 7;
 const PER_STORY = 10;
 const PER_DAY = 5;
-export const points = (p: Progress) => p.done.length * PER_STORY + p.days.length * PER_DAY;
+const PER_ANSWER = 2;
+export const points = (p: Progress) =>
+  p.done.length * PER_STORY + p.days.length * PER_DAY + Object.values(p.quiz).reduce((sum, [right]) => sum + right * PER_ANSWER, 0);
 
 const LEVELS: [from: number, name: string][] = [
   [0, 'Spark'],
@@ -57,6 +59,14 @@ export function badges(p: Progress, areas: string[][], designs: string[]): Badge
     { id: 'first', name: 'First star', how: 'Watch one story', points: 4, color: '#f7a8c8', got: done.size >= 1 },
     { id: 'three', name: 'Three in a row', how: 'Keep a 3-day streak', points: 5, color: '#f5c95e', got: top >= 3 },
     { id: 'five', name: 'Curious', how: 'Watch 5 stories', points: 6, color: '#a9c9f7', got: done.size >= 5 },
+    {
+      id: 'sharp',
+      name: 'Sharp mind',
+      how: 'Get 5 perfect quizzes',
+      points: 7,
+      color: '#f79fb8',
+      got: Object.values(p.quiz).filter(([right, total]) => right === total).length >= 5,
+    },
     { id: 'week', name: 'Stargazer', how: 'Complete a shape', points: 8, color: '#bda6f2', got: top >= WEEK },
     {
       id: 'explorer',
@@ -99,8 +109,8 @@ const DAYS: Record<number, string> = {
   30: 'Thirty days. Wow.',
 };
 /** What to say after a story. Milestones come first, and the others take turns so they never repeat back to back. */
-export function cheer(after: Progress, newDay: boolean, today: string, total: number): string {
-  if (after.done.length === total) return 'You unfolded everything!';
+export function cheer(after: Progress, newDay: boolean, today: string, all: boolean): string {
+  if (all) return 'You unfolded everything!';
   const days = streak(after.days, today);
   if (newDay && DAYS[days]) return DAYS[days];
   return CHEERS[(after.done.length + after.days.length) % CHEERS.length];

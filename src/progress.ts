@@ -3,12 +3,20 @@ import { isDay } from './days';
 /**
  * What this visitor has watched. It lives in their browser. If they sign in, account.ts keeps a copy on the server.
  * `part` is the scene to continue from, and `seen` are the scenes played so far, both for unfinished stories.
- * `days` are the days they finished a story, for the streak. `time` is when this was last changed.
+ * `days` are the days they finished a story, for the streak. `quiz` holds the best result of each quiz. `time` is when this was last changed.
  */
-export type Progress = { done: string[]; part: Record<string, number>; seen: Record<string, number[]>; days: string[]; last?: string; time?: number };
+export type Progress = {
+  done: string[];
+  part: Record<string, number>;
+  seen: Record<string, number[]>;
+  days: string[];
+  quiz: Record<string, [right: number, total: number]>;
+  last?: string;
+  time?: number;
+};
 const KEY = 'unfold-progress';
 
-export const empty = (): Progress => ({ done: [], part: {}, seen: {}, days: [] });
+export const empty = (): Progress => ({ done: [], part: {}, seen: {}, days: [], quiz: {} });
 
 /** Reads saved text, and starts fresh if it is missing or broken. */
 export function parse(text: string | null): Progress {
@@ -21,8 +29,10 @@ export function parse(text: string | null): Progress {
       string,
       number[]
     >;
+    const score = (x: unknown) => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger) && x[0] >= 0 && x[0] <= x[1] && x[1] <= 20;
+    const quiz = Object.fromEntries(Object.entries(data.quiz ?? {}).filter(([, x]) => score(x))) as Progress['quiz'];
     const time = typeof data.time === 'number' ? data.time : undefined;
-    return { done, part, seen, days, time, last: typeof data.last === 'string' ? data.last : undefined };
+    return { done, part, seen, days, quiz, time, last: typeof data.last === 'string' ? data.last : undefined };
   } catch {
     return empty();
   }
@@ -44,6 +54,13 @@ export function played(p: Progress, id: string, scene: number, total: number, da
   return { ...p, done: add(p.done, id), part: without(p.part), seen: without(p.seen), days: add(p.days, day), last: id };
 }
 
+/** Keeps the best result of a quiz. */
+const better = (a?: [number, number], b?: [number, number]) => (!a || (b && b[0] / b[1] >= a[0] / a[1]) ? b! : a);
+export const answered = (p: Progress, id: string, right: number, total: number): Progress => ({
+  ...p,
+  quiz: { ...p.quiz, [id]: better(p.quiz[id], [right, total]) },
+});
+
 /** Every story that was started, finished or not. */
 export const started = (p: Progress) => new Set([...p.done, ...Object.keys(p.seen), ...Object.keys(p.part)]);
 /** Visitors can start a few stories, and can always go back to those. */
@@ -62,6 +79,7 @@ export function merge(a: Progress, b: Progress): Progress {
     part: { ...open(older.part), ...open(newer.part) },
     seen,
     days: join(older.days, newer.days).sort(),
+    quiz: Object.fromEntries(Object.keys({ ...older.quiz, ...newer.quiz }).map((id) => [id, better(older.quiz[id], newer.quiz[id]) ?? older.quiz[id]])),
     last: newer.last ?? older.last,
     time: newer.time ?? older.time,
   };
