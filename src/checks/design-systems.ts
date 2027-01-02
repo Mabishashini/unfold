@@ -186,7 +186,7 @@ export const quiz: Record<string, Check[]> = {
   llm: [
     [
       'What does a language model work out at each step?',
-      ['What probably comes next', 'Which web page fits best', 'Whether the text is true', 'What the writer feels'],
+      ['What probably comes next', 'Which web page fits best', 'Whether the text is true', 'Which answer was given before'],
       'It adds one small piece, then does it again. Everything else grows out of this.',
       1,
     ],
@@ -316,7 +316,7 @@ export const quiz: Record<string, Check[]> = {
   saga: [
     [
       'Bus and hotel are booked, then the payment fails. What does a saga do?',
-      ['Cancel the hotel and the bus', 'Book both of them again', 'Lock all three and wait', 'Leave them and say sorry'],
+      ['Cancel the hotel and the bus', 'Book both of them again', 'Lock all three and wait', 'Keep them and try for ever'],
       'It goes back step by step and undoes what was done. These are compensating actions.',
       6,
     ],

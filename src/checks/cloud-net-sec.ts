@@ -82,7 +82,7 @@ export const quiz: Record<string, Check[]> = {
     ],
     [
       'The first call in the morning takes a second longer than the others. Why?',
-      ['A new copy has to start', 'The network is colder', 'The code is checked by a person', 'The database is asleep at night'],
+      ['A new copy has to start', 'The network has to reconnect', 'The photo is larger in the morning', 'The price is higher in the morning'],
       'After a quiet night, no copy is running. Starting one is called a cold start.',
       4,
     ],

@@ -10,7 +10,7 @@ export const quiz: Record<string, Check[]> = {
     ],
     [
       'An agent repeats the same search again and again. Who should stop it?',
-      ['Your code, with a limit', 'The model, when it is bored', 'The search engine', 'The user, by closing the app'],
+      ['Your code, with a limit', 'The model, when it has enough', 'The search engine', 'The user, by closing the app'],
       'The model may never notice. So count steps, time and money outside of it.',
       5,
     ],
@@ -36,13 +36,13 @@ export const quiz: Record<string, Check[]> = {
     ],
     [
       'Message 50 costs much more than message 1, although it is just as short. Why?',
-      ['The whole chat is sent again', 'The model is tired', 'Later messages are checked twice', 'The price rises every hour'],
+      ['The whole chat is sent again', 'The chat is stored for a fee', 'Later messages are checked twice', 'The price rises every hour'],
       'The model remembers nothing, so the app sends all earlier messages each time.',
       6,
     ],
     [
       'Why limit tokens and not messages?',
-      ['One message can cost far more', 'Tokens are easier to read', 'Messages cannot be counted', 'People dislike short messages'],
+      ['One message can cost far more', 'Tokens are easier to read', 'Messages cannot be counted', 'Messages all cost the same'],
       'A long document in one message can cost a hundred times more than “hello”.',
       8,
     ],
@@ -62,7 +62,7 @@ export const quiz: Record<string, Check[]> = {
     ],
     [
       'Why not simply remove forbidden pages after the search?',
-      ['Almost nothing may be left', 'The search would be slower', 'The pages would be deleted', 'The model would be angry'],
+      ['Almost nothing may be left', 'The search would be slower', 'The pages would be deleted', 'The model would see them anyway'],
       'If 9 of the best 10 are forbidden, one is left. Filtering inside gives 10 allowed ones.',
       6,
     ],
@@ -102,7 +102,7 @@ export const quiz: Record<string, Check[]> = {
   evals: [
     [
       'A new prompt is better on two questions. Why not release it yet?',
-      ['Others may have got worse', 'Two answers are too long', 'Prompts cannot be changed', 'The model needs a rest'],
+      ['Others may have got worse', 'Two answers are too long', 'Prompts cannot be changed', 'It must be fine-tuned first'],
       'You only saw two. A test set shows what got better and what got worse.',
       1,
     ],
@@ -114,7 +114,7 @@ export const quiz: Record<string, Check[]> = {
     ],
     [
       'A model judges two answers and always likes the first. What do you do?',
-      ['Show them in both orders', 'Use the first one always', 'Make the answers longer', 'Ask the same judge louder'],
+      ['Show them in both orders', 'Use the first one always', 'Make the answers longer', 'Use a checklist, keep the order'],
       'If the winner changes with the order, it was a tie, not a win.',
       6,
     ],
@@ -154,7 +154,7 @@ export const quiz: Record<string, Check[]> = {
     ],
     [
       'What helps the most against made-up answers?',
-      ['Giving it the real text', 'Asking in capital letters', 'Asking the same thing twice', 'Choosing longer answers'],
+      ['Giving it the real text', 'Telling it never to make things up', 'Asking the same thing twice', 'Choosing longer answers'],
       'Then the right words are in front of it. It can still misread, so also check.',
       5,
     ],
@@ -188,7 +188,7 @@ export const quiz: Record<string, Check[]> = {
     ],
     [
       'An answer is wrong. What do you look at first?',
-      ['The chunks that were found', 'The size of the model', 'The colour of the page', 'The length of the question'],
+      ['The chunks that were found', 'The size of the model', 'The temperature of the model', 'The length of the question'],
       'If the right chunk is missing, fix the search. If it is there, fix the prompt or the model.',
       8,
     ],
@@ -214,13 +214,13 @@ export const quiz: Record<string, Check[]> = {
     ],
     [
       'A new song has no plays. Why does “people with similar taste” not find it?',
-      ['Nobody with that taste has it', 'It is too short', 'It is in the wrong language', 'It has too many fans'],
+      ['Nobody has played it yet', 'It is too short', 'It is in the wrong language', 'It has too many fans'],
       'This is the cold start. Use its sound, and give it a few trial plays.',
       8,
     ],
     [
       'You only show songs that already get many plays. What happens over time?',
-      ['A few songs win everything', 'All songs get equal plays', 'New songs become popular', 'People stop having a taste'],
+      ['A few songs win everything', 'All songs get equal plays', 'New songs become popular', 'The model forgets the old songs'],
       'Shown songs get plays, so they are shown more. So keep showing some new ones.',
       9,
     ],

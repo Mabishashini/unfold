@@ -82,14 +82,14 @@ export const mayWatch = (story: string) => !SERVER_URL || !SERVER_KEY || signedI
 /** True when signing in would help this visitor keep what they have. */
 export const canSignIn = () => !!SERVER_URL && !!SERVER_KEY && !signedIn();
 
+/** Whether they were asked because the free lessons are used up. */
+let limited = false;
 /** Asks for an account, and remembers which page to open afterwards. */
 export function askToSignIn(page = '', limit = false) {
   store.set(WANTED, page);
   say('');
+  limited = limit;
   show();
-  if (limit) {
-    $('a-h').textContent = 'Sign in to continue';
-  }
   if (!$('acc').open) $('acc').showModal();
 }
 
@@ -98,7 +98,7 @@ function show() {
   if (user) store.set(NAME, String(user.user_metadata?.full_name || user.email || '').split(/[ @]/)[0]);
   $('y-acc').hidden = signedIn();
   $('a-face').innerHTML = face(picture());
-  $('a-h').textContent = 'Save your progress';
+  $('a-h').textContent = limited ? 'Sign in to continue' : 'Save your progress';
 }
 
 async function signIn(provider: (typeof SIGN_IN)[number]['id']) {

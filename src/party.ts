@@ -155,9 +155,11 @@ export function celebrate(before: Progress, after: Progress, story: string) {
     $('party').scrollTop = 0;
   };
 
-  // The lesson.
+  // The lesson. Loud praise after a quiz that went badly would not feel true, so that one ends calmly.
   show('lesson');
-  $('pt-h').textContent = cheer(after, false, now, everything);
+  const [hits, asked] = after.quiz[story] ?? [1, 1];
+  const calm = hits / asked < 0.6 && !everything;
+  $('pt-h').textContent = calm ? 'Lesson done' : cheer(after, false, now, everything);
   $('pt-s').textContent = title(story);
   // The same star as on the learning path: the better the quiz went, the more it shines.
   const look = shine(after, story);
@@ -176,18 +178,21 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   notes.push(...won.map((b) => `Badge: ${b.name}`));
   $('pt-n').innerHTML = notes.map((n) => `<span>${n}</span>`).join('');
   drawMute();
-  claps();
+  $('pt-claps').innerHTML = '';
+  if (!calm) claps();
   if (!$('party').open) $('party').showModal();
   $('pt-count').lastElementChild!.textContent = String(points(before));
   if (gained) {
     countUp($('pt-p'), 0, gained, 300);
     setTimeout(() => collect(points(before), points(after)), still ? 0 : 1500);
   }
-  confetti($('pt-c'));
-  applause();
+  if (!calm) {
+    confetti($('pt-c'));
+    applause();
+  }
   // A perfect quiz brings shooting stars.
   if (look >= FOLDS) shower($('party'));
-  if (!still) navigator.vibrate?.([30, 60, 30]);
+  if (!still && !calm) navigator.vibrate?.([30, 60, 30]);
 
   // The day.
   $('pt-go').onclick = () => {

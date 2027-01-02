@@ -17,13 +17,19 @@ const SIGNS = {
 let story = '';
 let at = 0;
 let right = 0;
+/** The questions still to come, in order. One that was missed comes back once at the end. */
+let queue: number[] = [];
+/** How each question went the first time, which is what counts, and those that were right the second time. */
 let marks: boolean[] = [];
+let fixed = new Set<number>();
+let replied = false;
 let order: number[] = [];
 let playing = 0;
 
 /** SVG has no `hidden` property, only the attribute. */
 const film = (on: boolean) => $('ck-film').toggleAttribute('hidden', !on);
 const list = (): Check[] => pack(story).quiz;
+const current = () => list()[queue[at]];
 
 function shuffled(n: number) {
   const all = Array.from({ length: n }, (_, i) => i);
@@ -42,16 +48,18 @@ function progress() {
       const x = 17 + i * gap;
       if (i >= marks.length) return `<circle cx="${x}" cy="17" r="6" fill="none" stroke="var(--faint)" stroke-width="2.5"/>`;
       if (marks[i]) return star(x, 17, 12, 'var(--gold)');
+      if (fixed.has(i)) return star(x, 17, 10, 'none', { more: 'style="stroke:var(--gold);stroke-width:2.5"' });
       return `<path d="M${x - 6} 11l12 12M${x + 6} 11l-12 12" stroke="var(--hotink)" stroke-width="3" stroke-linecap="round"/>`;
     })
     .join('');
   $('ck-n').innerHTML = `<svg viewBox="0 0 ${n * gap} 34" width="${n * gap}" height="34" aria-hidden="true">${stars}</svg>`;
-  $('ck-n').ariaLabel = `Question ${Math.min(at + 1, n)} of ${n}`;
+  $('ck-n').ariaLabel = at < n ? `Question ${at + 1} of ${n}` : 'Once more, a question you missed';
 }
 
 function ask() {
   stop();
-  const [question, answers] = list()[at];
+  replied = false;
+  const [question, answers] = current();
   order = shuffled(answers.length);
   progress();
   $('ck-q').textContent = question;
@@ -62,11 +70,15 @@ function ask() {
 }
 
 function answer(choice: number) {
-  if (marks.length > at) return;
+  if (replied) return;
+  replied = true;
   const ok = choice === 0;
-  marks.push(ok);
+  if (at < list().length) {
+    marks.push(ok);
+    if (ok) right++;
+    else queue.push(queue[at]);
+  } else if (ok) fixed.add(queue[at]);
   if (ok) {
-    right++;
     chime([659, 880], 0.09, 0.1);
   }
   for (const b of $('ck-a').children as HTMLCollectionOf<HTMLButtonElement>) {
@@ -78,11 +90,11 @@ function answer(choice: number) {
   }
   progress();
   $('ck-h').textContent = ok ? ['Yes, exactly', 'Right', 'You have it', 'Correct'][at % 4] : 'Not quite';
-  $('ck-w').textContent = list()[at][2];
+  $('ck-w').textContent = current()[2];
   film(false);
   $('ck-again').hidden = $('ck-next').hidden = false;
   face($('ck-again'), PLAY, 'Play the scene with the answer');
-  face($('ck-next'), NEXT, at + 1 < list().length ? 'Next question' : 'Result');
+  face($('ck-next'), NEXT, at + 1 < queue.length ? 'Next question' : 'Result');
   $('ck-r').hidden = false;
   $('ck-r').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   $('ck-next').focus({ preventScroll: true });
@@ -103,7 +115,7 @@ function stop() {
 }
 /** Plays the scene the question is about, here in the quiz, as often as they like. A second tap pauses it. */
 function again() {
-  const [, seconds, , picture] = pack(story).story.scenes[list()[at][3] - 1];
+  const [, seconds, , picture] = pack(story).story.scenes[current()[3] - 1];
   const end = seconds - 0.02;
   if (running) {
     cancelAnimationFrame(playing);
@@ -149,13 +161,16 @@ function result(total: number) {
 export function check(id: string) {
   const total = pack(id).quiz.length;
   // Someone who closed it halfway goes on with the next question.
-  if (id !== story || !marks.length || at >= total) {
+  if (id !== story || !marks.length || at >= queue.length) {
     at = right = 0;
     marks = [];
+    fixed = new Set();
+    queue = Array.from({ length: total }, (_, i) => i);
+    replied = false;
   }
   story = id;
-  const all = marks.length === total;
-  at = Math.min(marks.length, total - 1);
+  const all = replied && at === queue.length - 1;
+  if (replied && !all) at++;
   $('ck-t').textContent = title(id);
   ask();
   if (!$('check').open) $('check').showModal();
@@ -169,12 +184,12 @@ export function setupCheck() {
     if (b) answer(+b.dataset.a!);
   };
   $('ck-film').onclick = again;
-  $('ck-again').onclick = () => (at < list().length ? again() : check(story));
+  $('ck-again').onclick = () => (at < queue.length ? again() : check(story));
   $('ck-next').onclick = () => {
     const total = list().length;
-    if (++at < total) return ask();
+    if (++at < queue.length) return ask();
     // On the result screen this button only closes.
-    if (at > total) return $('check').close();
+    if (at > queue.length) return $('check').close();
     const before = load();
     save(learned(answered(before, story, right, total), story, today()));
     // A new lesson for today lights the star or folds it. Practising the same one again only shows the result.

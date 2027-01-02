@@ -131,7 +131,7 @@ const SCENES: Scene[] = [
   [
     'Whose fault?',
     12,
-    `Every reply has a ${term('status', 'status code')}. 4xx: you asked wrong, so asking again will not help. 5xx: the server failed, so try again later.`,
+    `Every reply has a ${term('status', 'status code')}. 4xx: something in your request must change, so do not just repeat it. 5xx: the server failed, so try again later.`,
     (s) => {
       const lane = (y: number, a: number, codes: string[], ask: string) => {
         const L: Point = [84, y],
@@ -277,7 +277,7 @@ const SCENES: Scene[] = [
   [
     'WebSocket',
     7.5,
-    `In all of these, only the app can start. But a chat message can come at any time. ${term('ws', 'WebSocket')} keeps one line open, so both sides can speak.`,
+    `Here, the app always asks first. But a chat message can come at any time. ${term('ws', 'WebSocket')} keeps one line open, so both sides can speak whenever they want.`,
     (s) =>
       `<path d="M88 150H274M88 188H274" stroke="var(--line)" stroke-width="1.4"/>` +
       pair(s) +

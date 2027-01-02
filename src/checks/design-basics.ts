@@ -123,7 +123,7 @@ export const quiz: Record<string, Check[]> = {
     [
       'A call comes back with 400. What should the app do?',
       ['Correct the request, then send it', 'Send the same request again', 'Wait ten seconds, then send it again', 'Send it to another server'],
-      '4xx means that something in the request is wrong. The same request will get the same answer. Waiting helps with 503.',
+      '4xx means that something in the request is wrong. The same request will get the same answer. Waiting helps only with 429 and 503.',
       6,
     ],
     [
