@@ -114,6 +114,7 @@
         <div class="track"><i id="y-bar"></i></div>
         <h2>Badges</h2>
         <ul id="y-badges"></ul>
+        <button class="btn" id="save-all" hidden>Save all stories for offline</button>
         <div id="install" hidden>
           <span id="install-how"></span>
           <button class="btn go" id="install-b">Install the app</button>
@@ -133,6 +134,10 @@
         </nav>
 
         <!-- 0 WATCH -->
+        <div id="wait" role="status" hidden>
+          <p id="wait-p"></p>
+          <button class="btn go" id="wait-b">Try again</button>
+        </div>
         <div class="step" id="s-watch">
           <div id="stage">
             <svg id="film" viewBox="0 0 360 360" role="img" aria-label="Animation for the sentence you just read."></svg>

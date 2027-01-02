@@ -1,4 +1,4 @@
-import { QUESTIONS } from './content/questions';
+import { pack } from './library';
 import { $ } from './dom';
 
 /** Interview questions with points to tick off. Ticks stay on this device. */
@@ -9,15 +9,15 @@ let topic = '';
 const key = (i: number | string, j: number | string) => `${topic}:${i}-${j}`;
 
 function count(i: number) {
-  const points = QUESTIONS[topic][i][1];
+  const points = pack(topic).questions[i][1];
   const n = points.filter((_, j) => ticks[key(i, j)]).length;
   $(`n${i}`).textContent = n === points.length ? 'You covered all of it.' : `You covered ${n} of ${points.length}.`;
 }
 
 export function showQuiz(id: string) {
   topic = id;
-  $('qs').innerHTML = QUESTIONS[id]
-    .map(([question, points], i) => {
+  $('qs').innerHTML = pack(id)
+    .questions.map(([question, points], i) => {
       const items = points
         .map(
           (point, j) =>
@@ -27,7 +27,7 @@ export function showQuiz(id: string) {
       return `<div class="q"><h3>${question}</h3><button class="btn" data-q="${i}" aria-expanded="false">Show the points</button><div id="q${i}" hidden><ul>${items}</ul><p class="note" id="n${i}" aria-live="polite"></p></div></div>`;
     })
     .join('');
-  QUESTIONS[id].forEach((_, i) => count(i));
+  pack(id).questions.forEach((_, i) => count(i));
 }
 
 export function setupQuiz() {

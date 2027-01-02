@@ -1,18 +1,18 @@
-import { TERMS } from './content/terms';
 import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
 import { monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
 import { WORDS } from './content/office';
 import { $, all, clock, still } from './dom';
+import type { Scene } from './draw';
 import { paint } from './film';
 import { badges, best, drawing, level, points, shapeDays } from './game';
 import { folds, load, next, started, type Progress } from './progress';
 import { plain, search } from './search';
 import { badgeStar, constellation, dust, monthSky, shape } from './sky';
-import { length, STORIES } from './stories';
+import { CATALOG, fetchSoon, fetchStory, length, title } from './library';
 
 /** The three tabs: today, the learning path, and you. */
 export const TABS = ['home', 'learn', 'you'];
-const ready = (topics: Topic[]) => topics.map(([id]) => id).filter((id) => STORIES[id]);
+const ready = (topics: Topic[]) => topics.map(([id]) => id).filter((id) => CATALOG[id]);
 /** Subjects and sections that have something to watch. */
 export const AREAS = ALL.map((area) => ({ ...area, sections: area.sections.filter((section) => ready(section[2]).length) })).filter(
   (area) => area.sections.length,
@@ -42,8 +42,7 @@ function sectionHtml([name, color, topics]: (typeof AREAS)[number]['sections'][n
     })
     .join('');
   const stops = ids.map((id, i) => {
-    const story = STORIES[id];
-    return `<a class="stop" id="t-${id}" href="#${id}" style="padding-left:${swing(i) - 34}px"><i></i><span><b>${story.title}</b><small data-time="${clock(length(story))}"></small></span></a>`;
+    return `<a class="stop" id="t-${id}" href="#${id}" style="padding-left:${swing(i) - 34}px"><i></i><span><b>${title(id)}</b><small data-time="${clock(length(id))}"></small></span></a>`;
   });
   return `<section class="grp" style="--c:var(--${color})"><h2>${name}<em data-ids="${ids.join(' ')}"></em></h2><div class="path"><svg width="160" height="${ids.length * ROW}" aria-hidden="true">${trail}</svg>${stops.join('')}</div></section>`;
 }
@@ -71,11 +70,18 @@ export const skyFolds = (p: Progress) => shapeDays(p.days, today()).map((week) =
 let shown = '';
 let frame = 0;
 function preview(id: string) {
-  if (shown === id && frame) return;
+  // While it is on its way, or already moving, there is nothing to do.
+  if (shown === id && (frame || !$('today-film').firstChild)) return;
   shown = id;
   cancelAnimationFrame(frame);
-  const [, seconds, , picture] = STORIES[id].scenes[1];
+  frame = 0;
+  fetchStory(id)
+    .then(({ story }) => shown === id && animate(story.scenes[1]))
+    .catch(() => (shown = ''));
+}
+function animate([, seconds, , picture]: Scene) {
   if (still) return paint($('today-film'), picture(seconds * 0.7));
+  if ($('home').hidden) return;
   const begin = performance.now();
   const tick = (now: number) => {
     if ($('home').hidden) return void (frame = 0);
@@ -103,17 +109,18 @@ function refreshToday(p: Progress) {
   $('w-e').textContent = example;
 
   $('today').href = `#${id}`;
-  $('today-t').textContent = STORIES[id].title;
-  $('today-c').textContent = p.done.includes(id) ? 'Learned' : p.watched.includes(id) ? 'Quiz left' : clock(length(STORIES[id]));
+  $('today-t').textContent = title(id);
+  $('today-c').textContent = p.done.includes(id) ? 'Learned' : p.watched.includes(id) ? 'Quiz left' : clock(length(id));
 
   // When everything is learned, an old lesson comes back. Its quiz lights the star too.
-  const mine = p.done.filter((x) => STORIES[x]);
+  const mine = p.done.filter((x) => CATALOG[x]);
   const offer = next(p, ORDER) ?? (mine.length ? { id: pickFor(now, mine), resume: false } : undefined);
   $('p-next').hidden = !offer || offer.id === id;
   if (offer) {
+    fetchSoon([offer.id]);
     const what = p.watched.includes(offer.id) ? 'Quiz' : p.done.includes(offer.id) ? 'Review' : offer.resume ? 'Continue' : 'Next';
     $('p-next').href = `#${offer.id}`;
-    $('p-next').innerHTML = `${what}: <b>${STORIES[offer.id].title}</b>`;
+    $('p-next').innerHTML = `${what}: <b>${title(offer.id)}</b>`;
   }
 }
 
@@ -126,7 +133,7 @@ function refreshPath(p: Progress) {
     el.classList.toggle('done', done);
     el.classList.toggle('now', id === current);
     el.querySelector('i').innerHTML = done ? TICK : PLAY;
-    el.ariaLabel = `${STORIES[id].title}${done ? ', learned' : ''}`;
+    el.ariaLabel = `${title(id)}${done ? ', learned' : ''}`;
     const time = el.querySelector('small');
     time.textContent = done ? '' : p.watched.includes(id) ? 'Quiz left' : begun.has(id) ? 'Continue' : id === current ? 'Start' : time.dataset.time;
   }
@@ -185,16 +192,10 @@ export function refreshHome() {
 }
 
 /** Every topic that can be watched, and the words its story uses, for the search. */
-const READY = TOPICS.flatMap((section) => section[2]).filter(([id]) => STORIES[id]);
-let said: Record<string, string> | undefined;
+const READY = TOPICS.flatMap((section) => section[2]).filter(([id]) => CATALOG[id]);
+let said: Record<string, string> = {};
 function showFound() {
   const text = $('find').value.trim();
-  said ??= Object.fromEntries(
-    READY.map(([id]) => {
-      const words = STORIES[id].scenes.flatMap(([name, , caption]) => [name, ...[...caption.matchAll(/data-t="([^"]+)"/g)].map((m) => TERMS[m[1]]?.[0] ?? '')]);
-      return [id, plain(words.join(' '))];
-    }),
-  );
   const list = search(text, READY, said).slice(0, 30);
   $('areas').hidden = !!text;
   $('found').hidden = !text;
@@ -221,6 +222,13 @@ export function setupHome() {
     scrollTo(0, 0);
   };
   $('menu-b').onclick = () => {
+    import('virtual:search').then(
+      ({ SAID }) => {
+        said = Object.fromEntries(Object.entries(SAID).map(([id, words]) => [id, plain(words)]));
+        showFound();
+      },
+      () => {},
+    );
     $('find').value = '';
     showFound();
     $('menu').showModal();

@@ -16,6 +16,8 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 | Security          | Passwords, OAuth, HTTPS, passkeys                                              |
 | AI                | How models work and learn, RAG, agents, testing AI                             |
 
+The app itself is small. The build cuts every story into its own file (see `stories-plugin.ts`), and a phone fetches a story when somebody opens it. The service worker keeps opened stories for offline use, and “Save all stories for offline” in the You tab keeps all of them. Adding a story is still just adding one file to `src/topics`.
+
 What comes next is in [SYLLABUS.md](SYLLABUS.md). Finished stories on other subjects wait in `later/` and are not shown in the app.
 
 Stories link to each other: when a scene touches something that has its own story, you can go deeper and come back to the same moment.

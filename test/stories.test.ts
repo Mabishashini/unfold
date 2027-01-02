@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { QUESTIONS } from '../src/content/questions';
-import { TERMS } from '../src/content/terms';
 import { TOPICS } from '../src/content/topics';
-import { CHECKS } from '../src/checks';
 import { search } from '../src/search';
 import { skyAt } from '../src/theme';
-import { PARENT, readTime, STORIES } from '../src/stories';
+import { CATALOG, fetchStory, hasCheck, length, TERMS as FETCHED } from '../src/library';
+import { PARENT, readTime } from '../src/reading';
+import { CHECKS, QUESTIONS, STORIES, TERMS } from '../src/stories';
 
 const topicIds = TOPICS.flatMap((section) => section[2]).map((topic) => topic[0]);
 
@@ -79,4 +78,22 @@ it('finds topics by title, summary and the words inside', () => {
 
 it('shows a light sky by day and a night sky after dark', () => {
   expect([5, 6, 17, 18, 23].map(skyAt)).toEqual(['night', 'light', 'light', 'night', 'night']);
+});
+
+it('fetches every story on its own, with all the words, questions and quiz it needs', async () => {
+  expect(Object.keys(CATALOG)).toEqual(Object.keys(STORIES));
+  for (const id of Object.keys(CATALOG)) {
+    const pack = await fetchStory(id);
+    expect(pack.story.scenes.map((scene) => scene[2])).toEqual(STORIES[id].scenes.map((scene) => scene[2]));
+    expect(pack.quiz).toEqual(CHECKS[id] ?? []);
+    expect(hasCheck(id)).toBe(pack.quiz.length > 0);
+    if (!PARENT[id]) expect(pack.questions).toEqual(QUESTIONS[id]);
+    const text = JSON.stringify([pack.story.scenes.map((scene) => scene[2]), pack.questions]);
+    for (const [, word] of text.matchAll(/data-t=\\"([^"\\]+)/g)) expect(pack.words[word]).toEqual(TERMS[word]);
+    expect(length(id)).toBeCloseTo(
+      STORIES[id].scenes.reduce((sum, scene) => sum + readTime(scene[2]) + scene[1], 0),
+      0,
+    );
+  }
+  for (const word of ['db', 'evict', 'hit', 'miss', 'ttl', 'stampede', 'inval', 'queue', 'replica']) expect(FETCHED[word]).toEqual(TERMS[word]);
 });

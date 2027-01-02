@@ -1,5 +1,5 @@
 // Keeps a copy of Unfold on the device, so it opens without internet.
-const CACHE = 'unfold-v3';
+const CACHE = 'unfold-v4';
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 /** Saves a page and the files it uses, and drops files from older versions. */
@@ -10,7 +10,10 @@ async function keep(page) {
   const have = (await cache.keys()).map((r) => r.url);
   await cache.addAll(files.filter((url) => !have.includes(url)));
   await cache.put(registration.scope, page);
-  await Promise.all(have.filter((url) => url.includes('/assets/') && !files.includes(url)).map((url) => cache.delete(url)));
+  // Stories someone opened stay, as long as this version of Unfold still uses the same file.
+  const list = await fetch(new URL('files.json', registration.scope), { cache: 'no-cache' }).then((r) => r.json());
+  const used = new Set(list.map((file) => new URL(file, registration.scope).href));
+  await Promise.all(have.filter((url) => url.includes('/assets/') && !used.has(url)).map((url) => cache.delete(url)));
 }
 
 self.addEventListener('install', (e) => {
@@ -33,6 +36,7 @@ self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (url.pathname.endsWith('/files.json')) return;
   // Pages: newest first, saved copy when offline.
   if (request.mode === 'navigate') {
     const fresh = fetch(request);
@@ -47,7 +51,9 @@ self.addEventListener('fetch', (e) => {
         (hit) =>
           hit ||
           fetch(request).then((r) => {
-            if (r.ok) {
+            // Some hosts answer a missing file with a web page. That must not be saved as a story.
+            const page = url.pathname.includes('/assets/') && (r.headers.get('content-type') ?? '').includes('html');
+            if (r.ok && !page) {
               const copy = r.clone();
               e.waitUntil(caches.open(CACHE).then((c) => c.put(request, copy)));
             }

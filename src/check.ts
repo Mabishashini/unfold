@@ -1,4 +1,4 @@
-import { CHECKS, type Check } from './checks';
+import type { Check } from './checks';
 import { $, still } from './dom';
 import { paint } from './film';
 import { today } from './days';
@@ -6,7 +6,7 @@ import { celebrate } from './party';
 import { answered, learned, load, save } from './progress';
 import { star } from './sky';
 import { chime } from './sound';
-import { STORIES } from './stories';
+import { pack, title } from './library';
 
 /** The quiz after a story: one question at a time, and the scene plays again when it helps. */
 let story = '';
@@ -18,8 +18,7 @@ let playing = 0;
 
 /** SVG has no `hidden` property, only the attribute. */
 const film = (on: boolean) => $('ck-film').toggleAttribute('hidden', !on);
-const list = (): Check[] => CHECKS[story];
-export const hasCheck = (id: string) => !!CHECKS[id]?.length;
+const list = (): Check[] => pack(story).quiz;
 
 function shuffled(n: number) {
   const all = Array.from({ length: n }, (_, i) => i);
@@ -79,7 +78,7 @@ function answer(choice: number) {
 
 /** Plays the scene the question is about, here in the quiz. */
 function again() {
-  const [, seconds, , picture] = STORIES[story].scenes[list()[at][3] - 1];
+  const [, seconds, , picture] = pack(story).story.scenes[list()[at][3] - 1];
   $('ck-again').hidden = true;
   film(true);
   cancelAnimationFrame(playing);
@@ -110,7 +109,7 @@ export function check(id: string) {
   story = id;
   at = right = 0;
   marks = [];
-  $('ck-t').textContent = STORIES[id].title;
+  $('ck-t').textContent = title(id);
   ask();
   if (!$('check').open) $('check').showModal();
 }

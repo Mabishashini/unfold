@@ -6,7 +6,8 @@ import { questionsName } from './player';
 import { folds, FOLDS, type Progress } from './progress';
 import { constellation, gem, shape } from './sky';
 import { applause, chime, hush, setSound, soundOn } from './sound';
-import { PARENT, STORIES } from './stories';
+import { title } from './library';
+import { PARENT } from './reading';
 
 const PASTELS = ['#f7a8c8', '#d5c4fb', '#f5c95e', '#fff3f7', '#c9f0df', '#cde2ff'];
 type Bit = { x: number; y: number; vx: number; vy: number; turn: number; spin: number; size: number; color: string; star: boolean };
@@ -120,7 +121,7 @@ export function celebrate(before: Progress, after: Progress, story: string) {
 
   const next = following(story);
   $('pt-next').href = `#${next}`;
-  $('pt-next').textContent = `Next: ${STORIES[next].title}`;
+  $('pt-next').textContent = `Next: ${title(next)}`;
   $('pt-quiz').textContent = questionsName(story);
   $('pt-quiz').href = `#${PARENT[story] ?? story}-interview`;
 
@@ -135,7 +136,7 @@ export function celebrate(before: Progress, after: Progress, story: string) {
   // The lesson.
   show('lesson');
   $('pt-h').textContent = cheer(after, false, now, everything);
-  $('pt-s').textContent = STORIES[story].title;
+  $('pt-s').textContent = title(story);
   $('pt-f').innerHTML =
     `<svg class="stars" viewBox="-50 -50 100 100" width="210" height="203" fill="none" aria-hidden="true">${newDay ? '' : `<g class="fold-a">${gem(0, 0, 30, 'var(--s3)', folds(before, now))}</g>`}<g class="fold-b">${gem(0, 0, 30, 'var(--s3)', count)}</g></svg>`;
   $('pt-d').textContent = newDay ? '' : count >= FOLDS ? 'Your star shines like a diamond' : `${count} lessons today, so your star has ${count} folds`;

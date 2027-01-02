@@ -13,9 +13,11 @@ export type Page = {
 
 const files = import.meta.glob<{ page: Page }>('./*/*.ts', { eager: true });
 export const PAGES: Record<string, Story> = {};
+export const PAGE_FILES: Record<string, string> = {};
 for (const [path, { page }] of Object.entries(files)) {
   const id = path.split('/').pop()!.replace('.ts', '');
   PAGES[id] = page.story;
+  PAGE_FILES[id] = path.replace('./', '/src/topics/');
   QUESTIONS[id] = page.questions;
   Object.assign(TERMS, page.words);
 }

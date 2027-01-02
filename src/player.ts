@@ -1,14 +1,14 @@
-import { CACHING_WORDS } from './content/caching-words';
 import { $, all, clock, still } from './dom';
 import { clamp, ease, seg, type Scene } from './draw';
 import { askToSignIn, canSignIn } from './account';
 import { streak, today } from './days';
 import { following, isPrep } from './home';
-import { check, hasCheck } from './check';
+import { check } from './check';
 import { paint } from './film';
 import { celebrate } from './party';
 import { load, missing, played, save, visit } from './progress';
-import { PARENT, readTime, STORIES } from './stories';
+import { CATALOG, fetchSoon, hasCheck, pack, title } from './library';
+import { PARENT, readTime } from './reading';
 
 /**
  * Plays a story. The picture is always drawn from the current time, so
@@ -45,11 +45,18 @@ const holdAt = (t: number) => {
 };
 const atEnd = () => at >= total - 0.05;
 
+async function showCachingWords() {
+  const { CACHING_WORDS } = await import('./content/caching-words');
+  $('words').innerHTML =
+    '<h2>More caching words</h2><p>Dip in when you want to go deeper.</p>' +
+    CACHING_WORDS.map(([group, words]) => `<h3>${group}</h3><dl>${words.map(([w, m]) => `<dt>${w}</dt><dd>${m}</dd>`).join('')}</dl>`).join('');
+}
+
 /** Opens a story where they stopped, or at second `from`. */
 export function open(story: string, from?: number) {
   if (story === id) return;
   id = story;
-  const { scenes: list, more } = STORIES[story];
+  const { scenes: list, more } = pack(story).story;
   scenes = list;
   total = 0;
   reads = scenes.map((scene) => readTime(scene[2]));
@@ -61,7 +68,7 @@ export function open(story: string, from?: number) {
   // Come back to the scene where they stopped.
   at = from ?? starts[load().part[story] ?? 0] ?? 0;
   // Scenes that have a story of their own, as far as it exists.
-  deeper = scenes.map((scene) => (scene[4] && scene[4] !== story && STORIES[scene[4]] ? scene[4] : ''));
+  deeper = scenes.map((scene) => (scene[4] && scene[4] !== story && CATALOG[scene[4]] ? scene[4] : ''));
   $('deeper').hidden = !deeper.some(Boolean);
   shown = -1;
   $('bar').max = total;
@@ -70,15 +77,17 @@ export function open(story: string, from?: number) {
   $('chaps').scrollLeft = 0;
   $('script').innerHTML = chapters.map(([name, first], k) => chapterText(name, first, chapters[k + 1]?.[1] ?? scenes.length)).join('');
   const next = following(story);
-  const links = [...deeper.filter(Boolean).map((to) => [`#${to}`, STORIES[to].title] as const), ...more];
+  const links = [...deeper.filter(Boolean).map((to) => [`#${to}`, title(to)] as const), ...more];
   const extras = links.filter(
     ([href], i) =>
-      !/-interview$/.test(href) && href !== `#${next}` && (/^#caching-/.test(href) || STORIES[href.slice(1)]) && links.findIndex((l) => l[0] === href) === i,
+      !/-interview$/.test(href) && href !== `#${next}` && (/^#caching-/.test(href) || CATALOG[href.slice(1)]) && links.findIndex((l) => l[0] === href) === i,
   );
   drawNext();
   $('more').hidden = !extras.length;
-  $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${STORIES[href.slice(1)]?.title ?? label}</a>`).join('');
+  $('opt').innerHTML = extras.map(([href, label]) => `<a class="btn" href="${href}">${CATALOG[href.slice(1)]?.title ?? label}</a>`).join('');
   $('words').hidden = story !== 'caching-deep';
+  if (story === 'caching-deep') showCachingWords();
+  fetchSoon([following(story)]);
   draw();
 }
 
@@ -112,7 +121,7 @@ function draw() {
     $('deeper').style.visibility = to ? '' : 'hidden';
     if (to) {
       $('deeper').href = `#${to}`;
-      $('deeper').innerHTML = `Go deeper: <b>${STORIES[to].title}</b>`;
+      $('deeper').innerHTML = `Go deeper: <b>${title(to)}</b>`;
     }
     save(visit(load(), id, i, scenes.length));
   }
@@ -187,7 +196,7 @@ const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0
 /** The buttons after a story. The quiz stays locked until every scene has played, and its button goes to the first one missing. */
 function drawNext() {
   const next = following(id);
-  const onward = `<a class="btn" href="#${next}">Next: ${STORIES[next].title}</a>`;
+  const onward = `<a class="btn" href="#${next}">Next: ${title(next)}</a>`;
   const questions = (main: string) => `<a class="btn${main}" href="#${PARENT[id] ?? id}-interview">${questionsName(id)}</a>`;
   const gap = hasCheck(id) && missing(load(), id, scenes.length);
   const ask = !hasCheck(id)
@@ -284,9 +293,6 @@ export function setupPlayer() {
     setPlay(true);
     if ($('stage').getBoundingClientRect().top < 0) $('stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   };
-  $('words').innerHTML =
-    '<h2>More caching words</h2><p>Dip in when you want to go deeper.</p>' +
-    CACHING_WORDS.map(([group, words]) => `<h3>${group}</h3><dl>${words.map(([w, m]) => `<dt>${w}</dt><dd>${m}</dd>`).join('')}</dl>`).join('');
   let saved = 1;
   try {
     saved = Number(localStorage.getItem('unfold-speed'));

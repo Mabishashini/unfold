@@ -1932,3 +1932,19 @@ main {
 #pt-n b {
   font-weight: 600;
 }
+
+/* while a story is on its way */
+#wait {
+  padding: 30vh 20px 0;
+  text-align: center;
+}
+#save-all {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 28px;
+  border-radius: 26px;
+}
+#save-all[hidden] {
+  display: none;
+}
