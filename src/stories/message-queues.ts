@@ -49,7 +49,7 @@ const SCENES: Scene[] = [
   [
     '',
     8,
-    `A ${term('mq', 'message queue')} changes that. Save the user, leave a note in the queue, and answer right away. A worker does the rest.`,
+    `Only saving the user is urgent. So save, leave a note, and answer at once. The list of notes is a ${term('mq', 'message queue')}. A worker reads it and does the rest.`,
     (s) =>
       J(
         line(s, s > 1.2 && s < 3 ? 1 : 0),
@@ -114,7 +114,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `So a message can arrive twice. This is ${term('atleast', 'at-least-once')} delivery. Make the work safe to repeat.`,
+    `But maybe it crashed just before saying done. Then the work happens twice. This is ${term('atleast', 'at-least-once')} delivery. So make the work safe to repeat.`,
     (s) =>
       J(
         node(180, 46, 'order 7: charge ₹499', { c: 'butter', w: 220 }),
@@ -129,7 +129,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Some messages can never work. After a few tries, move them to a ${term('dlq', 'dead letter queue')}, so they do not block the rest.`,
+    `Some messages always fail, like a broken address. After a few tries, move them aside to a ${term('dlq', 'dead letter queue')}, so they do not block the rest.`,
     (s) => {
       const t = Math.min(3, Math.floor(s / 1.5) + 1);
       return J(
@@ -156,7 +156,7 @@ const SCENES: Scene[] = [
   [
     'Two more ideas',
     8.5,
-    `A queue gives each message to one worker. With ${term('pubsub', 'publish and subscribe')}, every subscriber gets its own copy.`,
+    `In a queue, each message goes to one worker. What if three teams need it? With ${term('pubsub', 'publish and subscribe')}, everyone who signed up gets a copy.`,
     (s) =>
       J(
         node(180, 50, 'Order placed', { c: 'hot', w: 150 }),
@@ -183,7 +183,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `Order matters sometimes. A ${term('partition', 'partition')} keeps messages with the same key in order, and one worker reads each partition.`,
+    `“Paid” must not come before “ordered”. A ${term('partition', 'partition')} keeps messages with the same key in order, and one worker reads each partition.`,
     (s) =>
       J(
         [

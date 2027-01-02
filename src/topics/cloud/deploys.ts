@@ -102,7 +102,7 @@ const SCENES: Scene[] = [
   [
     'Two full sets',
     12,
-    `${term('deploys-bluegreen', 'Blue-green')}: start a full second set with the new version, and test it. Then move all users across at once.`,
+    `No mixing at all? ${term('deploys-bluegreen', 'Blue-green')}: start a full second set with the new version, and test it. Then move all users across at once.`,
     (s) => {
       const swing = grow(s, 5.4, 6.2);
       const way: Point = [mix(92, 268, swing), 150];
@@ -160,7 +160,7 @@ const SCENES: Scene[] = [
   [
     'Try it on a few',
     11.5,
-    `A ${term('deploys-canary', 'canary release')} sends a small share of real users, say 5%, to the new version. Then compare the errors.`,
+    `Or risk only a few. A ${term('deploys-canary', 'canary release')} sends a small share of real users, say 5%, to the new version. Then compare the errors.`,
     (s) => {
       const isNew = (i: number) => i % 20 === 6;
       return J(
@@ -254,7 +254,7 @@ const SCENES: Scene[] = [
   [
     'Expand, then contract',
     10.5,
-    `So do it in small steps. First ${term('deploys-expand', 'expand')}: add the new column, keep the old one. Write to both, and copy the old rows across.`,
+    `So do it in small steps. First add the new column and keep the old one: ${term('deploys-expand', 'expand')}. Write to both, and copy the old rows across.`,
     (s) => {
       const k = show(s, 0.5);
       const rows = [
@@ -289,7 +289,7 @@ const SCENES: Scene[] = [
   [
     '',
     10.5,
-    `Later, when nothing uses the old column any more, ${term('deploys-contract', 'contract')}: remove it. Each step is safe, and each can be undone until this one.`,
+    `Later, when nothing uses the old column any more, remove it: ${term('deploys-contract', 'contract')}. Each step is safe, and each can be undone until this one.`,
     (s) => {
       const gone = grow(s, 5.4, 6.6);
       const steps = ['Add new', 'Use both', 'Use new', 'Remove old'];

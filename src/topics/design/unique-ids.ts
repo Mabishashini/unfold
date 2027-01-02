@@ -117,7 +117,7 @@ const SCENES: Scene[] = [
   [
     'Put the time first',
     11,
-    `${term('unique-ids-v7', 'UUID version 7')} starts with the time in milliseconds, then random bits. New ids are nearly always the largest, so they join the last page.`,
+    `So put the time first. ${term('unique-ids-v7', 'UUID version 7')} starts with the time in milliseconds, then random bits. New ids are nearly always the largest, so they join the last page.`,
     (s) => {
       const xs = range(5).map((n) => 44 + n * 68);
       const t = (s - 3.6) / 0.9;
@@ -148,7 +148,7 @@ const SCENES: Scene[] = [
   [
     'Smaller: Snowflake',
     12,
-    `A ${term('unique-ids-snow', 'Snowflake')} id, first made at Twitter, fits in 64 bits: the time, a machine number, and a counter that restarts every millisecond.`,
+    `Need it shorter? A ${term('unique-ids-snow', 'Snowflake')} id, first made at Twitter, fits in 64 bits: the time, a machine number, and a counter that restarts every millisecond.`,
     (s) => {
       const tick = Math.max(0, s - 4.6);
       const ms = Math.min(3, Math.floor(tick / 1.5));

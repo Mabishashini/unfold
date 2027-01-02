@@ -102,7 +102,7 @@ const SCENES: Scene[] = [
   [
     'The price: waiting',
     9.5,
-    `Piece 2 is missing, so 3 and 4 must wait, even though they are already here. This is ${term('hol', 'head-of-line blocking')}.`,
+    `Piece 2 is missing. So 3 and 4 must wait, even though they are already here. This is ${term('hol', 'head-of-line blocking')}.`,
     (s) =>
       J(
         [1, 2, 3, 4].map((n, i) => {
@@ -120,7 +120,7 @@ const SCENES: Scene[] = [
   [
     'Not too fast',
     9.5,
-    `TCP starts slowly, then speeds up. When pieces get lost, it slows down. This ${term('congestion', 'congestion control')} keeps the internet usable.`,
+    `TCP starts slowly and speeds up. When pieces get lost, the road is full, so it slows down. This is ${term('congestion', 'congestion control')}.`,
     (s) => {
       const f = (x: number) =>
         x < 0.25
@@ -210,7 +210,7 @@ const SCENES: Scene[] = [
   [
     'Best of both',
     10,
-    `${term('quic', 'QUIC')} is built on UDP and adds back the useful parts. One lost piece delays only its own file. HTTP/3 uses it.`,
+    `${term('quic', 'QUIC')} starts with UDP and adds back only the useful parts. One lost piece delays only its own file. HTTP/3 uses it.`,
     (s) =>
       J(
         ['Page', 'Photo', 'Font'].map((t, r) => {

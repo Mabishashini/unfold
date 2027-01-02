@@ -55,7 +55,7 @@ const SCENES: Scene[] = [
   [
     '',
     7.5,
-    `Files sit in a ${term('bucket', 'bucket')}, each under a unique key. The slashes look like folders, but the key is only a name.`,
+    `Files sit in a ${term('bucket', 'bucket')}, which is like one big drawer. Each has a unique key, its name. The slashes look like folders, but are only part of the name.`,
     (s) =>
       J(
         node(180, 164, '', { c: 'card', w: 290, h: 216 }),
@@ -66,7 +66,7 @@ const SCENES: Scene[] = [
   [
     'Why it rarely loses data',
     9,
-    `A file is cut into pieces, plus some extra ones, on different machines. This is ${term('erasure', 'erasure coding')}.`,
+    `Disks die. So a file is cut into pieces, plus some extra ones, on different machines. Any few can be lost. This is ${term('erasure', 'erasure coding')}.`,
     (s) => {
       const lost = s > 3.6,
         ok = s > 5.6;
@@ -89,7 +89,7 @@ const SCENES: Scene[] = [
   [
     'Getting files in and out',
     9.5,
-    `Do not send big files through your server. Ask it for a ${term('presigned', 'presigned URL')}, then upload straight to storage.`,
+    `Do not send big files through your server. It only gives the phone a short-lived link, a ${term('presigned', 'presigned URL')}. The phone uploads straight to storage.`,
     (s) =>
       J(
         three(s),
@@ -103,7 +103,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `For a large video, use a ${term('multipart', 'multipart upload')}. Send parts side by side, and retry only the part that failed.`,
+    `A large video fails at 90%, and you start again? No. Send it in parts, side by side, and repeat only the part that failed. This is a ${term('multipart', 'multipart upload')}.`,
     (s) =>
       J(
         txt(180, 44, 'video.mp4', 18),

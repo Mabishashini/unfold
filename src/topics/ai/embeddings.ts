@@ -100,7 +100,7 @@ const SCENES: Scene[] = [
   [
     'How close is close?',
     11.5,
-    `Draw each list as an arrow and compare directions. ${term('embeddings-cosine', 'Cosine similarity')} is 1 for the same direction and 0 at a right angle.`,
+    `How do we measure “close”? Draw each list as an arrow and compare directions. ${term('embeddings-cosine', 'Cosine similarity')} is 1 for the same direction and 0 at a right angle.`,
     (s) => {
       const deg = s < 5 ? mix(25, 90, grow(s, 1.4, 4.4)) : mix(90, 12, grow(s, 5.4, 8));
       const k = grow(s, 0.2, 1.1);

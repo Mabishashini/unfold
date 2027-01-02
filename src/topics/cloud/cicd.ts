@@ -134,7 +134,7 @@ const SCENES: Scene[] = [
   [
     'The last step',
     10.5,
-    `${term('cicd-cd', 'CD')} has two meanings. Continuous delivery: always ready, a person says go. Continuous deployment: every passing commit goes live by itself.`,
+    `Who says go? Continuous delivery: always ready, and a person decides. Continuous deployment: every commit that passes goes live by itself. Both are called ${term('cicd-cd', 'CD')}.`,
     (s) => {
       const lane = (y: number, title: string, wait: boolean) =>
         J(

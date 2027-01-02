@@ -23,7 +23,7 @@ const SCENES: Scene[] = [
   [
     'When one server is not enough',
     9,
-    'Your app runs on one server, which can finish 500 requests a second. Then the app gets popular and 800 arrive. The extra ones wait, and then fail.',
+    'Say one server can finish 500 requests a second. The app gets popular, and 800 come. The extra ones wait, and then fail.',
     (s) => {
       const n = Math.round(mix(20, 80, grow(s, 0.6, 4))) * 10;
       const waiting = Math.floor(clamp((s - 2.6) / 5) * 54);
@@ -43,7 +43,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `It gets slow long before it is full. Requests come in bursts, so a ${term('scaling-wait', 'busy server')} always has a queue. Many teams aim for 60 to 70% busy.`,
+    `It gets slow long before it is full. Requests come in groups, so a ${term('scaling-wait', 'busy server')} always has a line. Many teams aim for 60 to 70% busy.`,
     (s) => {
       const k = grow(s, 0.5, 7);
       const at = (u: number): [number, number] => [44 + (u / 0.96) * 280, 284 - (answer(u) / 260) * 230];
@@ -64,7 +64,7 @@ const SCENES: Scene[] = [
   [
     'Two ways to grow',
     7,
-    `Way one: a bigger machine, with more CPU and memory. This is ${term('vert', 'vertical scaling')}, and for many apps it is enough.`,
+    `Simplest way: a bigger machine, with more CPU and memory. This is ${term('vert', 'vertical scaling')}, and for many apps it is enough.`,
     (s) => {
       const k = ease(seg(s, 0.8, 2.4));
       return (
@@ -93,7 +93,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `Way two: more machines that share the work, called ${term('horiz', 'horizontal scaling')}. A ${term('lb', 'load balancer')} in front gives each request to one of them.`,
+    `So way two: more machines that share the work. This is ${term('horiz', 'horizontal scaling')}. A ${term('lb', 'load balancer')} in front gives each request to one of them.`,
     (s) => {
       const k = ease(seg(s, 0.5, 1.4)),
         q = ease(seg(s, 1.3, 2.2)),
@@ -178,7 +178,7 @@ const SCENES: Scene[] = [
   [
     '',
     7.5,
-    `So keep logins in a shared store, such as Redis. Now servers are ${term('stateless', 'stateless')}, and any of them can answer anyone.`,
+    `So keep logins in a shared store, such as Redis. Now the servers remember nothing. They are ${term('stateless', 'stateless')}, and any of them can answer anyone.`,
     (s) => {
       const y = 176;
       return (
@@ -225,7 +225,7 @@ const SCENES: Scene[] = [
   [
     'The next limit',
     11,
-    'Each server sends 500 queries a second, and the database can finish 1,500. So a fourth server adds nothing. Now look at caching, copies and sharding.',
+    'Say each server sends 500 queries a second, and the database can finish 1,500. So a fourth server adds nothing. Now look at caching, copies and sharding.',
     (s) => {
       const n = Math.min(4, 1 + Math.floor(Math.max(0, s - 0.4) / 1.8));
       const xs = [54, 138, 222, 306];

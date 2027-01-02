@@ -182,7 +182,7 @@ const SCENES: Scene[] = [
   [
     'Two words people mix up',
     10,
-    `${term('process-thread-concurrency', 'Concurrency')}: several jobs are in progress, perhaps taking turns. Parallelism: several jobs run at the very same moment. That needs more than one core.`,
+    `${term('process-thread-concurrency', 'Concurrency')}: several jobs are in progress, perhaps taking turns, like one cook with three pots. Parallelism: three cooks at the same moment. That needs more than one core.`,
     (s) => {
       const k1 = clamp((s - 0.4) / 3.6);
       const k2 = clamp((s - 5) / 1.8);

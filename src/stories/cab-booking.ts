@@ -111,7 +111,7 @@ const SCENES: Scene[] = [
   [
     'The numbers',
     9.5,
-    'Rides are few. Locations are not. A million drivers, each reporting every 4 seconds, is 250,000 writes a second.',
+    'Rides are few. Locations are many. Say a million drivers each send theirs every 4 seconds. That is 250,000 writes a second.',
     (s) =>
       sums(s, [
         ['Rides a day', '10 million'],
@@ -123,7 +123,7 @@ const SCENES: Scene[] = [
   [
     'Where is everyone?',
     9,
-    `Only the newest location matters, so keep it in memory. A short ${term('ttl', 'time to live')} removes drivers who went offline.`,
+    `Nobody needs old locations, only the newest. So keep it in memory, not on disk. A ${term('ttl', 'time limit')} removes drivers who went offline.`,
     (s) => {
       const n = Math.floor(s / 1.5);
       return J(
@@ -152,7 +152,7 @@ const SCENES: Scene[] = [
   [
     'Finding who is near',
     8,
-    'The simple way is to measure the distance to every driver. A million sums for each tap is far too slow.',
+    'Simplest idea: measure the distance to every driver. But that is a million sums for each tap. Far too slow.',
     (s) => {
       const r = px(RIDER);
       return J(
@@ -197,7 +197,7 @@ const SCENES: Scene[] = [
   [
     'Who is best?',
     9,
-    `Near on the map is not near on the road. Sort by ${term('eta', 'time to arrive')}, not by distance.`,
+    `Near on the map is not always near on the road. There may be a river in between. So compare ${term('eta', 'time to arrive')}, not distance.`,
     (s) =>
       J(
         bar(168, 30, 26, 190, 'sky'),
@@ -265,7 +265,7 @@ const SCENES: Scene[] = [
   [
     'Never twice',
     10,
-    `Two riders get matched to driver C at the same moment. A ${term('condupdate', 'conditional update')} lets only the first one win.`,
+    `Two riders get driver C at the same moment. So we say: take C only if C is still free. This ${term('condupdate', 'conditional update')} lets only the first one win.`,
     (s) =>
       J(
         node(92, 48, 'Ride 7', { c: 'mint', w: 120 }),
@@ -302,7 +302,7 @@ const SCENES: Scene[] = [
   [
     'One ride, step by step',
     9,
-    `A ride is a ${term('fsm', 'state machine')}. It moves only along these arrows, so a late tap cannot cancel a finished ride.`,
+    `A ride has steps, and may only move along these arrows. This is a ${term('fsm', 'state machine')}. So a late tap cannot cancel a finished ride.`,
     (s) =>
       J(
         ['Asked', 'Accepted', 'Riding', 'Finished'].map((t, i) => {
@@ -341,7 +341,7 @@ const SCENES: Scene[] = [
   [
     'Paying once',
     9,
-    `Payment goes through a ${term('mq', 'queue')}. The ride id is the ${term('idem', 'idempotency key')}, so a retry cannot charge twice.`,
+    `Payment goes into a ${term('mq', 'queue')} and runs later. If it is sent twice, the ride id shows it is the same one. That id is the ${term('idem', 'idempotency key')}.`,
     (s) =>
       J(
         node(58, 90, 'Rides', { c: 'peach', w: 88, h: 50 }),

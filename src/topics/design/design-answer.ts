@@ -167,7 +167,7 @@ const SCENES: Scene[] = [
   [
     'Requests and data',
     12,
-    `Write down the few requests, then what each one must save. This is a promise between the parts, and the rest of the design must keep it.`,
+    'Write down the few requests your system gets, and what each must save. This is a promise, an API. The rest of the design must keep it.',
     (s) => {
       const rows: [string, string][] = [
         ['id', 'k7Qx2mPa9T'],
@@ -207,7 +207,7 @@ const SCENES: Scene[] = [
   [
     'Go deep: guessing',
     12.5,
-    `Now offer the hard parts, and let the interviewer choose. First: links must not be guessable. With 1, 2, 3, anyone can read the next person’s text.`,
+    'Now choose a hard part to go deep. First: nobody should guess a link. With 1, 2, 3, anyone can read the next person’s text. So use long random codes.',
     (s) => {
       const good = s > 5.6;
       const step = Math.min(2, Math.floor(Math.max(0, s - 0.6) / 1.3));
@@ -242,7 +242,7 @@ const SCENES: Scene[] = [
   [
     'Go deep: one famous text',
     12,
-    `A star shares one link: 50,000 reads a second. Now a cache has a reason. Add a box when a number asks for it, and say which number.`,
+    'Say a star shares one link: 50,000 reads a second. Now a cache has a reason. Add a box only when a number asks for it, and say that number.',
     (s) => {
       const cache = s > 4.4;
       const bad = s > 2.2 && s < 5;
@@ -274,7 +274,7 @@ const SCENES: Scene[] = [
   [
     'Say both sides',
     12.5,
-    `How do texts expire? A nightly job alone is late. So check the date on each read, and let the job free space. Say what each choice ${term('design-answer-trade', 'costs')}.`,
+    `How do texts expire? If a job deletes them only at night, some live too long. So also check the date on each read. Say what each choice ${term('design-answer-trade', 'costs')}.`,
     (s) => {
       const x = (h: number) => 40 + h * 23.3;
       const now = clamp((s - 0.5) / 7.5) * 12;

@@ -163,7 +163,7 @@ const SCENES: Scene[] = [
   [
     'Cut the map in half',
     12.5,
-    `Make a place one value. Cut the world in half: left is 0, right is 1. Cut that part: bottom 0, top 1. Repeat. This is a ${term('geo-hash', 'geohash')}.`,
+    `Two numbers are hard to search. Can a place be one value? Cut the world in half: left 0, right 1. Cut again: bottom 0, top 1. Repeat. This is a ${term('geo-hash', 'geohash')}.`,
     (s) => {
       const n = Math.max(0, Math.min(5, Math.floor((s - 0.2) / 1.5)));
       const world = [20, 34, 320, 160];
@@ -375,7 +375,7 @@ const SCENES: Scene[] = [
   [
     'Split only where it is full',
     10.5,
-    `A ${term('geo-quad', 'quadtree')} has a rule: if a square holds too many shops, cut it into four. Here the limit is 4. Real ones may use 100.`,
+    `So use small boxes only where it is crowded. A ${term('geo-quad', 'quadtree')} has one rule: too many shops in a square? Cut it into four. Here the limit is 4, in real ones 100.`,
     (s) => {
       const level = Math.floor((s - 1.6) / 1.5);
       const k = grow(s - 1.6 - level * 1.5, 0, 0.7);
@@ -469,7 +469,7 @@ const SCENES: Scene[] = [
   [
     'Areas, not points',
     13,
-    `Which delivery zone is Asha in? A zone is a shape, so one geohash cannot name it. An ${term('geo-rtree', 'R-tree')} groups shapes into rectangles and skips whole groups.`,
+    `A delivery zone is a shape, not a point, so one geohash cannot name it. An ${term('geo-rtree', 'R-tree')} puts shapes into rectangles, and skips whole groups that are far away.`,
     (s) => {
       const box = ([x, y, w, h]: number[], a: number, line: string, o = 1) =>
         s > a &&

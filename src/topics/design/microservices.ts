@@ -80,7 +80,7 @@ const SCENES: Scene[] = [
   [
     'Split it',
     11,
-    `So cut it into ${term('microservices-def', 'microservices')}. Each has its own code, its own data and its own releases. A busy one can grow alone.`,
+    `So cut the program into small ones, ${term('microservices-def', 'microservices')}. Each has its own code, data and releases. Now a team can release alone, and a busy part can grow alone.`,
     (s) => {
       const k = grow(s, 0.5, 2);
       return J(
@@ -141,7 +141,7 @@ const SCENES: Scene[] = [
   [
     'Not every call must wait',
     12,
-    `The buyer does not need the email now. So Orders writes an ${term('microservices-event', 'event')} to a log such as Kafka. Email is down, and nothing is lost: it catches up later.`,
+    `Must the buyer wait for the email? No. So Orders writes an ${term('microservices-event', 'event')} to a log such as Kafka. If Email is down, nothing is lost: it catches up later.`,
     (s) => {
       const writes = [0.5, 2.2, 3.9];
       const up = s > 6.4;
@@ -206,7 +206,7 @@ const SCENES: Scene[] = [
   [
     'Where to cut',
     12,
-    'Do not cut by layer. Then one small change, such as a gift note on orders, needs three services. Cut by business area, and it needs one.',
+    'Where do you cut? Not by layer, or one small change, such as a gift note, needs three services. Cut by business area, and it needs one.',
     (s) => {
       const cols = ['Cart', 'Orders', 'Payments'];
       const rows = ['screens', 'rules', 'data'];

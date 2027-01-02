@@ -132,7 +132,7 @@ const SCENES: Scene[] = [
   [
     'One simple rule',
     12,
-    `A ${term('heaps-heap', 'min heap')} is a tree with one rule: a parent is never bigger than its children. So the smallest is always on top.`,
+    `We need only the smallest, not full order. A ${term('heaps-heap', 'min heap')} is a tree with one rule: a parent is never bigger than its children. So the smallest is on top.`,
     (s) => {
       const p = (i: number): Point => [AT[i][0], AT[i][1] + 30 + (i > 2 ? 30 : i > 0 ? 15 : 0)];
       const pair = Math.floor((s - 3) / 1.05) + 1;

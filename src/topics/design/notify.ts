@@ -141,7 +141,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    'Each SMS costs money. If one is ₹0.15, sending just 1% by SMS costs ₹4.5 lakh a day. So push comes first.',
+    'Each SMS costs money. Say one is ₹0.15. Sending just 1% by SMS then costs ₹4.5 lakh a day. So push comes first.',
     (s) =>
       sums(s, [
         ['Push, 90%', '270 million'],
@@ -270,7 +270,7 @@ const SCENES: Scene[] = [
   [
     'The login code',
     11.5,
-    'An offer for 50 million people fills the queue. If we send 20,000 a second, a login code behind it waits 42 minutes. So separate them.',
+    'An offer for 50 million people fills the queue. Say we send 20,000 a second. A login code behind it waits 42 minutes! So keep urgent messages separate.',
     (s) => {
       const two = s > 6;
       const k = clamp((s - 0.8) / 4);

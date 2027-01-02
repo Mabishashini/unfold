@@ -42,7 +42,7 @@ const SCENES: Scene[] = [
   [
     'Pages',
     9.5,
-    `Each program sees its own private addresses, cut into ${term('virtual-memory-page', 'pages')}, usually of 4 KB. Each page can sit anywhere in the real RAM.`,
+    `Because neither sees the real address. Each program sees its own private addresses, cut into ${term('virtual-memory-page', 'pages')}, usually of 4 KB. Each page can sit anywhere in the real RAM.`,
     (s) => {
       const link = (x: number, i: number, f: number, a: number, side: number) => {
         const k = grow(s, a, a + 0.7);
@@ -137,7 +137,7 @@ const SCENES: Scene[] = [
   [
     'Remember the answer',
     12,
-    `With a four-level tree, one read could need five trips to memory. So the processor keeps recent answers in a tiny cache, the ${term('virtual-memory-tlb', 'TLB')}.`,
+    `With a four-level tree, one read could need five trips to memory. Too slow. So the processor keeps recent answers in a tiny cache, the ${term('virtual-memory-tlb', 'TLB')}.`,
     (s) => {
       const first = 0.6;
       const again = 8.3;

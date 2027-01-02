@@ -91,7 +91,7 @@ const SCENES: Scene[] = [
   [
     'Small and fast, big and slow',
     8,
-    `Fast memory is small and costly, so computers stack several kinds. The ${term('memory-disk-cache', 'caches')} keep copies of recent data close to the processor.`,
+    `Why not make all memory fast? It is costly and small. So computers stack several kinds. The ${term('memory-disk-cache', 'caches')} keep copies of recent data close to the processor.`,
     (s) =>
       J(
         LEVELS.map(([name, size, c], i) => {
@@ -154,7 +154,7 @@ const SCENES: Scene[] = [
   [
     'Same work, different order',
     11.5,
-    `Along the rows, each block is fully used. Down the columns of a big table, it is pushed out before its neighbours are read. Good ${term('memory-disk-locality', 'locality')} is fast.`,
+    `Along the rows, each block is fully used. Down the columns of a big table, it is thrown out before its neighbours are read. Using what is near is called ${term('memory-disk-locality', 'locality')}.`,
     (s) => {
       const fast = Math.min(64, Math.floor(Math.max(0, s - 0.5) * 18));
       const slow = Math.min(64, Math.floor(Math.max(0, s - 0.5) * 7.5));
@@ -177,7 +177,7 @@ const SCENES: Scene[] = [
   [
     'Hit or miss',
     11.5,
-    `A ${term('memory-disk-hit', 'hit')} costs 1 ns, a miss about 100. So 95 hits in 100 sounds close to 99, but the total wait is three times longer.`,
+    `A ${term('memory-disk-hit', 'hit')} costs 1 ns, a miss about 100. 95 hits in 100 sounds close to 99. But the total wait is three times longer.`,
     (s) => {
       const t = Math.max(0, s - 0.5) * 75;
       return J(

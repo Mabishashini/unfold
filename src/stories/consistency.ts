@@ -50,13 +50,13 @@ const SCENES: Scene[] = [
   [
     '',
     7.5,
-    `Then the link between them breaks. Both are still running, but they cannot talk. That is a ${term('partitionnet', 'network partition')}.`,
+    `Then the link between them breaks. Both still run, but they cannot talk to each other. This is a ${term('partitionnet', 'network partition')}.`,
     (s) => J(two(s, { cut: s > 1 }), s > 2.4 && tag(s, 2.4, 180, 310, 'Now what?', 18)),
   ],
   [
     'The choice',
     9,
-    `Choice one: stay correct. Mumbai cannot be sure, so it refuses to answer. This is choosing ${term('cons', 'consistency')}.`,
+    `Ravi asks Mumbai: how much is left? Choice one: say “I am not sure, try later”. Never wrong, but no answer. This is ${term('cons', 'consistency')}.`,
     (s) =>
       J(
         two(s, { a: s > 1.4 ? '₹40' : '₹60', cut: true }),
@@ -69,7 +69,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `Choice two: always answer. Mumbai replies with what it has, which may be old. This is choosing ${term('avail', 'availability')}.`,
+    `Choice two: always answer. Mumbai says what it last knew, which may be old. This is ${term('avail', 'availability')}.`,
     (s) =>
       J(
         two(s, { a: s > 1.4 ? '₹40' : '₹60', cut: true }),
@@ -82,7 +82,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `That is the ${term('captheorem', 'CAP theorem')}. When the network splits, pick one: consistency or availability. You cannot have both.`,
+    `That is the ${term('captheorem', 'CAP theorem')}. When the link is broken, you get one: always right, or always an answer. You cannot have both.`,
     (s) =>
       J(
         node(180, 60, 'The network splits', { c: 'peach', w: 200 }),
@@ -112,7 +112,7 @@ const SCENES: Scene[] = [
   [
     'It is a scale',
     8.5,
-    `${term('strong', 'Strong consistency')}: after a write, everyone sees the new value. Simple to think about, but each write must wait.`,
+    `${term('strong', 'Strong consistency')}: after a write, everyone sees the new value. Easy to think about, but each write must wait for the copies.`,
     (s) =>
       J(
         two(s, { a: s > 1.4 ? '₹40' : '₹60', b: s > 2.8 ? '₹40' : '₹60' }),
@@ -147,7 +147,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `${term('eventual', 'Eventual consistency')}: copies may differ for a moment, then they all agree. Fast, and good enough for a lot.`,
+    `${term('eventual', 'Eventual consistency')}: for a moment, copies may differ. Then they all agree. Fast, and fine for likes and views.`,
     (s) =>
       J(
         two(s, { a: s > 1.4 ? '101' : '100', b: s > 5.4 ? '101' : '100' }),
@@ -170,7 +170,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `A middle way, ${term('causal', 'causal')}: things that depend on each other stay in order. No reply appears before its question.`,
+    `There is a middle way: ${term('causal', 'causal')}. Things that belong together stay in order. So nobody sees a reply before its question.`,
     (s) =>
       J(
         txt(96, 50, 'Without it', 17, ALERT),
@@ -185,7 +185,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Even when the network is fine, there is a cost: waiting for every copy is slower. That is the idea behind ${term('pacelc', 'PACELC')}.`,
+    `Even with a good link there is a price: waiting for every copy is slower. ${term('pacelc', 'PACELC')} is the name for both choices together.`,
     (s) =>
       J(
         [

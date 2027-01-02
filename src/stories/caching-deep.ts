@@ -2,7 +2,7 @@ import { term } from '../content/terms';
 import { A, B, C, U1, U2, U3, app, big, card, go, mix, pill, rain, recap, srv, tag, txt, type Point, type Scene, type Story } from '../draw';
 import { box, db } from './caching';
 import { ALERT, bar, fade, grow, J, left, node, range, wire } from './kit';
-import { cell, during } from './shapes';
+import { cell, during, move } from './shapes';
 
 /** Lines from the app to the cache and to the database, and the one between those two. */
 const paths = (toCache: boolean, toDb: boolean, between: boolean) =>
@@ -71,9 +71,29 @@ const two = (s: number, a: string, b: string, price: string, value: string, hot:
 
 const SCENES: Scene[] = [
   [
-    'Who leaves?',
+    'The cache is full',
+    7,
+    'A cache is small, and this one is full. Now a new item comes. One of the old ones must leave. But which one?',
+    (s) =>
+      J(
+        txt(180, 44, 'Cache, room for 4', 17),
+        bar(30, 62, 300, 116, 'lav'),
+        ['tea', 'pen', 'cup', 'bag'].map((t, i) => node(72 + i * 72, 120, t, { c: 'card', w: 62, h: 62, z: 17 })),
+        node(180, s < 1 ? 290 : move(s, 1, 2, [180, 290], [180, 222])[1], 'new: shoes', { c: 'hot', w: 130, h: 46, z: 17 }),
+        s > 2.6 &&
+          [0, 1, 2, 3].map(
+            (i) =>
+              Math.floor((s - 2.6) / 0.55) % 4 === i &&
+              s < 6 &&
+              `<rect x="${38 + i * 72}" y="86" width="68" height="68" rx="18" fill="none" stroke="#d9578f" stroke-width="3.5"/>`,
+          ),
+        fade(s, 3, 180, 330, 'Who leaves?', 21, ALERT),
+      ),
+  ],
+  [
+    'Oldest use leaves',
     11.5,
-    'How LRU is built: a hash map finds the entry, and a linked list keeps the order. A used entry moves to the front. The last one leaves.',
+    'LRU throws out the entry nobody used for longest. A hash map finds an entry, and a list keeps the order. Used entries move to the front.',
     (s) => {
       const keys = ['u1', 'u2', 'u3', 'u4', 'u5'];
       const mapX = (k: string) => 54 + (k === 'u5' ? 3 : keys.indexOf(k)) * 84;
@@ -103,7 +123,7 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    'LRU has a weak spot. A nightly report reads every row once, and each row pushes out a favourite. In the morning, every read misses.',
+    'LRU has a weak spot. A nightly report reads every row once. Each row pushes out something popular. In the morning, every read misses.',
     (s) => {
       const fav = ['home', 'login', 'cart', 'offers'];
       const x = (i: number) => 54 + i * 84;
@@ -131,7 +151,7 @@ const SCENES: Scene[] = [
   [
     '',
     12.5,
-    `${term('caching-deep-lfu', 'LFU')} drops the entry with the fewest uses, so one-time reads go first. But last month’s star stays forever, unless its count fades with time.`,
+    `So count the uses. ${term('caching-deep-lfu', 'LFU')} drops the entry with the fewest. But last month’s star has a high count and stays forever, unless counts shrink with time.`,
     (s) => {
       const halvings = Math.max(0, Math.min(5, Math.floor((s - 5.6) / 0.8)));
       const star = Math.floor(900 / 2 ** halvings);
@@ -178,7 +198,7 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    'An exact order costs memory. So Redis looks at a few random keys, 5 by default, and drops the one unused for longest. That is close to LRU.',
+    'Keeping an exact order costs memory. So Redis picks a few random keys, 5 by default, and drops the one unused for longest. Good enough, and cheap.',
     (s) => {
       const turn = s < 5.6 ? 0 : 1;
       const t = s - turn * 5.1;
@@ -201,7 +221,7 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    `${term('caching-deep-slru', 'Segmented LRU')} fixes the nightly report. New entries wait in a trial area, and only a second use moves them to safety.`,
+    `How to survive the nightly report? ${term('caching-deep-slru', 'Segmented LRU')} puts new entries in a trial area. Only a second use moves them to the safe area.`,
     (s) => {
       const k = grow(s, 2.6, 3.6);
       const rows = range(4);
@@ -235,7 +255,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `W-TinyLFU guards the door. A newcomer gets in only if it is asked for more often than the one it would replace. ${term('caching-deep-caffeine', 'Caffeine')} uses it.`,
+    `Better still: guard the door. In W-TinyLFU, a new entry gets in only if it is asked for more often than the one it would replace. ${term('caching-deep-caffeine', 'Caffeine')} works this way.`,
     (s) => {
       const k = grow(s, 0.3, 1);
       const b = grow(s, 4, 5);
@@ -262,7 +282,7 @@ const SCENES: Scene[] = [
   [
     '',
     11.5,
-    `A Redis trap: by default it evicts nothing. At its memory limit, new writes fail. For a cache, set a limit and a ${term('caching-deep-policy', 'policy')} such as allkeys-lru.`,
+    `A trap: by default, Redis throws nothing out. When its memory limit is reached, new writes fail. So set a limit and a ${term('caching-deep-policy', 'policy')}, such as allkeys-lru.`,
     (s) => {
       const fixed = s > 5.6;
       const n = grow(s, 8, 8.8);
@@ -293,7 +313,7 @@ const SCENES: Scene[] = [
   [
     'Ways to read and write',
     7,
-    'With cache-aside, your code reads the database on a miss. With read-through, the cache does that, and the app only ever asks the cache.',
+    'On a miss, who reads the database? With cache-aside, your code does. With read-through, the cache does it for you.',
     (s) =>
       paths(true, false, true) +
       app(s) +
@@ -307,7 +327,7 @@ const SCENES: Scene[] = [
   [
     '',
     7,
-    'Write-through saves to the cache and the database before saying done. Reads stay fresh, but every write waits for two stores.',
+    'And when you save? Write-through saves to both, cache and database, and then says done. Reads stay fresh, but every write waits for two.',
     (s) =>
       paths(true, false, true) +
       app(s) +
@@ -320,7 +340,7 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    'Write-back says done at once and saves later. Three quick changes become one database write. But if the cache dies first, the last change is gone.',
+    'Write-back says done at once and saves later. Three quick changes become one database write. But if the cache dies first, the last change is lost.',
     (s) => {
       const n = s < 1.2 ? 100 : s < 2.4 ? 101 : s < 3.6 ? 102 : s < 7.4 ? 103 : 104;
       const dead = s > 8.6;
@@ -341,7 +361,7 @@ const SCENES: Scene[] = [
   [
     '',
     9.5,
-    'Write-around saves only to the database. The cache is not filled with data nobody may read back. The price: the first read is always a miss.',
+    'Write-around saves only to the database. Nothing enters the cache until someone reads it. The price: the first read is always a miss.',
     (s) =>
       J(
         paths(true, true, false),
@@ -376,7 +396,7 @@ const SCENES: Scene[] = [
   [
     'Races',
     12,
-    'Why delete the copy instead of updating it? Two servers can reach the cache in a different order than the database. A deleted copy cannot be wrong.',
+    'After a change, why delete the copy and not update it? Two servers can reach the cache in the wrong order. A deleted copy is never wrong.',
     (s) =>
       J(
         two(s, 'Server 1', 'Server 2', s < 4.6 ? '₹499' : s < 7.2 ? '₹649' : '₹599', s < 1.4 ? '₹499' : s < 3 ? '₹599' : '₹649', s > 7.2),
@@ -392,7 +412,7 @@ const SCENES: Scene[] = [
   [
     '',
     13,
-    `One rare gap is left. A slow reader holds ₹499 while the price changes. Then it saves the old price. A TTL limits this, and a ${term('caching-deep-lease', 'lease')} prevents it.`,
+    `One rare gap is left. A slow reader holds ₹499 while the price changes, then saves the old price. A TTL limits how long that lasts. A ${term('caching-deep-lease', 'lease')} prevents it.`,
     (s) =>
       J(
         two(s, s > 1.5 && s < 9 ? 'Reader: ₹499' : 'Reader', 'Writer', s < 9 ? '' : '₹499', s < 4.4 ? '₹499' : '₹599', s > 9),
@@ -408,7 +428,7 @@ const SCENES: Scene[] = [
   [
     'Famous problems',
     8.5,
-    `Penetration: someone asks for ids that do not exist, so each request misses. Keep “not found” for a short time, or use a ${term('caching-deep-bloom', 'Bloom filter')}.`,
+    `Someone asks for ids that do not exist, so every request misses. This is penetration. Save “not found” for a short time, or use a ${term('caching-deep-bloom', 'Bloom filter')}.`,
     (s) => {
       const f = s > 5;
       return (
@@ -424,7 +444,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `Avalanche: many copies expire together and the database is flooded. ${term('jitter', 'Jitter')}: add a random part to each timer.`,
+    `Many copies expire at the same second, and all go to the database. This is an avalanche. ${term('jitter', 'Jitter')} helps: add a little random time to each timer.`,
     (s) => {
       const e = s < 1.6 ? 1 - s / 1.6 : 0,
         f = s > 5.4,
@@ -450,7 +470,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    'Hot key: one celebrity profile overloads one cache machine. More machines do not help, until you copy that key to several.',
+    'One star’s profile is a hot key. It fills one cache machine, and adding machines does not help. So copy that one key to several.',
     (s) => {
       const f = s > 4.6,
         X = [66, 180, 294];

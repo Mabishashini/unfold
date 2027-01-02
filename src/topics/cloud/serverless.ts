@@ -35,7 +35,7 @@ const SCENES: Scene[] = [
   [
     'Only when called',
     11.5,
-    `You upload a ${term('serverless-fn', 'function')}. An event, such as a new photo, runs it. There are still servers, but the cloud company looks after them.`,
+    `So why keep it running? You upload a ${term('serverless-fn', 'function')}. An event, such as a new photo, runs it. There are still servers, but the cloud company looks after them.`,
     (s) => {
       const c = s % 5.4;
       const on = c > 1.6 && c < 4.2;

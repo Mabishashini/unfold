@@ -91,7 +91,7 @@ const SCENES: Scene[] = [
   [
     'The numbers',
     9.5,
-    'Say 100 million new links a month. That is only 40 a second. But each is opened about 100 times.',
+    'Say people make 100 million links a month. That is only 40 a second. But say each is opened about 100 times: 4,000 reads a second.',
     (s) =>
       sums(s, [
         ['New links each month', '100 million'],
@@ -164,7 +164,7 @@ const SCENES: Scene[] = [
   [
     'Making the code',
     9,
-    `How long should it be? Use letters and digits, which is ${term('base62', 'base 62')}. Seven of them give 3.5 trillion codes.`,
+    `How long should a code be? With small letters, big letters and digits, there are 62 signs: ${term('base62', 'base 62')}. Seven of them give 3.5 trillion codes.`,
     (s) =>
       J(
         [...'k7Qp2xB'].map((c, i) => node(36 + i * 48, 76, c, { c: 'mint', w: 42, h: 54, z: 22, o: show(s, 0.3 + i * 0.25) })),
@@ -223,7 +223,7 @@ const SCENES: Scene[] = [
   [
     '',
     12.5,
-    `Asking one counter for every link makes it a bottleneck and a ${term('spof', 'single point of failure')}. So each server takes a ${term('idblock', 'block of numbers')}.`,
+    `But every link asks the same counter. It gets too busy, and if it dies, all stops: a ${term('spof', 'single point of failure')}. So each server takes a ${term('idblock', 'block of numbers')}.`,
     (s) => {
       const blocks = s > 4.6;
       const t = s - 4.6;
@@ -275,7 +275,7 @@ const SCENES: Scene[] = [
   [
     'Where links live',
     9,
-    `We only ever ask one thing: this code, which link? A ${term('kv', 'key-value store')} fits, ${term('sharding', 'sharded')} by the code.`,
+    `We only ever ask one thing: this code, which link? That is what a ${term('kv', 'key-value store')} is for. Too many links? ${term('sharding', 'Shard')} by the code.`,
     (s) =>
       J(
         node(180, 46, 'k7Qp2xB', { c: 'mint', w: 150, z: 18 }),

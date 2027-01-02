@@ -51,7 +51,7 @@ const SCENES: Scene[] = [
   [
     'Nobody has the full list',
     8.5,
-    'Asha types shop.example.com. No single computer knows every name. So names form a tree, and each part has its own keeper.',
+    'Asha types shop.example.com. Computers need a number, so someone must look it up. But no single computer knows every name. So names form a tree, with a keeper for each part.',
     (s) => {
       const pts: [string, number, number, string, number][] = [
         ['root', 180, 52, 'lav', 0.4],

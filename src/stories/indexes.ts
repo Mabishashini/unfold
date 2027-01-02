@@ -40,7 +40,7 @@ const SCENES: Scene[] = [
   [
     'Why queries get slow',
     7.5,
-    `You look for one user by email. With no index, the database reads row after row: a ${term('scan', 'full table scan')}. With 10 million rows, that takes seconds.`,
+    `Find one user by email. The simplest way: look at every row. This is a ${term('scan', 'full table scan')}. With 10 million rows, it takes seconds.`,
     (s) => {
       const at = Math.min(6, Math.floor(Math.max(0, s - 0.8) / 0.6));
       return (
@@ -53,7 +53,7 @@ const SCENES: Scene[] = [
   [
     'How an index works',
     8,
-    `An ${term('index', 'index')} is a separate, sorted copy of one column. Each entry points to its row in the table.`,
+    `A book has an ${term('index', 'index')} at the back: sorted words with page numbers. A database index is the same: one column, sorted, and each entry points to its row.`,
     (s) => {
       const k = show(s, 0.4);
       return (
@@ -72,7 +72,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Most indexes are ${term('btree', 'B-trees')}. To find 42, start at the top and follow one branch at each level.`,
+    `How to search a sorted list fast? As a tree. Most indexes are ${term('btree', 'B-trees')}. To find 42, start at the top and follow one branch at each level.`,
     (s) => {
       const step = s < 1 ? 0 : s < 2.6 ? 1 : s < 4.2 ? 2 : 3;
       return (
@@ -86,7 +86,7 @@ const SCENES: Scene[] = [
   [
     '',
     11.5,
-    `Each step reads one ${term('indexes-page', 'page')}. Say a page holds 200 keys: every level reaches 200 times more rows. Four levels cover 1.6 billion.`,
+    `Each level means reading one ${term('indexes-page', 'page')}. Say a page holds 200 keys. Then each level reaches 200 times more rows, and four levels cover 1.6 billion.`,
     (s) =>
       J(
         txt(284, 32, 'Rows it can reach', 15),
@@ -135,7 +135,7 @@ const SCENES: Scene[] = [
   [
     'Choosing the right one',
     9.5,
-    `A ${term('composite', 'composite index')} sorts by several columns, in order. This one helps with city, or city and age, but rarely age alone.`,
+    `A ${term('composite', 'composite index')} sorts by several columns, in order. Like a phone book: city first, then age. It helps with city, or city and age, but rarely age alone.`,
     (s) => {
       const rows = [
         ['Chennai', '21'],
@@ -165,7 +165,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `Normally each match costs a second trip, from index to table. If the index also holds the column you ask for, that trip disappears: a ${term('covering', 'covering index')}.`,
+    `Each match normally needs a second trip, from index to table. If the index already holds what you ask for, that trip is not needed. This is a ${term('covering', 'covering index')}.`,
     (s) => {
       const two = s > 5.6;
       const t = two ? s - 5.4 : s;
@@ -221,7 +221,7 @@ const SCENES: Scene[] = [
   [
     '',
     12.5,
-    'If 90% of rows match, the index loses. It jumps to the table row by row, up to 360 times. Reading all 40 pages in order is cheaper.',
+    'Sometimes the index loses. If 90% of rows match, it jumps to the table up to 360 times. Reading all 40 pages in order is cheaper.',
     (s) => {
       const at = (i: number): Point => [45 + (i % 10) * 30, 96 + Math.floor(i / 10) * 38];
       const n = Math.max(0, Math.floor((s - 0.6) / 0.16));
@@ -264,7 +264,7 @@ const SCENES: Scene[] = [
   [
     '',
     11.5,
-    `Sometimes a write costs more. 44 belongs in a full page, so the page splits in two and the parent gets one more key. ${term('indexes-random', 'Random ids')} cause many splits.`,
+    `Some writes cost more. 44 belongs in a page that is full, so the page splits in two. ${term('indexes-random', 'Random ids')} land everywhere, and cause many splits.`,
     (s) => {
       const k = grow(s, 3, 4.4);
       const done = s > 4.4;
@@ -298,7 +298,7 @@ const SCENES: Scene[] = [
   [
     '',
     8,
-    `Do not guess. ${term('explain', 'EXPLAIN')} shows the plan the database chose. Look for the scan type and how many rows it reads, before and after.`,
+    `Do not guess. ${term('explain', 'EXPLAIN')} shows how the database will run your query. Look at two things: does it scan, and how many rows does it read?`,
     (s) => {
       const k = ease(seg(s, 3.2, 4.2));
       return (

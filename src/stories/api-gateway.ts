@@ -39,7 +39,7 @@ const SCENES: Scene[] = [
   [
     'Too many doors',
     9,
-    'Your app grew into many small services. Now the phone must know every address. If one moves, every old copy of the app breaks.',
+    'Your app is now many small programs, called services. The phone must know the address of each one. If one moves, old phone apps break.',
     (s) => {
       const moved = s > 4.6;
       const down = 62 * grow(s, 4.6, 5.4);
@@ -78,9 +78,9 @@ const SCENES: Scene[] = [
     'microservices',
   ],
   [
-    '',
+    'One front door',
     8,
-    `An ${term('gateway', 'API gateway')} is one front door. It looks at the path and sends each request to the right service, wherever that service lives now.`,
+    `So put one door in front: an ${term('gateway', 'API gateway')}. The phone knows only this address. The gateway looks at the path and sends the request on.`,
     (s) => {
       const p = ['/users', '/orders', '/pay'];
       const i = Math.min(2, Math.floor(s / 2.3));
@@ -95,7 +95,7 @@ const SCENES: Scene[] = [
   [
     'What it does',
     10,
-    `It checks who you are, once. A bad ${term('token', 'token')} stops here with a 401. A good one goes on, with the name attached for the services.`,
+    `Who are you? The gateway checks this once, for everyone. A bad ${term('token', 'token')} stops here with a 401. A good one goes on, with the name attached.`,
     (s) => {
       const a: Point = follow(
         s,
@@ -136,7 +136,7 @@ const SCENES: Scene[] = [
   [
     '',
     10.5,
-    'The gateway knows who you are, not what you may do. Asha is logged in, but order 42 is Ravi’s. The Orders service checks that, and says 403.',
+    'It knows who you are, not what you may do. Asha is logged in, but order 42 is Ravi’s. Only the Orders service knows that, so it says 403.',
     (s) => {
       const p = follow(
         s,
@@ -171,7 +171,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    'Three services each need TLS, login checks, limits and logs: 12 pieces to keep in step. The gateway does them once, so 4.',
+    'Three services each need TLS, login checks, limits and logs. That is 12 pieces to build. The gateway does them once: 4 pieces.',
     (s) => {
       const X = [66, 180, 294];
       const k = (i: number, j: number) => grow(s, 3 + j * 0.8 + i * 0.1, 3.8 + j * 0.8 + i * 0.1);
@@ -197,7 +197,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `It can ${term('aggregate', 'combine calls')}. Say each trip on mobile data takes 100 ms. Three in a row take 300. One trip, and three quick calls inside, takes 110.`,
+    `It can ${term('aggregate', 'combine calls')}. Say one trip on mobile data takes 100 ms. Three in a row take 300. One trip, with three quick calls inside, takes 110.`,
     (s) => {
       const lane = (y: number, a: number, ms: number, x: number, c: string, h = 40) => bar(30 + x, y, ms * grow(s, a, a + ms / 110), h, c);
       return J(
@@ -218,9 +218,9 @@ const SCENES: Scene[] = [
     },
   ],
   [
-    'Be careful',
+    'When one is slow',
     14,
-    `Payments turns slow, and its waiting calls fill every ${term('gateway-slot', 'connection')}. Now even Users gets none. So give each service its own share, and a timeout.`,
+    `Payments gets slow. Calls waiting for it fill every ${term('gateway-slot', 'connection')}, so even Users gets none. The fix: each service gets its own share, and a time limit.`,
     (s) => {
       const split = s > 6.8;
       const slotX = (i: number) => 80 + i * 40 + (split ? (Math.floor(i / 2) - 1) * 14 : 0);
@@ -268,7 +268,7 @@ const SCENES: Scene[] = [
   [
     '',
     8,
-    `Everything goes through it, so it is a ${term('spof', 'single point of failure')}. Run several copies behind a load balancer.`,
+    `Every request goes through the gateway. If it dies, all stops: a ${term('spof', 'single point of failure')}. So run several copies behind a load balancer.`,
     (s) =>
       J(
         node(180, 46, 'Load balancer', { c: 'mint', w: 150 }),
@@ -289,7 +289,7 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    'Keep business rules out. If discounts and refunds live in the gateway, three teams queue for one release. In the services, each team ships alone.',
+    'Do not put business rules here. If discounts live in the gateway, three teams must wait for one release. In the services, each team works alone.',
     (s) => {
       const T = ['Discounts', 'Tax rules', 'Refunds'];
       const own = s > 6.6;

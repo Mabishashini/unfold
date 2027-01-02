@@ -128,7 +128,7 @@ const SCENES: Scene[] = [
   [
     'Feel the slope',
     11,
-    `With many weights, nobody can try them all. So measure the slope where you stand, the gradient, and step downhill.`,
+    'Real models have many weights, and nobody can try them all. So feel the ground: measure the slope where you stand, the gradient, and step downhill.',
     (s) => {
       const w = mix(1, WALK[1], grow(s, 5.2, 7));
       const slope = (210 * 2 * (1 - 5)) / 25 / 28;

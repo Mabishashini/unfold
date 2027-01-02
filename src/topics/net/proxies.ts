@@ -29,9 +29,26 @@ const label = (x: number, y: number, t: string, c = 'card', w = 92) => node(x, y
 
 const SCENES: Scene[] = [
   [
+    'Fifty computers, one virus',
+    8,
+    'An office has 50 computers. One of them opens a bad website, and the virus spreads. Must we put the same rules on all 50, one by one?',
+    (s) =>
+      J(
+        node(180, 42, 'bad website', { c: s > 1 ? 'alarm' : 'peach', w: 140, h: 42, z: 17 }),
+        s > 0.8 && wire([180, 64], [180, 122], true),
+        range(50).map((i) => {
+          const x = 54 + (i % 10) * 28;
+          const y = 136 + Math.floor(i / 10) * 32;
+          const far = Math.hypot((i % 10) - 4.5, Math.floor(i / 10));
+          return bar(x - 11, y - 11, 22, 22, s > 1.6 + far * 0.55 ? 'alarm' : 'sky');
+        }),
+        fade(s, 5.2, 180, 322, '50 computers, 50 times the work', 18, ALERT),
+      ),
+  ],
+  [
     'Someone in the middle',
     11,
-    `A ${term('proxies-proxy', 'proxy')} is a server in the middle. It takes your request, asks the website itself, and passes the answer back.`,
+    `So send all traffic through one server in the middle, a ${term('proxies-proxy', 'proxy')}. It takes your request, asks the website itself, and passes the answer back.`,
     (s) => {
       const a = move(s, 0.5, 2, [84, 128], [129, 128]);
       const b = move(s, 2.6, 4, [231, 128], [255, 128]);

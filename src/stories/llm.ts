@@ -38,7 +38,7 @@ const SCENES: Scene[] = [
   [
     'One simple trick',
     9,
-    `A ${term('llmdef', 'large language model')} does one thing. It reads some text and works out what probably comes next.`,
+    `“The cat sat on the …” You can guess the next word. A ${term('llmdef', 'large language model')} does only this: read some text, and work out what probably comes next.`,
     (s) =>
       J(
         words(['The', 'sky', 'is'], 60, () => 'card').g,
@@ -95,7 +95,7 @@ const SCENES: Scene[] = [
   [
     'Pieces become numbers',
     9.5,
-    `Each token becomes a long list of numbers, an ${term('embedding', 'embedding')}. Similar meanings get similar numbers, so they sit close.`,
+    `A computer needs numbers. So each token becomes a long list of numbers, an ${term('embedding', 'embedding')}. Similar meanings get similar numbers, so they sit close.`,
     (s) =>
       J(
         bar(30, 30, 300, 240, 'card'),
@@ -118,7 +118,7 @@ const SCENES: Scene[] = [
   [
     'Who is “it”?',
     10,
-    `Words depend on each other. With ${term('attention', 'attention')}, each token looks back and decides which earlier ones matter.`,
+    `“It” means nothing alone. You must look back. With ${term('attention', 'attention')}, each token does that, and decides which earlier ones matter.`,
     (s) => {
       const a = words(
         ['The', 'cat', 'slept', 'on', 'the', 'bed'],
@@ -153,7 +153,7 @@ const SCENES: Scene[] = [
   [
     'Again and again',
     11.5,
-    `Attention, then a small ${term('feedforward', 'feed-forward')} step on each token alone: that is one layer. Dozens are stacked. This design is the ${term('transformer', 'transformer')}.`,
+    `Attention, then a small ${term('feedforward', 'step on each token')} alone: that is one layer. Dozens are stacked, and each understands a bit more. This is the ${term('transformer', 'transformer')}.`,
     (s) => {
       const xs = [52, 120, 188];
       const k = grow(s, 1.6, 2.6);
@@ -202,7 +202,7 @@ const SCENES: Scene[] = [
   [
     'How did it learn?',
     10,
-    `By practice. Hide the next word, let it guess, and adjust it a tiny bit when it is wrong. Repeat on a huge amount of text. This is ${term('training', 'training')}.`,
+    `By practice. Hide the next word and let it guess. Wrong? Change it a tiny bit. Repeat on a huge amount of text. This is ${term('training', 'training')}.`,
     (s) => {
       const t = s % 2.4,
         r = Math.min(3, Math.floor(s / 2.4)),

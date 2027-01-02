@@ -61,7 +61,7 @@ const SCENES: Scene[] = [
   [
     'Asking everyone first',
     9,
-    `In ${term('twopc', 'two-phase commit')}, a coordinator asks: can you all do it? Only if everyone says yes does it say go.`,
+    `Simplest idea: ask everyone first. Can you all do it? Only if all say yes, say go. This is ${term('twopc', 'two-phase commit')}, and the one who asks is the coordinator.`,
     (s) => {
       const st: St = s > 6 ? 'ok' : s > 1.6 ? 'lock' : '';
       return J(
@@ -89,7 +89,7 @@ const SCENES: Scene[] = [
   [
     'The saga',
     8.5,
-    `A ${term('sagapat', 'saga')} does it step by step. Each service finishes its own small transaction, then the next one starts.`,
+    `So do not hold everyone. Go step by step: each service finishes its own small transaction, then the next starts. This is a ${term('sagapat', 'saga')}.`,
     (s) =>
       J(
         services(150, [s > 1.4 ? 'ok' : '', s > 3.2 ? 'ok' : '', s > 5 ? 'ok' : ''], [s > 1.4 ? 'booked' : '', s > 3.2 ? 'booked' : '', s > 5 ? 'paid' : '']),
@@ -121,7 +121,7 @@ const SCENES: Scene[] = [
   [
     '',
     9.5,
-    `If a step fails, go backwards and undo the earlier ones. These are ${term('compensate', 'compensating actions')}.`,
+    `If a step fails, go back and undo the earlier ones: cancel the hotel, cancel the bus. These are ${term('compensate', 'compensating actions')}.`,
     (s) =>
       J(
         services(
@@ -174,7 +174,7 @@ const SCENES: Scene[] = [
   [
     'Who runs it?',
     9,
-    `Two styles. In ${term('choreo', 'choreography')}, services react to each other’s events. In orchestration, one service tells each what to do.`,
+    `Two ways. ${term('choreo', 'Choreography')}: each service reacts to what the others did. Orchestration: one service tells each what to do.`,
     (s) =>
       J(
         txt(92, 40, 'Choreography', 15),
@@ -226,7 +226,7 @@ const SCENES: Scene[] = [
   [
     '',
     11.5,
-    `So save the booking and the message in one transaction. This is an ${term('outbox', 'outbox')}. After a crash, the message is still there to send.`,
+    `So save the booking and the message together, in one transaction. This is an ${term('outbox', 'outbox')}. After a crash, the message is still there to send.`,
     (s) => {
       const crashed = s > 2.8;
       const row = (y: number, t: string, c: string, a: number) => node(102, y, t, { c, w: 148, h: 42, z: 14, o: show(s, a) });

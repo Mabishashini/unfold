@@ -132,7 +132,7 @@ const SCENES: Scene[] = [
   [
     'The numbers',
     9.5,
-    'Traffic is small, even in a sale. Being right is the hard part. Lose 1 answer in 1,000, and 5,000 payments a day are unclear.',
+    'Traffic is small, even in a sale. Being right is the hard part. Say we lose 1 answer in 1,000. Then 5,000 payments a day are unclear.',
     (s) =>
       sums(s, [
         ['Payments each day', '5 million'],
@@ -156,7 +156,7 @@ const SCENES: Scene[] = [
   [
     '',
     pathTime(CHECK) + 0.6,
-    `Last, a check every night. ${term('payments-reconcile', 'Reconciliation')} compares our records with the provider’s, to find anything we missed.`,
+    `Last, a check every night. We compare our records with the provider’s, to find what we missed. This is ${term('payments-reconcile', 'reconciliation')}.`,
     path(PARTS, LINKS, CHECK),
   ],
   ['', 4, 'Here is all of it: asking, hearing back, and checking. Each one covers for the others.', whole(PARTS, LINKS, 4)],
@@ -184,7 +184,7 @@ const SCENES: Scene[] = [
   [
     '',
     10.5,
-    `The fix is an ${term('idem', 'idempotency key')}, made once for each payment. The same key again means: do not charge, just repeat the answer.`,
+    `So give each payment its own number, made once: an ${term('idem', 'idempotency key')}. The same key again means: do not charge, just repeat the answer.`,
     (s) =>
       J(
         trio(70),

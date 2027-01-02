@@ -111,7 +111,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `You pay by the ${term('aichat-token', 'token')}. With example prices of ₹100 per million read and ₹500 per million written, cost becomes a design problem.`,
+    `You pay by the ${term('aichat-token', 'token')}. Say ₹100 per million read, and ₹500 per million written. Now cost is part of the design.`,
     (s) =>
       sums(s, [
         ['2,000 tokens read', '₹0.20'],
@@ -242,7 +242,7 @@ const SCENES: Scene[] = [
   [
     'Share the costly machines',
     12,
-    `Models run on expensive chips called GPUs. Each one writes for many chats at once, called ${term('aichat-batch', 'batching')}. When all places are full, new chats wait in a queue.`,
+    `Models run on expensive chips called GPUs. So each one writes for many chats at once. This is ${term('aichat-batch', 'batching')}. When all places are full, new chats wait in a queue.`,
     (s) => {
       // Eight places. Each chat takes one, runs for a while and leaves it to the next in the queue.
       const slot = (i: number): Point => [190 + (i % 2) * 88, 84 + Math.floor(i / 2) * 50];

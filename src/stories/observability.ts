@@ -33,7 +33,7 @@ const SCENES: Scene[] = [
   [
     'Three kinds of clues',
     8.5,
-    `${term('metrics', 'Metrics')} are numbers over time. Cheap to keep, and good at telling you that something is wrong, and since when.`,
+    `First clue: numbers over time, called ${term('metrics', 'metrics')}. They are cheap to keep. They tell you that something is wrong, and since when.`,
     (s) =>
       J(
         left(30, 50, 'Checkout time, p99', 17),
@@ -46,7 +46,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `A ${term('trace', 'trace')} follows one request through every service. Each bar is a step, so the slow one stands out.`,
+    `Second clue: a ${term('trace', 'trace')}. It follows one request through every service. Each bar is a step, so the slow one is easy to see.`,
     (s) =>
       J(
         SPANS.map(([n, a, w, c], i) => {
@@ -63,7 +63,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `${term('logs', 'Logs')} are the diary: what happened, in detail. Write them with fields, not free text, so you can search them.`,
+    `Third clue: ${term('logs', 'logs')}, the diary of each service. Write them with named fields, not free text, so you can search them.`,
     (s) =>
       J(
         card(24, 44, 312, ['something went wrong!!'], show(s, 0.4), 'peach'),
@@ -125,7 +125,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `Pick a target, such as 99.9% of requests succeed. This is an ${term('slo', 'SLO')}. The 0.1% left over is your room for mistakes.`,
+    `How good is good enough? Pick a target, such as 99.9% of requests work. This is an ${term('slo', 'SLO')}. The 0.1% left over is your room for mistakes.`,
     (s) => {
       const used = grow(s, 1.4, 4.4) * 0.7;
       return J(

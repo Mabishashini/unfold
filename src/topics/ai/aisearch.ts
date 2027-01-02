@@ -238,7 +238,7 @@ const SCENES: Scene[] = [
   [
     'Two searches, one list',
     10.5,
-    `Search by word and by meaning, then merge. ${term('aisearch-rrf', 'Reciprocal rank fusion')} gives points for position: being second twice beats being first once.`,
+    `Word search finds exact words, meaning search finds ideas. So do both and merge. ${term('aisearch-rrf', 'Reciprocal rank fusion')} gives points for position: second in both beats first in one.`,
     (s) => {
       const L = [
         ['Form 7', 'Laptop guide', 'Printers'],

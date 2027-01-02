@@ -203,7 +203,7 @@ const SCENES: Scene[] = [
   [
     'One plug for all',
     10,
-    `Three apps and four tools could need 12 connectors. ${term('tool-calling-mcp', 'MCP')} is an open standard. Each app and each tool learns it once, so 3 plus 4 is enough.`,
+    `Say three apps and four tools. Each pair needs its own connector: 12. ${term('tool-calling-mcp', 'MCP')} is one plug for all. Each app and each tool learns it once: 3 plus 4 is enough.`,
     (s) => {
       const A: Point[] = range(3).map((i) => [58, 86 + i * 84]);
       const T: Point[] = range(4).map((i) => [300, 64 + i * 70]);

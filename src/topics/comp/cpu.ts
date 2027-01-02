@@ -54,7 +54,7 @@ const SCENES: Scene[] = [
   [
     'Small orders',
     8.5,
-    `A processor cannot run this line directly. It becomes four small ${term('cpu-instruction', 'instructions')}, each doing one simple thing.`,
+    `You write one line. A processor cannot run it directly. It becomes four small ${term('cpu-instruction', 'instructions')}, each doing one simple thing.`,
     (s) =>
       J(
         CODE.map((_, i) => {
@@ -197,7 +197,7 @@ const SCENES: Scene[] = [
   [
     'The clock',
     10,
-    'A clock sets the pace. At 3 GHz it ticks three billion times a second. On each tick, the work moves one step on.',
+    'When does each step happen? A clock sets the pace. At 3 GHz it ticks three billion times a second. On each tick, the work moves one step on.',
     (s) => {
       const at = Math.min(4, Math.floor((s - 0.6) / 1.9 + 1));
       const t = clamp((s - 0.6) / 7.6);

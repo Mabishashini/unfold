@@ -24,7 +24,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `A ${term('ratelimit', 'rate limiter')} counts requests and refuses the extra ones. The reply is 429, too many requests, and it says when to try again.`,
+    `So count, and refuse the extra ones. This is a ${term('ratelimit', 'rate limiter')}. The reply is 429, too many requests, and it says when to try again.`,
     (s) =>
       J(
         wire([180, 62], [180, 250]),
@@ -73,7 +73,7 @@ const SCENES: Scene[] = [
   [
     'Four ways to count',
     10.5,
-    `${term('fixedwin', 'Fixed window')}: count each minute, then start from zero. It has a hole: five at the end of one minute and five more right after.`,
+    `Simplest: count each minute, then start from zero. A ${term('fixedwin', 'fixed window')}. But it has a hole: 5 at the end of one minute, and 5 more right after.`,
     (s) => {
       const x = mix(28, 332, seg(s, 0.4, 6));
       const at = (w: number, i: number) => (w ? 192 + i * 15 : 108 + i * 15);
@@ -97,7 +97,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `${term('slidewin', 'Sliding window')}: store the time of every request, and count the last 60 seconds. Exact, but every request now takes some memory.`,
+    `To close the hole, remember the time of every request and count the last 60 seconds. A ${term('slidewin', 'sliding window')}. Exact, but it needs memory for every request.`,
     (s) => {
       const x = 40 + grow(s, 0.6, 6.4) * 150;
       const at = [44, 62, 90, 128, 176, 214, 250, 288, 310];
@@ -115,7 +115,7 @@ const SCENES: Scene[] = [
   [
     '',
     12.5,
-    `A ${term('rate-sliding-counter', 'cheaper way')} keeps only two counts. 15 seconds into this minute, the last 60 seconds still cover 75% of the minute before.`,
+    `There is a ${term('rate-sliding-counter', 'cheaper way')}: keep only two counts. We are 15 seconds into this minute, so 75% of the last minute still counts.`,
     (s) => {
       const k = grow(s, 0.8, 2.6);
       const x = 30 + 37.5 * k;
@@ -141,7 +141,7 @@ const SCENES: Scene[] = [
   [
     '',
     10,
-    `${term('tokenbucket', 'Token bucket')}: tokens drip in at a steady rate, and each request takes one. A full bucket allows a short burst. An empty one means 429.`,
+    `Or think of a bucket. Tokens drip in at a steady speed, and each request takes one. A full bucket allows a short burst. Empty means 429. A ${term('tokenbucket', 'token bucket')}.`,
     (s) => {
       const n =
         s < 3.4 ? Math.min(5, 1 + Math.floor(s / 0.7)) : s < 6.4 ? Math.max(0, 5 - Math.floor((s - 3.4) / 0.35)) : Math.min(5, Math.floor((s - 5.7) / 0.7));
@@ -168,7 +168,7 @@ const SCENES: Scene[] = [
   [
     '',
     13,
-    'In code there is no timer. For each user, store two numbers: tokens left and the last time. On each request, work out what dripped in since.',
+    'In code, nothing drips. Save two numbers for each user: tokens left, and the last time. On each request, work out how many were added since.',
     (s) => {
       const x = (t: number) => 60 + t * 80;
       const at = mix(0, 3, grow(s, 1.8, 5.2));
@@ -222,7 +222,7 @@ const SCENES: Scene[] = [
   [
     'In a real system',
     12.5,
-    'Three servers, each counting to 5 alone, let 15 through. So they share one counter, usually in Redis, which is fast and the same for all.',
+    'Three servers, each counting to 5 alone, let 15 through. So they must share one counter, usually in Redis.',
     (s) => {
       const X = [70, 180, 290];
       const shared = s > 5;
@@ -349,7 +349,7 @@ const SCENES: Scene[] = [
   [
     '',
     10.5,
-    `If the counter is down, choose. ${term('failopen', 'Fail open')} lets everyone in: fine for most APIs. Fail closed lets no one in: safer where people guess one-time codes.`,
+    `What if the counter is down? ${term('failopen', 'Fail open')} lets everyone in: fine for most APIs. Fail closed lets no one in: safer where people guess one-time codes.`,
     (s) => {
       const open = s > 2;
       const side = (x: number, pass: boolean, from: number) =>

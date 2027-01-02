@@ -41,7 +41,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Every waiting call uses up a slot in Orders. Soon Orders is stuck too, then whoever calls Orders. A ${term('cascade', 'cascading failure')}.`,
+    `Every waiting call holds a place in Orders. Soon all places are taken, and Orders is stuck too. Then whoever calls Orders. This is a ${term('cascade', 'cascading failure')}.`,
     (s) => {
       const x = [58, 180, 302],
         n = ['Website', 'Orders', 'Payments'],
@@ -58,7 +58,7 @@ const SCENES: Scene[] = [
   [
     '',
     7.5,
-    `First, always set a ${term('timeout', 'timeout')}. Decide how long you will wait, then give up and free the slot.`,
+    `Simplest fix: do not wait forever. Set a ${term('timeout', 'timeout')}. After, say, 1 second, give up and free the place.`,
     (s) => {
       const k = grow(s, 0.8, 3.8);
       return J(
@@ -73,7 +73,7 @@ const SCENES: Scene[] = [
   [
     'The breaker',
     8,
-    `A ${term('circuitbreaker', 'circuit breaker')} sits in between, like the one in your home. Normally it is closed, and calls go through.`,
+    `But with a dead service, each call still waits the full second. So remember the failures. A ${term('circuitbreaker', 'circuit breaker')} does this. Normally it is closed: calls go through.`,
     (s) =>
       J(
         circuit(s, 0),
@@ -84,7 +84,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    'Too many failures, and it opens. Now calls fail at once, without waiting, and Payments gets time to recover.',
+    'Too many failures, and it opens. Now calls fail at once, with no waiting. And Payments gets time to recover.',
     (s) => {
       const o = grow(s, 2.4, 2.8);
       return J(
@@ -98,7 +98,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    'After a while it lets one test call through. This is half-open. If it works, close again. If not, stay open.',
+    'How do we know it is well again? After a while, let one test call through. This is half-open. It works? Close. It fails? Stay open.',
     (s) => {
       const ok = s > 5,
         o = ok ? 0 : 0.45;
@@ -114,7 +114,7 @@ const SCENES: Scene[] = [
   [
     'Living without it',
     8.5,
-    `What do users see meanwhile? Plan a ${term('fallback', 'fallback')}: an older answer, a simple version, or do it later.`,
+    `What do users see meanwhile? Plan a ${term('fallback', 'fallback')}: an older answer, a simple version, or “we will do it later”.`,
     (s) =>
       J(
         [
@@ -130,7 +130,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Also give each service its own slots. Then one slow service fills only its own. This is a ${term('bulkhead', 'bulkhead')}, as in a ship.`,
+    `Also give each service its own places. Then a slow one fills only its own. This is a ${term('bulkhead', 'bulkhead')}, like the walls inside a ship.`,
     (s) => {
       const full = Math.min(6, Math.floor(Math.max(0, s - 0.8) * 2));
       return J(
@@ -156,7 +156,7 @@ const SCENES: Scene[] = [
   [
     '',
     7.5,
-    'Tune it with real numbers. Too sensitive, and it opens for nothing. Too slow, and the damage is already done.',
+    'How many failures are too many? Measure first. Too few, and it opens for nothing. Too many, and the harm is already done.',
     (s) =>
       J(
         [

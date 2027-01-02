@@ -92,7 +92,7 @@ const SCENES: Scene[] = [
   [
     'Server-sent events',
     11.5,
-    `With ${term('realtime-sse', 'server-sent events')}, one answer never ends. The server keeps adding lines. If it breaks, the browser reconnects and says what it saw last.`,
+    `Even better: one answer that never ends. The server keeps adding lines to it. These are ${term('realtime-sse', 'server-sent events')}. If the line breaks, the browser connects again and says what it saw last.`,
     (s) => {
       const cut = s > 6 && s < 7.6;
       const msg = (a: number, y: number, t: string) => {

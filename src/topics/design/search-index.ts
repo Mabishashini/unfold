@@ -186,7 +186,7 @@ const SCENES: Scene[] = [
   [
     'Words in a row',
     11,
-    'Asha searches “tin roof” in quotes. Both pages have both words. So the index also keeps positions: roof must come right after tin.',
+    'Asha searches “tin roof” in quotes. Both pages have both words, but not together. So the index also saves positions: roof must come right after tin.',
     (s) => {
       const line = (y: number, n: number, words: string[], ws: number[], start: number, ok: boolean) => {
         let x = 180 - (ws.reduce((a, b) => a + b, 0) + (ws.length - 1) * 5) / 2;
@@ -214,7 +214,7 @@ const SCENES: Scene[] = [
   [
     'Rare words count more',
     11.5,
-    `Thousands of pages match. Which comes first? A word that is on few pages tells you more. This weight is called ${term('search-index-idf', 'IDF')}.`,
+    `Thousands of pages match. Which comes first? A word found on few pages tells you more than “the”. So rare words count more. This weight is ${term('search-index-idf', 'IDF')}.`,
     (s) =>
       J(
         left(22, 32, 'On how many pages?', 15.5),
@@ -248,7 +248,7 @@ const SCENES: Scene[] = [
   [
     'Repeats count less and less',
     12,
-    `Each repeat adds less: 20 times scores only about double once. And in a long page, a match means less. This is ${term('search-index-bm25', 'BM25')}.`,
+    `Is a page with “rain” 20 times 20 times better? No: about twice as good as one. And in a long page, a match means less. This is ${term('search-index-bm25', 'BM25')}.`,
     (s) =>
       J(
         axes(48, 290, 284, 230, '', 'points'),

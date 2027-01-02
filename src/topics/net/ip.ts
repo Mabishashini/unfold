@@ -93,7 +93,7 @@ const SCENES: Scene[] = [
   [
     'Which network, which device',
     10.5,
-    `The first part names the network, the rest names the device. A ${term('ip-subnet', 'subnet')} of /24 means: the first 24 bits are the network.`,
+    `A router cannot know every device on Earth. So the first part names the network, the rest the device. A ${term('ip-subnet', 'subnet')} of /24 means: the first 24 bits are the network.`,
     (s) => {
       const k = Math.round(24 * grow(s, 0.6, 3));
       return J(
@@ -204,7 +204,7 @@ const SCENES: Scene[] = [
   [
     'One address for the whole home',
     9.5,
-    `So how does Asha reach a website? Her router swaps its own public address in, and remembers the swap. This is ${term('ip-nat', 'NAT')}.`,
+    `So how does Asha reach a website? Her router puts its own public address on the packet, and remembers who asked. This is ${term('ip-nat', 'NAT')}.`,
     (s) => {
       const out = s > 4;
       const [x, y] = follow(

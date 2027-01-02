@@ -26,7 +26,7 @@ const SCENES: Scene[] = [
   [
     '',
     8,
-    `A ${term('transaction', 'transaction')} groups them. If anything fails, the database rolls back, as if nothing had happened.`,
+    `So put both changes in one group, a ${term('transaction', 'transaction')}. All of it happens, or nothing. If something fails, the database rolls back to before.`,
     (s) =>
       J(
         `<rect x="16" y="44" width="328" height="104" rx="24" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="8 7"/>`,
@@ -57,7 +57,7 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    `How does it survive a crash? It writes to a ${term('wal', 'log')} on disk first, then to the tables. After a restart, it reads the log and finishes.`,
+    `How does it survive a crash? It first writes its plan in a ${term('wal', 'log')} on disk. Then it changes the tables. After a restart, it reads the log and finishes.`,
     (s) => {
       const replay = s > 8;
       const lines = ['Asha - ₹500', 'Ravi + ₹500', 'commit'];
@@ -102,7 +102,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `Asha reads the seats twice in one transaction. Ravi books one in between. The ${term('isolation', 'isolation level')} decides what her second read shows.`,
+    `Asha reads the seats twice in one transaction. In between, Ravi books one. Should her second read show it? The ${term('isolation', 'isolation level')} decides.`,
     (s) => {
       const x = 112 + 228 * grow(s, 0.4, 6.4);
       const read = (at: number, y: number, t: string, c: string) => node(at, y, t, { c, w: 74, h: 38, z: 14, o: show(s, at < 200 ? 1.5 : 5.4) });
@@ -135,7 +135,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `${term('pesslock', 'Pessimistic locking')}: take a lock first. The second person waits until the first is done.`,
+    `One fix: take a lock first. The second person waits until the first is done. This is ${term('pesslock', 'pessimistic locking')}.`,
     (s) =>
       J(
         node(180, 40, s > 0.8 && s < 4 ? 'Seat 12A, locked' : 'Seat 12A', { c: s > 0.8 && s < 4 ? 'hot' : 'butter', w: 170 }),
@@ -154,7 +154,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `${term('optlock', 'Optimistic locking')}: do not lock. Save only if the version has not changed. If it has, try again.`,
+    `Other fix: no lock. Save only if nobody changed it since you looked. If someone did, try again. This is ${term('optlock', 'optimistic locking')}.`,
     (s) =>
       J(
         node(180, 40, 'Seat 12A', { c: 'butter', w: 150, sub: s > 3 ? 'version 8' : 'version 7' }),

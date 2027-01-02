@@ -73,14 +73,14 @@ const SCENES: Scene[] = [
   [
     'The problem',
     7.5,
-    'You have 3 cache servers. An easy rule: take the key’s number, divide by 3, and use the remainder.',
+    'You have 3 cache servers. Which one keeps a key? Easy rule: turn the key into a number, divide by 3, and take what is left over.',
     (s) => J(txt(180, 40, 'key % 3', 22), grid(s, 3, 0), fade(s, 3, 180, 290, 'Even and simple', 17)),
     'hash-tables',
   ],
   [
     '',
     8.5,
-    'Now add a fourth server. The rule becomes divide by 4, and 9 of these 12 keys suddenly belong somewhere else.',
+    'Then you add a fourth server. Now you divide by 4, and 9 of these 12 keys belong somewhere else. The cache is suddenly almost empty.',
     (s) =>
       J(
         txt(180, 40, s > 2 ? 'key % 4' : 'key % 3', 22),
@@ -92,7 +92,7 @@ const SCENES: Scene[] = [
   [
     'The ring',
     9.5,
-    `${term('conshash', 'Consistent hashing')} bends all hash values into a circle, here 0 to 99. Hash a server’s name, and the number is its place.`,
+    `We need a rule that does not depend on how many servers there are. ${term('conshash', 'Consistent hashing')} bends the numbers into a circle. A hash of its name gives each server a place.`,
     (s) => {
       const i = Math.min(2, Math.floor(s / 2.3));
       const t = s - i * 2.3;
@@ -186,7 +186,7 @@ const SCENES: Scene[] = [
   [
     '',
     10,
-    `The fix is ${term('vnode', 'virtual nodes')}. Put each server on the ring many times. The gaps get smaller, and the shares even out.`,
+    `The fix is ${term('vnode', 'virtual nodes')}: put each server on the ring many times, not once. The gaps get smaller, and the shares become more equal.`,
     (s) => {
       const places = 1 + Math.min(3, Math.floor(Math.max(0, s - 0.4) / 1.6));
       const now = MANY.slice(0, places * 3);

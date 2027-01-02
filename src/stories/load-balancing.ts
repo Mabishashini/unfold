@@ -89,9 +89,9 @@ const columns = (s: number, busy: number) => {
 
 const SCENES: Scene[] = [
   [
-    'Why you need one',
+    'Too many for one',
     11,
-    `You have three servers, but everyone goes to the first one. A ${term('lb', 'load balancer')} gives them one address, and picks a server for each request.`,
+    `One server was full, so we added two more. But everyone still goes to the first. A ${term('lb', 'load balancer')} gives them one address, and shares the requests.`,
     (s) =>
       s < 4.6
         ? SX.map((x) => wire(U, [x, SY])).join('') +
@@ -104,7 +104,7 @@ const SCENES: Scene[] = [
   [
     'How it picks',
     12.5,
-    `${term('rr', 'Round robin')}: servers take turns. Give a bigger server a ${term('wrr', 'weight')} of 3, and it gets three turns for every one of the others.`,
+    `Simplest rule: take turns. This is ${term('rr', 'round robin')}. A bigger server gets a ${term('wrr', 'weight')} of 3, so it has three turns for every one of the others.`,
     (s) => {
       const turns: [number, number][] = [0, 1, 2, 0].map((x, i) => [0.4 + i, x]);
       const weighted: [number, number][] = [0, 0, 0, 1, 2].map((x, i) => [6.2 + i * 0.85, x]);
@@ -126,13 +126,13 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    `Every third request here is a slow upload. Taking turns gives them all to server 3. ${term('least', 'Least connections')} picks the server with the fewest still open.`,
+    `But not all work is equal. Every third request here is a slow upload, and all land on server 3. ${term('least', 'Least connections')} picks the server with the fewest still open.`,
     (s) => J(lanes(s, 'turns', 4, 'Round robin'), lanes(s, 'least', 168, 'Least connections'), dot(118, 340, 7, DARK), txt(190, 345, 'slow, still open', 14)),
   ],
   [
     '',
     9.5,
-    `${term('hash', 'IP hash')} picks a server from the caller’s address, so each caller keeps one server. But a whole office shares one address, and fills that server.`,
+    `${term('hash', 'IP hash')} picks by the caller’s address, so each caller always gets the same server. But a whole office shares one address, and fills that server.`,
     (s) => {
       const office: Point = [104, 68];
       const home: Point = [268, 68];
@@ -157,7 +157,7 @@ const SCENES: Scene[] = [
   [
     '',
     12.5,
-    `Why keep a caller on one server? Because it remembers the login: a ${term('lb-sticky', 'sticky session')}. Better: keep logins in a shared store, and any server can answer.`,
+    `Why would you want the same server? It remembers your login: a ${term('lb-sticky', 'sticky session')}. Better: keep logins in a shared store, and any server can answer.`,
     (s) => {
       const shared = s > 5.8;
       const lost = s > 4 && !shared;
@@ -205,7 +205,7 @@ const SCENES: Scene[] = [
   [
     '',
     13,
-    `Several balancers work from slightly old counts, so all rush to the least busy server. ${term('p2c', 'Power of two choices')}: each compares two random servers and takes the better.`,
+    `With many balancers, each sees slightly old counts. So all rush to the same free server. ${term('p2c', 'Power of two choices')}: look at two random ones, take the better.`,
     (s) => {
       const xs = [40, 110, 180, 250, 320];
       const old = [3, 4, 1, 3, 2];
@@ -247,9 +247,9 @@ const SCENES: Scene[] = [
     },
   ],
   [
-    'Layer 4 and layer 7',
+    'Look at the address only?',
     9.5,
-    `A ${term('l4', 'layer 4')} balancer reads only the address and port. It passes packets on unopened, so it is quick, and works for more than web pages.`,
+    `A ${term('l4', 'layer 4')} balancer reads only the address and port. It never opens the packet, so it is quick, and works for more than web pages.`,
     (s) => {
       const first: Point[] = [
         [122, 172],
@@ -273,9 +273,9 @@ const SCENES: Scene[] = [
     },
   ],
   [
-    '',
+    'Or look inside?',
     11.5,
-    `A ${term('l7', 'layer 7')} balancer ends the connection, opens the request and reads the path. Then it sends it on, over its own connection. More choice, more work.`,
+    `A ${term('l7', 'layer 7')} balancer opens the request and reads the path. So /images can go to one server, and /api to another. More choice, but more work.`,
     (s) => {
       const t = s % 4.6;
       const second = s > 4.6;
@@ -315,7 +315,7 @@ const SCENES: Scene[] = [
   [
     'When things go wrong',
     11.5,
-    `It sends a ${term('health', 'health check')} every 5 seconds. One miss can be bad luck, so it waits for 3 in a row. Then that server gets no requests.`,
+    `Is a server alive? Ask it every 5 seconds: a ${term('health', 'health check')}. One miss can be bad luck. After 3 in a row, it gets no more requests.`,
     (s) => {
       const dead = s > 1.7;
       const out = s > 7;
@@ -348,7 +348,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Updating a server? ${term('drain', 'Connection draining')} stops new requests to it and lets the open ones finish first.`,
+    `Want to update a server? First send it nothing new, and let it finish what it has. This is ${term('drain', 'connection draining')}.`,
     (s) => {
       const left = s < 1.4 ? 3 : s < 2.8 ? 2 : s < 4.2 ? 1 : 0;
       return (

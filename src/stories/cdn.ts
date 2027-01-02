@@ -42,7 +42,7 @@ const SCENES: Scene[] = [
   [
     '',
     10,
-    `A ${term('cdn', 'CDN')} keeps copies of your files in hundreds of places. Each user is led to a ${term('cdn-near', 'nearby one')}, so the trip takes about 10 ms.`,
+    `If the distance is the problem, move the files closer. A ${term('cdn', 'CDN')} keeps copies in hundreds of places. Each user gets a ${term('cdn-near', 'near one')}, so the trip takes about 10 ms.`,
     (s) => {
       const c: [string, number, number, number][] = [
         ['Chennai', 76, 84, -1],
@@ -77,7 +77,7 @@ const SCENES: Scene[] = [
   [
     'How it works',
     8.5,
-    `The first visitor waits. The nearby ${term('edge', 'edge server')} has no copy, so it asks your server, the origin.`,
+    `The first visitor waits. The near server, called the ${term('edge', 'edge')}, has no copy yet. So it asks your server, called the origin.`,
     (s) =>
       J(
         three(s, s > 5 ? 'photo saved' : ''),
@@ -101,7 +101,7 @@ const SCENES: Scene[] = [
   [
     '',
     12.5,
-    `It helps even when nothing can be stored. A new connection needs three ${term('rtt', 'round trips')}. With an edge, two of them are short, and only one is long.`,
+    `It helps even when nothing can be stored. A new connection needs three ${term('rtt', 'round trips')}, there and back. With an edge, two of them are short.`,
     (s) => {
       // 300 pixels for 420 ms.
       const px = 300 / 420;
@@ -143,7 +143,7 @@ const SCENES: Scene[] = [
   [
     'What may be stored',
     12.5,
-    `The edge looks copies up by address. With tracking tags, the same photo is stored twice and misses twice. So leave tags out of the ${term('cdn-key', 'cache key')}.`,
+    `The edge finds copies by address. With tracking tags in it, the same photo is stored twice and misses twice. So leave tags out of the ${term('cdn-key', 'cache key')}.`,
     (s) => {
       const good = s > 6.6;
       const t = good ? s - 6.4 : s;
@@ -198,7 +198,7 @@ const SCENES: Scene[] = [
   [
     'Keeping it fresh',
     12.5,
-    `The origin says ${term('cachecontrol', 'how long a copy lives')}. After that, the edge asks “still version 7?”. A tiny ${term('cdn-304', '304')} says yes, with no photo sent.`,
+    `The origin says ${term('cachecontrol', 'how long a copy lives')}. After that, the edge asks: still version 7? A tiny ${term('cdn-304', '304')} says yes, and no photo is sent again.`,
     (s) => {
       const again = grow(s, 8.6, 9.2);
       const k = s < 8.6 ? 1 - clamp((s - 0.6) / 4) : again;
@@ -239,7 +239,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `Edges and browsers still hold the old code. So the page asks for a file with a new name, which no old copy can match. Or ${term('purge', 'purge')} every edge.`,
+    `You release new code, but edges still hold the old file. So give the new file a new name. No old copy can match it. Or ${term('purge', 'purge')}: delete it on every edge.`,
     (s) => {
       const fresh = s > 2.2;
       const k = grow(s, 5, 6);
@@ -307,7 +307,7 @@ const SCENES: Scene[] = [
   [
     '',
     11.5,
-    `A hit song’s cover expires everywhere at once. Six edges, six requests. With an ${term('cdn-shield', 'origin shield')} in between, one layer asks once and all share the answer.`,
+    `A hit song’s cover expires everywhere at once. Six edges, six requests. Put one more layer in between, an ${term('cdn-shield', 'origin shield')}. It asks once, and all share the answer.`,
     (s) => {
       const on = s > 5;
       const xs = range(6).map((i) => 40 + i * 56);

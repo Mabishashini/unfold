@@ -35,7 +35,7 @@ const SCENES: Scene[] = [
   [
     'High or low',
     9,
-    `A wire in a chip carries a high or a low voltage: a 1 or a 0. That is one ${term('binary-numbers-bit', 'bit')}. With two levels, small noise changes nothing.`,
+    `How can a machine hold a number? A wire has a high or a low voltage: 1 or 0. That is one ${term('binary-numbers-bit', 'bit')}. With only two levels, small noise changes nothing.`,
     (s) => {
       const t = seg(s, 0.3, 6.5) * 8;
       return J(
@@ -141,7 +141,7 @@ const SCENES: Scene[] = [
   [
     'Below zero',
     11.5,
-    `For numbers that can be negative, the first place counts as minus 128. The other places add to it. This is ${term('binary-numbers-twos', 'two’s complement')}.`,
+    `How do we write −5? For numbers that can be negative, the first place counts as minus 128, and the others add to it. This is ${term('binary-numbers-twos', 'two’s complement')}.`,
     (s) => {
       const on = [0, 1, 2, 3, 4, 6, 7];
       const k = Math.max(0, (s - 0.5) / 1.1);

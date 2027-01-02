@@ -80,7 +80,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `One of them asks for votes. With more than half of all servers, including itself, it wins. That is a ${term('majority', 'majority')}.`,
+    `One of them asks: may I lead? It needs yes from more than half of all servers, its own vote included. This is a ${term('majority', 'majority')}.`,
     (s) => {
       const won = s > 5;
       return J(
@@ -152,7 +152,7 @@ const SCENES: Scene[] = [
   [
     'Avoiding two leaders',
     9.5,
-    `The old leader wakes up, still in charge, it thinks. Each election has a number, a ${term('termnum', 'term')}. The lower one steps down.`,
+    `The old leader wakes up and thinks it still leads. So each election has a number, a ${term('termnum', 'term')}. The lower number must step down.`,
     (s) => {
       const down = s > 5.4;
       return J(
@@ -196,7 +196,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `The leader’s changes need a majority too. Once most servers have saved one, it is safe. ${term('raft', 'Raft')} works this way.`,
+    `The leader’s changes need a majority too. Once most servers have saved a change, losing one server cannot lose it. ${term('raft', 'Raft')} works this way.`,
     (s) =>
       J(
         links(),

@@ -136,7 +136,7 @@ const SCENES: Scene[] = [
   [
     'Two ways to build it',
     9,
-    `Idea one is ${term('news-read', 'fan-out on read')}. Build the feed when Ravi opens it. But that means looking at 200 people’s posts every time.`,
+    `First idea: build the feed when Ravi opens it. This is ${term('news-read', 'fan-out on read')}. But it must look at 200 people’s posts every time.`,
     (s) =>
       J(
         range(6).map((i) => {
@@ -166,7 +166,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Idea two is ${term('news-write', 'fan-out on write')}. When Asha posts, put it into every follower’s list right away. Opening is then one quick read.`,
+    `Second idea: build it early. When Asha posts, put it into every follower’s list at once. This is ${term('news-write', 'fan-out on write')}. Opening is then one quick read.`,
     (s) =>
       J(
         person(58, 120, 'Asha posts', 'peach', 0.95),

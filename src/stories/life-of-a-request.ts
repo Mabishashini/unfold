@@ -81,7 +81,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `If nobody remembers the answer, a ${term('resolver', 'resolver')} asks step by step: the root, then .com, then the site itself.`,
+    `What if nobody near knows the number? A ${term('resolver', 'resolver')} asks step by step: first the root, then .com, then the site itself.`,
     (s) => {
       const y = [70, 160, 250],
         names = ['Root', '.com', 'example.com'],
@@ -111,7 +111,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `Every answer is saved on the way back, for a time set by its ${term('ttl', 'TTL')}. So the next visit stops at the first place that remembers.`,
+    `Each answer is remembered for a while, as long as its ${term('ttl', 'TTL')} says. So the next visit stops at the first place that still knows.`,
     (s) => {
       const names: [string, string][] = [
         ['Browser', 'mint'],
@@ -157,7 +157,7 @@ const SCENES: Scene[] = [
   [
     'Opening a connection',
     10,
-    `Next, a ${term('tcp', 'TCP handshake')}. Each side says where its count of bytes starts. With these counts, both can see when a piece is lost.`,
+    `Next, a ${term('tcp', 'TCP handshake')}: both sides say hello and agree where to start counting. With these counts, they notice when a piece is lost.`,
     (s) =>
       J(
         node(76, 36, 'Browser', { c: 'mint', w: 108, h: 44 }),
@@ -178,7 +178,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `Anyone on the way could read plain text. So comes ${term('tls', 'TLS')}: a certificate proves the server’s name, and both sides agree on a secret key.`,
+    `But anyone on the way could read plain text. So comes ${term('tls', 'TLS')}. A certificate proves that the server is the real one, and both sides agree on a secret key.`,
     (s) => {
       const locked = s > 5.6;
       const seen = s > 7.4 ? '9f c2 7a e1' : s > 5 ? '' : s > 1.2 ? 'GET /shoes' : '';
@@ -328,7 +328,7 @@ const SCENES: Scene[] = [
   [
     'When it breaks',
     12.5,
-    'The error tells you how far the request got. “Address not found” is DNS. A 502 means the network was fine, but no app server gave a good answer.',
+    'The error shows how far you got. “Address not found”: DNS failed. 502: you reached the site, but no app server behind it gave a good answer.',
     (s) => {
       const i = Math.min(4, Math.floor(Math.max(0, s - 0.4) / 2.1));
       const t = s - 0.4 - i * 2.1;

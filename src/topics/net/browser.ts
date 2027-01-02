@@ -130,7 +130,7 @@ const SCENES: Scene[] = [
   [
     'Step 3: what will show',
     10,
-    `Both are joined into the ${term('browser-render', 'render tree')}: only the things that will be drawn. The head has nothing to show, and hidden parts are left out.`,
+    `What should be drawn? The browser joins both into the ${term('browser-render', 'render tree')}: only the things that will show. The head has nothing to show, and hidden parts are left out.`,
     (s) => {
       const out = [1, 3, 5];
       const gone = (i: number) => (i === 5 ? grow(s, 4.4, 5.4) : grow(s, 1.6, 2.6));

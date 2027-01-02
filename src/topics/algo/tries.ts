@@ -269,7 +269,7 @@ const SCENES: Scene[] = [
   [
     'Join the chains',
     9,
-    `“cat” and “caterpillar” make a long chain with no branches. A ${term('tries-radix', 'radix tree')} joins each chain into one node. Redis uses one for its streams.`,
+    `“cat” and “caterpillar” make a long chain with no branches. So join each chain into one node. This is a ${term('tries-radix', 'radix tree')}. Redis uses one for its streams.`,
     (s) => {
       const word = 'caterpillar';
       const k = grow(s, 4.2, 5.8);

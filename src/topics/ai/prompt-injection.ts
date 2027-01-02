@@ -133,7 +133,7 @@ const SCENES: Scene[] = [
   [
     'Give it less power',
     9.5,
-    `Do not rely on the prompt alone. Decide in code what each task may do. This is ${term('prompt-injection-least', 'least privilege')}: a summariser needs to read, not to send.`,
+    `Do not trust the prompt alone. Decide in code what each task may do. A summariser needs to read, not to send. This is ${term('prompt-injection-least', 'least privilege')}.`,
     (s) =>
       J(
         node(74, 168, 'Assistant', { c: 'alarm', w: 108, h: 62, z: 17 }),

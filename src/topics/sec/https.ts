@@ -82,7 +82,7 @@ const SCENES: Scene[] = [
   [
     'A secret in the open',
     12,
-    'Phone and shop each pick a secret number. Each mixes it with two public numbers, and sends only the result.',
+    'They need a shared secret, but everyone is listening. So each picks a secret number, mixes it with two public numbers, and sends only the result.',
     (s) => {
       const a = follow(
         s,

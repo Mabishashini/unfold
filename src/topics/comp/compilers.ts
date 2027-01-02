@@ -45,7 +45,7 @@ const SCENES: Scene[] = [
   [
     'Just letters',
     9.5,
-    `A processor cannot read this line. To a computer, it starts as plain letters. Step one: cut it into words and signs, called ${term('compilers-token', 'tokens')}.`,
+    `You write a line of code. A processor cannot read it: to the computer, these are only letters. Step one: cut it into words and signs, called ${term('compilers-token', 'tokens')}.`,
     (s) =>
       J(
         bar(14, 54, 332, 70, 'card'),
@@ -150,7 +150,7 @@ const SCENES: Scene[] = [
   [
     'Once, or every time',
     10.5,
-    `A compiler translates everything first, then the program runs fast. An ${term('compilers-interpreter', 'interpreter')} starts at once, but works out the same line again on every loop.`,
+    `Two ways to run a program. A compiler translates everything first, then it runs fast. An ${term('compilers-interpreter', 'interpreter')} starts at once, but works out the same line again on every loop.`,
     (s) => {
       const t = clamp((s - 0.4) / 7.6) * 100;
       const px = (v: number) => 24 + v * 3.12;

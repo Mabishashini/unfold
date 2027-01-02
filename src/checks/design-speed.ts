@@ -107,25 +107,25 @@ export const quiz: Record<string, Check[]> = {
         'To keep a second copy in case one is lost',
       ],
       'The list keeps the order, but finding a key in it would mean walking along it. The map leads straight to the entry, so each step takes constant time.',
-      1,
+      2,
     ],
     [
       'Each night a backup reads every record once. In the morning, an LRU cache has almost no hits. What would help most?',
       ['A trial area for new entries', 'A longer TTL on every entry', 'Write-through instead of cache-aside', 'A random part in every TTL'],
       'The backup’s records pushed out the favourites. With a trial area, entries read only once never reach the safe part.',
-      6,
+      7,
     ],
     [
       'Redis is at its memory limit, and its eviction settings were never changed. What happens to the next SET?',
       ['It fails with an error', 'It removes the oldest key', 'It removes a random key', 'It is saved on disk instead'],
       'The default policy is noeviction, so nothing makes room. For a cache, choose a policy such as allkeys-lru.',
-      8,
+      9,
     ],
     [
       'A like counter uses write-back and saves every 10 seconds. The cache machine dies. What is lost?',
       ['Likes since the last save', 'All likes the post ever had', 'Nothing, the database has them all', 'Only the likes that were being read'],
       'With write-back, “done” means only that the cache has it. Anything not yet copied to the database dies with the cache.',
-      11,
+      12,
     ],
     [
       'Two servers change the same price. Each then writes its new price to the cache. Why is deleting the key safer?',
@@ -136,7 +136,7 @@ export const quiz: Record<string, Check[]> = {
         'A deleted key uses less memory than a price',
       ],
       'Writes can arrive in the wrong order and leave the older price behind. Two deletes give the same empty result in any order.',
-      14,
+      15,
     ],
   ],
   index: [

@@ -182,7 +182,7 @@ const SCENES: Scene[] = [
   [
     '',
     9.5,
-    `Check and write in one step: a ${term('condupdate', 'conditional update')}. The database does them one at a time, so Ravi’s finds nothing to change.`,
+    `So check and write in one step: “take C7 only if it is free”. This is a ${term('condupdate', 'conditional update')}. The database does one at a time, so Ravi’s changes nothing.`,
     (s) =>
       J(
         card(32, 24, 296, ["UPDATE seats SET status = 'held',", '  holder = :me, until = :end', "WHERE seat = 'C7'", "  AND status = 'free'"], show(s, 0.3)),
@@ -346,7 +346,7 @@ const SCENES: Scene[] = [
   [
     'The waiting room',
     11.5,
-    `Keep 5,000 people inside. If each needs 5 minutes, 1,000 can enter every minute. Even if they all buy, it takes 25 minutes.`,
+    'So let people in slowly. Say 5,000 are inside, and each needs 5 minutes: then 1,000 enter every minute. Even if all buy, it takes 25 minutes.',
     (s) => {
       const step = Math.max(0, s - 0.8);
       return J(

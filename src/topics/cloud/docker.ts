@@ -185,7 +185,7 @@ const SCENES: Scene[] = [
   [
     'The trick inside',
     10,
-    `A container is not a small computer. It is a normal process. Linux ${term('docker-ns', 'namespaces')} change what that process can see.`,
+    `How can a container feel like its own computer? It is a normal process, but it sees less. Linux ${term('docker-ns', 'namespaces')} change what that process can see.`,
     (s) => {
       const k = grow(s, 3.2, 5);
       return J(

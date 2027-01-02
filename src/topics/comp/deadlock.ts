@@ -62,7 +62,7 @@ const SCENES: Scene[] = [
   [
     'Four things together',
     11,
-    `A ${term('deadlock-deadlock', 'deadlock')} needs all four of these at the same time. Remove any one of them, and it cannot happen.`,
+    `Why are they stuck? A ${term('deadlock-deadlock', 'deadlock')} needs all four of these at the same time. Take away any one of them, and it cannot happen.`,
     (s) => {
       const tile = (i: number, title: string, inside: (k: number) => string) => {
         const x = 12 + (i % 2) * 172;

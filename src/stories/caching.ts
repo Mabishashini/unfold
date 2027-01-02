@@ -53,7 +53,7 @@ const SCENES: Scene[] = [
   [
     '',
     6,
-    `A ${term('cache', 'cache')} such as Redis is a small, fast store. It keeps copies of answers people ask for often.`,
+    `Simplest idea: remember the answer. A ${term('cache', 'cache')} such as Redis is a small, fast store that keeps copies of answers people ask for often.`,
     (s) => {
       const k = ease(seg(s, 0.3, 1.4)),
         r = seg(s, 2.9, 3);
@@ -69,7 +69,7 @@ const SCENES: Scene[] = [
   [
     '',
     7,
-    'It keeps data in memory, ready to hand over. In this example it takes 1 ms, while the database takes 20 ms.',
+    'Why is it fast? It keeps data in memory, ready to hand over. Say a cache takes 1 ms and the database 20 ms.',
     (s) => {
       const c = seg(s, 0.8, 0.98),
         d = seg(s, 0.8, 4.4);
@@ -173,7 +173,7 @@ const SCENES: Scene[] = [
   [
     'Keeping it small and fresh',
     7,
-    `Memory costs money, so a cache is small. When full, something must leave: ${term('evict', 'eviction')}. ${term('lru', 'LRU')} removes the entry unused for longest.`,
+    `Memory costs money, so a cache is small. When it is full, something must leave. This is ${term('evict', 'eviction')}. ${term('lru', 'LRU')} removes the entry unused for longest.`,
     (s) => {
       const k = ease(seg(s, 2.8, 3.8)),
         n = ease(seg(s, 4, 4.8));
@@ -198,7 +198,7 @@ const SCENES: Scene[] = [
   [
     '',
     6.5,
-    `Copies also get old. A ${term('ttl', 'TTL')} is a timer on each one. When it runs out, the copy is thrown away.`,
+    `Copies get old. So give each one a timer, called ${term('ttl', 'TTL')} (time to live). When it ends, the copy is thrown away.`,
     (s) => {
       const k = seg(s, 0.6, 4),
         g = ease(seg(s, 4, 4.6));
@@ -230,7 +230,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    'Order matters: database first, then delete. Here the copy is deleted too early. Another reader saves the old price again, and it stays until the TTL ends.',
+    'The order matters: save first, then delete. Here the copy is deleted too early. Another reader puts the old price back, and it stays until the TTL ends.',
     (s) => {
       const late = s > 7.4;
       return J(
@@ -253,7 +253,7 @@ const SCENES: Scene[] = [
   [
     'When not to cache',
     10.5,
-    'A copy pays off only if it is read several times before it changes. Otherwise each read is a miss, plus a wasted stop.',
+    'A copy helps only if it is read many times before it changes. If it changes all the time, you pay for the extra stop and gain nothing.',
     (s) => {
       const lane = (y: number, start: number, steps: string[], name: string, result: string) =>
         J(
@@ -291,7 +291,7 @@ const SCENES: Scene[] = [
   [
     '',
     8,
-    `Let one request fetch while the others wait: a ${term('flight', 'single-flight lock')}. The lock needs a short time limit, in case that one crashes.`,
+    `So let only one go, and the others wait for its answer. This is a ${term('flight', 'single-flight lock')}. It needs a short time limit, in case that one crashes.`,
     (s) => {
       let o = '';
       for (let i = 0; i < 9; i++) {
@@ -361,7 +361,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Until a cache is back and filled, protect the database. Let in only what it can handle, and refuse the rest at once. That is ${term('shed', 'load shedding')}.`,
+    `Until the cache is back and full again, protect the database. Let in only what it can handle, and say no to the rest. This is ${term('shed', 'load shedding')}.`,
     (s) => {
       const n = range(24);
       const inside = n.filter((i) => i % 4 === 0 && s > 1.5 + i * 0.2).length;

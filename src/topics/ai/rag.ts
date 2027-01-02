@@ -113,7 +113,7 @@ const SCENES: Scene[] = [
   [
     'Prepare once',
     10.5,
-    `Turn every chunk into an ${term('rag-embed', 'embedding')}, numbers that hold its meaning. Save both, with the page they came from. This is the index.`,
+    `Prepare once: turn every chunk into an ${term('rag-embed', 'embedding')}, numbers that hold its meaning. Save both, with the page they came from. This is the index.`,
     (s) =>
       J(
         node(180, 150, 'Embedding model', { w: 160, h: 54, z: 16.5 }),

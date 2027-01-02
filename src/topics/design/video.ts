@@ -152,7 +152,7 @@ const SCENES: Scene[] = [
   [
     '',
     pathTime(CONVERT),
-    `Next, ${term('video-transcode', 'transcoding')}: making smaller versions of the video. It is slow, so it happens in the background.`,
+    `Next, we make smaller versions for slow phones. This is ${term('video-transcode', 'transcoding')}. It is slow, so it happens in the background.`,
     path(PARTS, LINKS, CONVERT),
   ],
   ['', pathTime(WATCH), 'Last, watching. Our service only says where the pieces are. The heavy data comes from a CDN near Ravi.', path(PARTS, LINKS, WATCH)],
@@ -270,7 +270,7 @@ const SCENES: Scene[] = [
   [
     '',
     10,
-    `The fix is ${term('video-abr', 'adaptive bitrate')}. Before each piece, the player checks the network and chooses a quality that fits.`,
+    `So let the quality change. Before each piece, the player checks the network and picks a quality that fits. This is ${term('video-abr', 'adaptive bitrate')}.`,
     (s) => {
       const k = clamp((s - 0.5) / 6.5);
       const x = (i: number) => 43 + i * 30.5;

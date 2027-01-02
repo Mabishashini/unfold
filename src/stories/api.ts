@@ -17,9 +17,33 @@ const CALLS: [string, string, number][] = [
 ];
 const SCENES: Scene[] = [
   [
-    'What is an API?',
+    'Why not just open the database?',
+    8,
+    'Your app is on a phone. The orders are in a database far away. If every phone could open it directly, anyone could read or delete everything.',
+    (s) => {
+      const bad = s > 3.2;
+      return J(
+        [0, 1, 2].map((i) => wire([70 + i * 110, 96], [180, 214], bad && i === 2)),
+        [0, 1, 2].map((i) => node(70 + i * 110, 72, ['Asha', 'Ravi', 'A stranger'][i], { c: i === 2 && bad ? 'alarm' : 'mint', w: 98, h: 48 })),
+        [0, 1]
+          .map((i) =>
+            range(3).map(
+              (k) =>
+                s > 0.5 + k * 1.3 + i * 0.3 &&
+                s < 1.3 + k * 1.3 + i * 0.3 &&
+                dot(...move(s, 0.5 + k * 1.3 + i * 0.3, 1.3 + k * 1.3 + i * 0.3, [70 + i * 110, 96], [180, 214]), 7),
+            ),
+          )
+          .flat(),
+        node(180, 246, 'Database', { c: s > 4.6 ? 'alarm' : 'butter', w: 190, h: 66, z: 17, sub: s > 4.6 ? 'all orders deleted' : 'all orders' }),
+        fade(s, 5.4, 180, 326, 'No door, no guard', 18, ALERT),
+      );
+    },
+  ],
+  [
+    'The agreed way to ask',
     8.5,
-    `An app needs something from a server. An ${term('api', 'API')} is the agreed way to ask for it, and the agreed shape of the answer.`,
+    `So we put a server in between, and agree on how to ask it. That agreement is an ${term('api', 'API')}: what you may ask, and what comes back.`,
     (s) =>
       J(
         shape('M28 66V294M332 294V66', 'none', { line: 'line', w: 1.6 }),
@@ -36,7 +60,7 @@ const SCENES: Scene[] = [
   [
     'Things and actions',
     12,
-    `${term('rest', 'REST')} gives every thing its own URL. The method says what to do with it: GET reads, POST creates, PUT replaces, DELETE removes.`,
+    `${term('rest', 'REST')} is one style. Every thing has its own URL. The method says what to do with it: GET reads, POST creates, PUT replaces, DELETE removes.`,
     (s) => {
       const i = CALLS.filter((c) => s >= c[2]).length - 1;
       const at = (n: number) => s - CALLS[n][2];
@@ -67,7 +91,7 @@ const SCENES: Scene[] = [
   [
     '',
     10.5,
-    `The reply gets lost, so the app sends again. PUT twice ends the same as once: it is ${term('api-idempotent', 'idempotent')}. POST twice makes two orders.`,
+    `The reply gets lost, so the app sends again. PUT twice gives the same result as once. That is called ${term('api-idempotent', 'idempotent')}. POST twice makes two orders.`,
     (s) => {
       const drop = (x: number, a: number) => s > a && s < a + 1 && dot(...move(s, a, a + 0.9, [x, 78], [x, 196]), 9, '#d9578f');
       return J(
@@ -92,7 +116,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `To repeat a POST safely, the app adds an ${term('idem', 'idempotency key')}. The server has seen key 7, so it sends back the first result and charges nothing.`,
+    `How to repeat a POST safely? Send a number with it, an ${term('idem', 'idempotency key')}. The server has seen key 7 before, so it returns the first result and charges nothing.`,
     (s) =>
       pair(s, s > 2.8 && s < 4 ? 'stress' : 'ok') +
       go(s, 0.4, 1.5, X1, X2, 'Pay, key 7') +
@@ -107,7 +131,7 @@ const SCENES: Scene[] = [
   [
     'Whose fault?',
     12,
-    `The ${term('status', 'status code')} says who must act. 4xx: your request is wrong, so repeating it will not help. 5xx: the server failed, so a later try may work.`,
+    `Every reply has a ${term('status', 'status code')}. 4xx: you asked wrong, so asking again will not help. 5xx: the server failed, so try again later.`,
     (s) => {
       const lane = (y: number, a: number, codes: string[], ask: string) => {
         const L: Point = [84, y],
@@ -137,7 +161,7 @@ const SCENES: Scene[] = [
   [
     'GraphQL and gRPC',
     7,
-    `With REST, the server decides the fields. This screen needs only a name, and gets the whole profile. That is ${term('over', 'over-fetching')}.`,
+    `REST has a weak side. The server decides what comes back. This screen needs only a name, but gets the whole profile. That is ${term('over', 'over-fetching')}.`,
     (s) =>
       pair(s, s > 3 ? 'stress' : 'ok') +
       go(s, 0.4, 1.4, X1, X2, 'GET') +
@@ -148,7 +172,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `With ${term('gql', 'GraphQL')}, the app lists the fields it wants. It can also ask for related things, such as posts, in the same request.`,
+    `So let the app choose. With ${term('gql', 'GraphQL')}, it lists the fields it wants. It can also ask for related things, such as posts, in the same request.`,
     (s) =>
       J(
         wire([88, 206], [274, 206]),
@@ -164,7 +188,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `The work moves to the server. Ten posts, each asking for its author, can become 11 queries. This is the ${term('api-n1', 'N+1 problem')}. The fix is to ask in groups.`,
+    `But now the server works harder. Ten posts, each asking for its author, can become 11 queries. This is the ${term('api-n1', 'N+1 problem')}. The fix: ask for all authors at once.`,
     (s) => {
       const fixed = s > 6.2;
       const n = fixed ? (s > 8.6 ? 2 : s > 7.2 ? 1 : 0) : s < 1.3 ? 0 : 1 + range(10).filter((i) => s > 2.3 + i * 0.3).length;
@@ -191,7 +215,7 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    `With ${term('grpc', 'gRPC')}, one service calls a function on another. Messages are binary ${term('proto', 'Protocol Buffers')}: both sides know field 1 is the id, so names are never sent.`,
+    `Between your own services, speed matters more. ${term('grpc', 'gRPC')} sends small binary messages, ${term('proto', 'Protocol Buffers')}. Both sides know field 1 is the id, so names are never sent.`,
     (s) =>
       J(
         wire([104, 44], [256, 44]),
@@ -253,7 +277,7 @@ const SCENES: Scene[] = [
   [
     'WebSocket',
     7.5,
-    `For chat and live maps, ${term('ws', 'WebSocket')} keeps one line open, so both sides can speak at any time.`,
+    `In all of these, only the app can start. But a chat message can come at any time. ${term('ws', 'WebSocket')} keeps one line open, so both sides can speak.`,
     (s) =>
       `<path d="M88 150H274M88 188H274" stroke="var(--line)" stroke-width="1.4"/>` +
       pair(s) +
@@ -265,7 +289,7 @@ const SCENES: Scene[] = [
   [
     'Long lists',
     12,
-    `Send long lists in pages. An offset makes the database read all the skipped rows first. A ${term('cursor', 'cursor')} says “after this post”, and the index jumps there.`,
+    `Never send a million rows. Send pages. “Skip 10,000 rows” is slow, because the database still reads them. A ${term('cursor', 'cursor')} says “after this post” and jumps there.`,
     (s) => {
       const n = 24,
         x = (i: number) => 22 + i * 13.2;

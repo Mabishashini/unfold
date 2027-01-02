@@ -29,9 +29,31 @@ const cellAt = (x: number, y: number, v: number, c: string) => node(x, y, String
 
 const SCENES: Scene[] = [
   [
+    'Why not a plain file?',
+    8.5,
+    'A small shop writes its orders in a text file. One name is misspelled, one price is missing, and nothing stops it. We need rules.',
+    (s) =>
+      J(
+        bar(40, 40, 280, 214, 'card'),
+        [
+          ['Asha, tea, 99', false],
+          ['Asah, pen, 40', true],
+          ['Ravi, cup,', true],
+          ['Ravi, tea, 99', false],
+        ].map(([t, bad], i) =>
+          J(
+            bad && s > 3 + i * 0.7 && bar(54, 58 + i * 46, 252, 36, 'alarm'),
+            `<g opacity="${show(s, 0.3 + i * 0.5)}">${left(70, 82 + i * 46, String(t), 18)}</g>`,
+          ),
+        ),
+        fade(s, 5.6, 180, 296, 'Is Asah the same as Asha?', 17, ALERT),
+        fade(s, 6.3, 180, 326, 'What did the cup cost?', 17, ALERT),
+      ),
+  ],
+  [
     'SQL: tables with rules',
     7.5,
-    `SQL databases keep data in tables. The ${term('schema', 'schema')} says which columns exist, and every row must follow it.`,
+    `So use a database with rules. An SQL database keeps data in tables. The ${term('schema', 'schema')} says which columns there are, and every row must follow it.`,
     (s) =>
       J(
         txt(180, 40, 'users', 18),
@@ -53,7 +75,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Each fact is stored once. When you need two things together, you ${term('join', 'join')} the tables.`,
+    `Write each fact only once. Asha’s name is in users, her orders are in orders. To see both together, you ${term('join', 'join')} the tables.`,
     (s) =>
       J(
         txt(88, 34, 'users', 16),
@@ -100,7 +122,7 @@ const SCENES: Scene[] = [
   [
     '',
     10.5,
-    `A ${term('transaction', 'transaction')} makes several changes together, or none. The machine dies after taking ₹500 from Asha. When it restarts, that half is undone.`,
+    `Some changes belong together. ₹500 leaves Asha, then the machine dies. With a ${term('transaction', 'transaction')}, that half is undone: all changes happen, or none.`,
     (s) => {
       const taken = s > 1.8 && s < 6;
       const crash = s > 3.4 && s < 5.6;
@@ -121,9 +143,9 @@ const SCENES: Scene[] = [
     'tx',
   ],
   [
-    'NoSQL: four families',
+    'NoSQL: four other ways',
     7,
-    `NoSQL means many different things. The simplest is ${term('kv', 'key-value')}: give a key, get a value back, very fast.`,
+    `Not every app needs tables. A cart only asks: give me cart 7. A ${term('kv', 'key-value')} store does just that: give a key, get a value. Very fast.`,
     (s) =>
       J(
         ['cart:7', 'user:1', 'otp:99'].map((k, i) =>
@@ -140,7 +162,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `${term('docdb', 'Document')} databases keep each item whole, with its own fields. In one table, those would be empty cells. PostgreSQL can hold such documents too.`,
+    `Products differ. A shirt has a size, a book has pages. In one table, many cells stay empty. A ${term('docdb', 'document')} database keeps each item whole, with its own fields.`,
     (s) => {
       const heads = ['name', 'price', 'colour', 'size', 'pages'];
       const rows = [
@@ -175,7 +197,7 @@ const SCENES: Scene[] = [
   [
     '',
     11,
-    `${term('widecol', 'Wide-column')} databases choose the machine by part of the key, here the chat. Inside, rows stay sorted by time, so the latest messages sit side by side.`,
+    `Chats get endless new messages. A ${term('widecol', 'wide-column')} database gives each chat to one machine, sorted by time. So the latest messages sit side by side.`,
     (s) => {
       const X = [66, 180, 294];
       // Chat, its message times in the order they arrive.
@@ -209,7 +231,7 @@ const SCENES: Scene[] = [
   [
     '',
     13,
-    `Why are writes so quick? Each goes to a log and to memory: done. Full memory is saved as one sorted file. This is an ${term('sql-lsm', 'LSM tree')}.`,
+    `Why are writes so quick? Each goes to a log and into memory. Done. When memory is full, it is saved as one sorted file. An ${term('sql-lsm', 'LSM tree')}.`,
     (s) => {
       const list = [7, 2, 9, 4];
       const at = (i: number) => 0.5 + i * 1.2;
@@ -246,7 +268,7 @@ const SCENES: Scene[] = [
   [
     '',
     7.5,
-    `${term('graphdb', 'Graph')} databases store connections. Great for questions like friends of friends.`,
+    `And friends of friends? In tables, that is join after join. A ${term('graphdb', 'graph')} database stores the connections themselves, and just follows them.`,
     (s) => {
       const p: [number, number, string][] = [
         [180, 64, 'Asha'],
@@ -275,7 +297,7 @@ const SCENES: Scene[] = [
   [
     'How to choose',
     11,
-    `In NoSQL you often store the answer ready-made, so names are ${term('denorm', 'repeated')}. One read, no join. But if Asha changes her name, every copy must change.`,
+    `NoSQL often stores the answer ready-made, so names are ${term('denorm', 'repeated')}. One read, no join. But if Asha changes her name, every copy must change.`,
     (s) => {
       const items = ['Tea, ₹199', 'Cup, ₹99', 'Pen, ₹40', 'Bag, ₹799'];
       const late = s > 4.4;
@@ -299,7 +321,7 @@ const SCENES: Scene[] = [
   [
     '',
     12,
-    'These orders are stored by user, so “Asha’s orders” is one lookup. “All orders above ₹500” has no key to use, so it must read everything.',
+    'These orders are stored by user, so “Asha’s orders” is one lookup. “All orders above ₹500” has no key, so it must read everything.',
     (s) => {
       const users = ['Asha', 'Ravi', 'Meena', 'Divya', 'Bala'];
       const price = [199, 99, 799, 40, 650, 320, 90, 510, 75, 260, 999, 120, 480, 60, 530];
@@ -331,7 +353,7 @@ const SCENES: Scene[] = [
   [
     '',
     11.5,
-    'SQL is harder to split. On one machine, a join is quick. With users here and orders there, each match crosses the network. Many NoSQL databases skip joins.',
+    'Splitting SQL over machines is hard. On one machine, a join is quick. Over two, each match crosses the network. So many NoSQL databases skip joins.',
     (s) => {
       const apart = s > 4.4;
       const k = grow(s, 4.4, 5.2);

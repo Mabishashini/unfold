@@ -51,7 +51,7 @@ const SCENES: Scene[] = [
   [
     'Then, someone in charge',
     9,
-    `${term('k8s', 'Kubernetes')} runs containers on a group of machines. The machines are nodes. The control plane decides what goes where.`,
+    `${term('k8s', 'Kubernetes')} watches over containers on many machines. Each machine is a node. The part that decides is the control plane.`,
     (s) =>
       J(
         boss(),
@@ -63,7 +63,7 @@ const SCENES: Scene[] = [
   [
     '',
     8,
-    `It does not run containers directly. It runs ${term('pod', 'pods')}: usually one container, with its own network address.`,
+    `Its smallest piece is the ${term('pod', 'pod')}. Usually one container, with its own network address.`,
     (s) =>
       J(
         bar(80, 60, 200, 170, 'mint'),
@@ -77,7 +77,7 @@ const SCENES: Scene[] = [
   [
     'Say what you want',
     9,
-    `You do not give steps. You write down the result you want, in a ${term('deployment', 'Deployment')}: three copies of this app.`,
+    `You do not say how. You say what you want: three copies of this app. You write it in a ${term('deployment', 'Deployment')}.`,
     (s) =>
       J(
         card(50, 40, 260, ['kind: Deployment', 'spec:', '  replicas: 3', '  image: shop:v1'], show(s, 0.3), 'butter'),
@@ -94,7 +94,7 @@ const SCENES: Scene[] = [
   [
     'The loop that never stops',
     10,
-    `It keeps comparing what you want with what is running. Different? It fixes the difference. This is ${term('reconcile', 'reconciliation')}.`,
+    `It looks again and again: what do we want, and what is running? If they differ, it fixes it. This loop is ${term('reconcile', 'reconciliation')}.`,
     (s) => {
       const run = s < 2.6 ? 3 : s < 5.4 ? 2 : 3;
       return J(
@@ -117,7 +117,7 @@ const SCENES: Scene[] = [
   [
     'Finding a place',
     9,
-    `The ${term('scheduler', 'scheduler')} picks a node with enough free memory and CPU for each new pod.`,
+    `Where does a new pod go? The ${term('scheduler', 'scheduler')} picks a node with enough free memory and CPU.`,
     (s) =>
       J(
         boss('needs 2 GB'),
@@ -164,7 +164,7 @@ const SCENES: Scene[] = [
   [
     'One steady address',
     9.5,
-    `New pods get new addresses, so how do others find them? A ${term('kservice', 'Service')} is one fixed name that sends traffic to healthy pods.`,
+    `Each new pod gets a new address, so how do others find it? A ${term('kservice', 'Service')} is one name that never changes. It sends traffic to healthy pods.`,
     (s) =>
       J(
         node(180, 40, 'Other apps', { c: 'card', w: 130 }),
@@ -240,7 +240,7 @@ const SCENES: Scene[] = [
   [
     'Busy evening',
     9,
-    `When the pods work too hard, an ${term('hpa', 'autoscaler')} raises the number you want. The same loop does the rest.`,
+    `When the pods work too hard, an ${term('hpa', 'autoscaler')} raises the number you want: 3 becomes 5. The same loop does the rest.`,
     (s) => {
       const cpu = s < 3 ? 40 + 50 * grow(s, 0.5, 2.6) : 90 - 38 * grow(s, 3.4, 6);
       const n = s < 3 ? 3 : Math.min(6, 3 + Math.floor((s - 2.4) / 0.7));

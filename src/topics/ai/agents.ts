@@ -127,7 +127,7 @@ const SCENES: Scene[] = [
   [
     'When does it stop?',
     10.5,
-    `An agent can repeat the same search forever. So your code, not the model, holds the ${term('agents-stop', 'stop conditions')}: steps, time, money, no progress.`,
+    `An agent can repeat the same search forever. So your code, not the model, holds the ${term('agents-stop', 'stop conditions')}: too many steps, too much time or money, or no progress.`,
     (s) => {
       const turns = Math.min(4, Math.max(0, (s - 0.5) / 1.5));
       const deg = -90 + 360 * turns;
@@ -304,7 +304,7 @@ const SCENES: Scene[] = [
   [
     'Small errors add up',
     10,
-    'Say each step works 95 times in 100, and steps are independent. Ten steps in a row all work only 60 times in 100. Keep tasks short.',
+    'Say each step works 95 times in 100. Ten steps in a row all work only 60 times in 100. So keep tasks short.',
     (s) =>
       J(
         shape('M30 270H336', 'none', { line: 'line', w: 2 }),

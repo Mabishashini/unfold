@@ -109,7 +109,7 @@ const SCENES: Scene[] = [
   [
     'For habits, train',
     11,
-    `${term('finetune-ft', 'Fine-tuning')} continues the training with your own examples, often hundreds or more. The weights move, and the habit stays without long instructions.`,
+    `But a style is not a fact you can look up. So train it. ${term('finetune-ft', 'Fine-tuning')} shows the model your own examples, often hundreds or more. The habit stays without long instructions.`,
     (s) => {
       const k = grow(s, 0.8, 7);
       return J(

@@ -46,7 +46,7 @@ const SCENES: Scene[] = [
   [
     'Money that never was',
     11.5,
-    `Ravi’s transaction writes 5,000, but is not finished. Asha’s report reads it. Then Ravi’s is rolled back: cancelled. She used money that never existed: a dirty read.`,
+    'Ravi’s transaction writes 5,000, but is not finished. Asha’s report reads it. Then Ravi’s is cancelled. Her report used money that never existed. This is a dirty read.',
     (s) =>
       J(
         duel(
@@ -68,7 +68,7 @@ const SCENES: Scene[] = [
   [
     'Two reads, two answers',
     11.5,
-    `Let her see only finished work. Still, Ravi can finish between her two reads, and the same question gets two answers: a non-repeatable read.`,
+    'So show her only finished work. But Ravi can finish between her two reads. The same question gets two answers. This is a non-repeatable read.',
     (s) =>
       J(
         duel(
@@ -129,7 +129,7 @@ const SCENES: Scene[] = [
   [
     'Four levels',
     13,
-    `The SQL standard has four ${term('isolation-levels', 'levels')}. The table shows the least each must stop. PostgreSQL starts at read committed, MySQL at repeatable read.`,
+    `More safety means more waiting, so you can choose. The SQL standard has four ${term('isolation-levels', 'levels')}. PostgreSQL starts at read committed, MySQL at repeatable read.`,
     (s) => {
       const names = [
         ['Read', 'uncommitted'],
@@ -169,7 +169,7 @@ const SCENES: Scene[] = [
   [
     'Snapshots',
     12.5,
-    `How can reads stay the same while others write? The database keeps old row versions. At repeatable read, Asha sees those from her first read: ${term('isolation-mvcc', 'MVCC')}.`,
+    `How can her reads stay the same while others write? The database keeps old versions of each row. Asha sees the ones from her first read. This is ${term('isolation-mvcc', 'MVCC')}.`,
     (s) => {
       const x = (t: number) => 30 + t * 30;
       const now = clamp((s - 0.4) / 7.2) * 10;
@@ -195,7 +195,7 @@ const SCENES: Scene[] = [
   [
     'The lost sale',
     12,
-    'Two orders read the stock: 10. Both write 9. Two sold, one counted: a lost update. PostgreSQL and MySQL both allow this at their default level.',
+    'Two orders read the stock: 10. Both write 9. Two sold, but only one counted. This is a lost update. PostgreSQL and MySQL both allow it by default.',
     (s) =>
       J(
         duel(
@@ -276,7 +276,7 @@ const SCENES: Scene[] = [
   [
     'Different rows, same mistake',
     13,
-    `The rule: one doctor must stay on call. Both check, and see two. Each signs off, in a different row. Nothing clashes, and nobody is left: ${term('isolation-skew', 'write skew')}.`,
+    `The rule: one doctor must stay on call. Both check and see two. Each signs off, in a different row. No clash, and nobody is left. This is ${term('isolation-skew', 'write skew')}.`,
     (s) => {
       const off = [s > 5, s > 6.2];
       const left2 = 2 - off.filter(Boolean).length;
@@ -305,7 +305,7 @@ const SCENES: Scene[] = [
   [
     'Serializable',
     12.5,
-    `The top level promises a result as if they ran one by one. These two cannot fit any order, so the database cancels one. You must ${term('isolation-retry', 'try again')}.`,
+    `The top level, serializable, acts as if they ran one by one. That is impossible here, so the database cancels one. You must ${term('isolation-retry', 'try again')}.`,
     (s) => {
       const stop = s > 4.6;
       const again = s > 6.6;

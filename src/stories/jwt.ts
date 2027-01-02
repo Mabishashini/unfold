@@ -31,7 +31,7 @@ const SCENES: Scene[] = [
   [
     'One way: remember',
     9,
-    `The server can keep a list of who is logged in, called ${term('session', 'sessions')}. But then it must look you up on every request.`,
+    `Simplest idea: the server keeps a list of who is logged in, called ${term('session', 'sessions')}. But then it must look at that list for every request.`,
     (s) =>
       J(
         node(54, 110, 'Asha', { c: 'mint', w: 80 }),
@@ -61,7 +61,7 @@ const SCENES: Scene[] = [
   [
     'Another way: a pass',
     9,
-    `Or give Asha a signed pass and remember nothing. That pass is a ${term('jwtdef', 'JWT')}. She shows it with each request.`,
+    `Or keep no list. Give Asha a signed pass, like a cinema ticket. She shows it with each request. That pass is a ${term('jwtdef', 'JWT')}.`,
     (s) =>
       J(
         node(58, 90, 'Asha', { c: 'mint', w: 92, h: 56 }),
@@ -127,7 +127,7 @@ const SCENES: Scene[] = [
   [
     'Anyone can read it',
     9,
-    `The middle part is only encoded, in ${term('base64', 'Base64')}. It is not locked. Never put a password or a secret inside.`,
+    `The middle part is only written in another alphabet, ${term('base64', 'Base64')}. It is not locked, and anyone can read it. Never put a password inside.`,
     (s) =>
       J(
         node(180, 54, 'eyJuYW1lIjoiQXNoYSIs...', { w: 280, h: 52 }),
@@ -140,7 +140,7 @@ const SCENES: Scene[] = [
   [
     'Proof that it is real',
     9.5,
-    `The server mixes the first two parts with a secret key. The result is the ${term('signature', 'signature')}.`,
+    `So why trust it? The server mixes the first two parts with a secret key. The result is the ${term('signature', 'signature')}. Without the key, nobody can make it.`,
     (s) =>
       J(
         node(74, 64, 'Header', { c: 'hot', w: 108 }),
@@ -175,7 +175,7 @@ const SCENES: Scene[] = [
   [
     'Why people like it',
     9,
-    `Many services? Use a ${term('keypair', 'key pair')}. Only the login service can sign. Everyone else gets a key that can only check.`,
+    `Many services? Use a ${term('keypair', 'key pair')}: one key signs, the other only checks. The login service keeps the first. Everyone else gets the second.`,
     (s) =>
       J(
         node(180, 50, 'Asha + pass', { c: 'hot', w: 140, h: 48 }),
@@ -205,7 +205,7 @@ const SCENES: Scene[] = [
   [
     'The catch',
     9.5,
-    'You cannot easily take a pass back. If someone steals it, it works until it expires. So make it short, such as 15 minutes.',
+    'A pass is hard to take back, because nobody keeps a list. A stolen one works until it expires. So keep its life short, such as 15 minutes.',
     (s) => {
       const k = grow(s, 0.8, 6.4);
       return J(

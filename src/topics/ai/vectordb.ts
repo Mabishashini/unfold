@@ -78,7 +78,7 @@ const SCENES: Scene[] = [
   [
     'Closest to this',
     8.4,
-    `Every document is a point, placed by its meaning. To search by meaning, place the question too and take its ${term('vectordb-nn', 'nearest neighbours')}.`,
+    `An AI gives every document a place on a map, by meaning. To search, put the question there too and take its ${term('vectordb-nn', 'nearest neighbours')}. But how to find them fast?`,
     (s) => {
       // The circle ends between the third and the fourth nearest point.
       const [third, fourth] = nearest(Q, 4).slice(2);
@@ -163,7 +163,7 @@ const SCENES: Scene[] = [
   [
     'It can miss one',
     10.3,
-    `The walk checks few points, so it can miss a close one. This is ${term('vectordb-ann', 'approximate')} search. ${term('vectordb-recall', 'Recall')} is the share of true neighbours it found.`,
+    `The walk checks only a few points, so it can miss a close one. This is ${term('vectordb-ann', 'approximate')} search. ${term('vectordb-recall', 'Recall')} is the share of true neighbours it found.`,
     (s) =>
       J(
         range(10).map((i) => {

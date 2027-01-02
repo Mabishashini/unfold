@@ -143,7 +143,7 @@ const SCENES: Scene[] = [
   [
     'People with similar taste',
     10.4,
-    `Asha and Ravi like the same three songs. Ravi also likes a fourth, so suggest it to Asha. This is ${term('recs-collab', 'collaborative filtering')}. It needs no music facts.`,
+    `Asha and Ravi like the same three songs. Ravi also likes a fourth, so suggest it to Asha. This is ${term('recs-collab', 'collaborative filtering')}. It knows nothing about music.`,
     (s) => {
       const LIKES = [
         [1, 0, 1, 1, 0],

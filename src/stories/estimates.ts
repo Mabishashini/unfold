@@ -22,7 +22,7 @@ const SCENES: Scene[] = [
   [
     'How fast is fast',
     11,
-    `One request takes 100 ms: that is ${term('latency', 'latency')}. One worker finishes 10 a second: that is ${term('tput', 'throughput')}. Ten workers finish 100, but no request gets faster.`,
+    `One request takes 100 ms. That is ${term('latency', 'latency')}. One worker finishes 10 a second. That is ${term('tput', 'throughput')}. Ten workers finish 100, but no request gets faster.`,
     (s) => {
       const one = clamp((s - 0.5) / 3.4),
         ten = clamp((s - 5.2) / 3.4);
@@ -107,7 +107,7 @@ const SCENES: Scene[] = [
   [
     'The slow ones',
     8,
-    `Averages hide the slow ones. ${term('p99', 'p99')} is the time that 99 of every 100 requests beat.`,
+    `An average hides the slow ones. So look at ${term('p99', 'p99')}: 99 of 100 requests are faster than this. One in a hundred is slower.`,
     (s) =>
       J(
         range(100).map((i) => {
@@ -138,7 +138,7 @@ const SCENES: Scene[] = [
   [
     'How much traffic?',
     11.5,
-    'A photo app: 10 million people, 10 views each, is 100 million views a day. A day is about 100,000 seconds. So cross out five zeros.',
+    'Say 10 million people look at 10 photos a day: 100 million views. A day has about 100,000 seconds. So cross out five zeros: 1,000 a second.',
     (s) => {
       const gone = range(5).filter((i) => s > 4.2 + i * 0.6).length;
       const x = (i: number) => 32 + i * 35 + Math.floor(i / 3) * 5;
@@ -165,7 +165,7 @@ const SCENES: Scene[] = [
   [
     '',
     9,
-    `That is the average, and traffic is never flat. Build for the ${term('peak', 'peak')}. Three times the average is a fair first guess for a daily app.`,
+    `That is the average, but evenings are busier. Build for the busiest hour, the ${term('peak', 'peak')}. Three times the average is a fair first guess.`,
     (s) => {
       const k = grow(s, 0.4, 4);
       const d = range(Math.floor(k * 60) + 1)
@@ -183,7 +183,7 @@ const SCENES: Scene[] = [
   [
     'How much storage?',
     12,
-    'People add 1 million photos a day, 2 MB each: 2 TB a day. After a year, with three copies, that is 2.2 PB. Names and dates stay tiny.',
+    'Say 1 million photos a day, 2 MB each: 2 TB a day. After a year, with three copies, that is 2.2 PB. Names and dates stay tiny.',
     (s) => {
       const k = clamp((s - 0.6) / 6.5);
       const h = 200 * k;
@@ -210,7 +210,7 @@ const SCENES: Scene[] = [
   [
     'How wide a pipe?',
     12,
-    `Each view sends a small 200 KB photo. 1,000 a second is 200 MB a second. Networks count ${term('estimate-bits', 'bits')}, and a byte has 8: so 1.6 gigabits.`,
+    `Each view sends a 200 KB photo. 1,000 a second is 200 MB a second. Networks count in ${term('estimate-bits', 'bits')}, and a byte has 8: so 1.6 gigabits.`,
     (s) => {
       const on = s > 3.6;
       const g = mix(0, 1.6, grow(s, 3.6, 4.8)) + 3.2 * grow(s, 7, 8.4);
@@ -234,7 +234,7 @@ const SCENES: Scene[] = [
   [
     'How many servers?',
     11.5,
-    `One server has 50 workers. At 100 ms a request, it finishes 500 a second. A peak of 3,000 ${term('estimate-little', 'keeps 300 workers busy')}: 6 servers, plus 2 spare.`,
+    `Say a server has 50 workers, and a request takes 100 ms. So it finishes 500 a second. A peak of 3,000 ${term('estimate-little', 'keeps 300 workers busy')}: 6 servers, plus 2 spare.`,
     (s) => {
       const n = range(6).filter((i) => s > 1.2 + i * 0.9).length;
       const rest = 3000 - range(6).reduce((sum, i) => sum + 500 * grow(s, 0.9 + i * 0.9, 1.6 + i * 0.9), 0);

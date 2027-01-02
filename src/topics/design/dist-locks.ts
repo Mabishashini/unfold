@@ -35,7 +35,7 @@ const SCENES: Scene[] = [
   [
     'One shared lock',
     10,
-    `A lock inside one program is invisible to other machines. So both ask one shared store, such as Redis: create this key, only if it does not exist.`,
+    'A lock inside one program is not seen by the other. So both must ask one shared store, such as Redis: create this key, only if nobody has it.',
     (s) => {
       const a = s > 2.2;
       return J(
@@ -60,7 +60,7 @@ const SCENES: Scene[] = [
   [
     'Never released',
     10.5,
-    `Server A crashes while holding the lock. Now nobody can ever take it. So the lock gets an end time: a ${term('dist-locks-lease', 'lease')}.`,
+    `Server A gets the lock, then crashes. Now nobody can ever take it. So the lock ends by itself after some time. This is a ${term('dist-locks-lease', 'lease')}.`,
     (s) => {
       const k = clamp((s - 4.4) / 2.6);
       const dead = s > 1.4;
@@ -90,7 +90,7 @@ const SCENES: Scene[] = [
   [
     'The pause',
     12.2,
-    `But A may be alive and only frozen, for example by a long ${term('dist-locks-pause', 'pause')}. Its lease ends, B takes the lock, and then A wakes up.`,
+    `But what if A is not dead, only ${term('dist-locks-pause', 'frozen for a while')}? Its lease ends, and B takes the lock. Then A wakes up. Now two think they have it.`,
     (s) => {
       const x = (t: number) => 66 + t * 5.4;
       const now = clamp((s - 0.5) / 8.5) * 50;
@@ -121,7 +121,7 @@ const SCENES: Scene[] = [
   [
     'A number on every lock',
     12.5,
-    `The fix is a ${term('dist-locks-fence', 'fencing token')}. Each time the lock is given, its number goes up. The storage refuses any number lower than one it has seen.`,
+    `So number the locks. Each new one gets a higher number, a ${term('dist-locks-fence', 'fencing token')}. The storage refuses any number lower than one it has seen.`,
     (s) => {
       const seen = s > 4 ? 34 : 33;
       const late = s > 7;

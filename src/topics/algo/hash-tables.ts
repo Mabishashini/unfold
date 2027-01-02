@@ -45,7 +45,7 @@ const SCENES: Scene[] = [
   [
     'Turn the name into a number',
     9.5,
-    `A ${term('hash-tables-fn', 'hash function')} turns any key into a number. This toy one adds up the letters, with a as 1 and z as 26.`,
+    `To jump straight to milk, we need a number, not a word. A ${term('hash-tables-fn', 'hash function')} turns any key into a number. This toy one adds up the letters: a is 1, z is 26.`,
     (s) =>
       J(
         [...'milk'].map((ch, i) => {

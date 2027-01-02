@@ -42,7 +42,7 @@ const SCENES: Scene[] = [
   [
     'How to retry',
     8.5,
-    `But a thousand apps retrying at once can keep a weak server down. This is a ${term('retrystorm', 'retry storm')}.`,
+    `But a thousand apps trying again at the same moment can keep a weak server down. This is a ${term('retrystorm', 'retry storm')}.`,
     (s) => {
       const w = s % 2.6;
       return J(
@@ -57,7 +57,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `So wait longer each time: 1 second, then 2, 4, 8. This is ${term('backoff', 'exponential backoff')}, and it lets the server breathe.`,
+    `So wait longer each time: 1 second, then 2, 4, 8. This is ${term('backoff', 'exponential backoff')}. The server gets time to recover.`,
     (s) => {
       const t = [0, 1, 3, 7, 15];
       return J(
@@ -78,7 +78,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `Add ${term('backjitter', 'jitter')}, a little randomness. Without it, everyone waits the same time and comes back together again.`,
+    `But if all wait the same time, all come back together. So add a little random time. This is ${term('backjitter', 'jitter')}.`,
     (s) => {
       const r = [0.1, 0.35, 0.52, 0.68, 0.9, 0.22, 0.8, 0.45, 0.6, 0.02];
       return J(
@@ -153,7 +153,7 @@ const SCENES: Scene[] = [
   [
     'Safe to repeat',
     10,
-    `A ${term('timeout', 'timeout')} is harder. Maybe the server did the work, and only its answer got lost. Retry now, and Asha may pay twice.`,
+    `No answer, and your ${term('timeout', 'timeout')} is over. The hard case: maybe the server did the work, and only its reply got lost. Try again, and Asha may pay twice.`,
     (s) =>
       J(
         pair(s),

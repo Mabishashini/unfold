@@ -23,7 +23,7 @@ const SCENES: Scene[] = [
   [
     'Side by side',
     10.8,
-    `An ${term('arrays-lists-array', 'array')} keeps items side by side in memory. Each number here takes 4 bytes. Counting from 0, item 4 is one small sum away.`,
+    `Where do you keep ten numbers? Side by side. This is an ${term('arrays-lists-array', 'array')}. Each number here takes 4 bytes, so item 4, counting from 0, is one small sum away.`,
     (s) => {
       const k = clamp((s - 5) / 1);
       return J(
@@ -143,7 +143,7 @@ const SCENES: Scene[] = [
   [
     'Joined by links',
     9,
-    `A ${term('arrays-lists-list', 'linked list')} lets items sit anywhere. Each one also stores the address of the next. That stored address is called a ${term('arrays-lists-pointer', 'pointer')}.`,
+    `What if moving is too much work? A ${term('arrays-lists-list', 'linked list')} lets items sit anywhere. Each one also stores the address of the next. That stored address is a ${term('arrays-lists-pointer', 'pointer')}.`,
     (s) =>
       J(
         ITEMS.map(([v, at, next, u, w], i) => {

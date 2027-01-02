@@ -15,7 +15,7 @@ const SCENES: Scene[] = [
   [
     'Why keep copies',
     10.5,
-    `One database, one machine. If it dies, the app stops. ${term('repl', 'Replication')} keeps full copies on other machines: one ${term('leader', 'leader')}, and its followers.`,
+    `One database on one machine. If it dies, the app stops. So keep full copies on others. This is ${term('repl', 'replication')}: one ${term('leader', 'leader')}, and its followers.`,
     (s) => {
       if (s < 4.4)
         return (
@@ -35,9 +35,9 @@ const SCENES: Scene[] = [
     },
   ],
   [
-    'How it works',
+    'How copies stay equal',
     13,
-    `Every write goes to the leader, which adds it to a numbered ${term('repl-log', 'log')}. Followers copy that log in order. After a break, one asks for all it missed.`,
+    `All writes go to the leader. It writes them in a numbered list, a ${term('repl-log', 'log')}. Followers copy the list in order. After a break, they ask for what they missed.`,
     (s) => {
       const Y = [96, 186, 276];
       const X = (i: number) => 128 + i * 48;
@@ -69,9 +69,9 @@ const SCENES: Scene[] = [
     'event-log',
   ],
   [
-    '',
+    'A bonus',
     8,
-    'Reads can go to the followers. Need to serve more reads? Add another one. Writes still depend on one leader.',
+    'Followers have the same data, so they can answer reads. Too many reads? Add a follower. But writes still go to one leader.',
     (s) => {
       const k = ease(seg(s, 3.4, 4.4)),
         xs = k ? [50, 137, 223, 310].map((x, i) => (i < 3 ? mix(FX[i], x, k) : mix(310, x, k))) : FX;
@@ -84,9 +84,9 @@ const SCENES: Scene[] = [
     },
   ],
   [
-    '',
+    'When to say “done”',
     11,
-    `With ${term('sync', 'synchronous')} replication, the leader waits for a follower before it says done. Nothing confirmed is lost, but every write pays for that trip.`,
+    `The leader can wait until a follower has the copy. This is ${term('sync', 'synchronous')}. Nothing confirmed is lost, but every write waits for that trip.`,
     (s) =>
       wires([180]) +
       app(s) +
@@ -103,7 +103,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `With ${term('async', 'asynchronous')} replication, it says done at once and copies later. Fast, but a crash can lose the newest writes.`,
+    `Or it says done at once and copies later. This is ${term('async', 'asynchronous')}. Fast, but if the leader crashes now, the newest writes are gone.`,
     (s) => {
       const dead = s > 4;
       return (
@@ -121,7 +121,7 @@ const SCENES: Scene[] = [
   [
     'What goes wrong',
     9.5,
-    `Followers run slightly behind. That is ${term('lag', 'replication lag')}. Asha changes her name, reloads, and sees the old one.`,
+    `Followers are a little late. This is ${term('lag', 'replication lag')}. Asha changes her name, opens the page again, and sees the old one.`,
     (s) =>
       wire(TOP, [92, 190]) +
       wire(TOP, [268, 190]) +
@@ -138,7 +138,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    `One fix is ${term('ryw', 'read your own writes')}. For a short time after Asha saves, her reads go to the leader.`,
+    `Fix: for a short time after she saves, Asha reads from the leader. This is called ${term('ryw', 'read your own writes')}.`,
     (s) =>
       wire(TOP, [92, 190]) +
       wire(TOP, [268, 190]) +
@@ -155,7 +155,7 @@ const SCENES: Scene[] = [
   [
     '',
     9.5,
-    `If the leader dies, the follower with the newest data is promoted, and writes move to it. That is ${term('failover', 'failover')}.`,
+    `The leader dies. The follower with the newest data becomes the new leader, and writes go there. This is ${term('failover', 'failover')}.`,
     (s) => {
       const dead = s > 1.4,
         up = s > 3.6;
@@ -176,7 +176,7 @@ const SCENES: Scene[] = [
   [
     '',
     10,
-    `The old leader wakes up and still accepts writes. That is ${term('split', 'split brain')}. So a leader must have a majority.`,
+    `Then the old leader wakes up and takes writes too. Two leaders: ${term('split', 'split brain')}. So you may lead only if more than half agree, a majority.`,
     (s) => {
       const vote = s > 5;
       return (
@@ -193,9 +193,9 @@ const SCENES: Scene[] = [
     'leader',
   ],
   [
-    'Other shapes',
+    'Other ways',
     11.5,
-    `${term('multi', 'Multi-leader')}: several places accept writes, quick for users nearby. But two edits can conflict. A common rule, ${term('repl-lww', 'last write wins')}, quietly drops one.`,
+    `What if Chennai and London both take writes? That is ${term('multi', 'multi-leader')}. Two edits can clash. A common rule, ${term('repl-lww', 'last write wins')}, silently drops one.`,
     (s) => {
       const met = s > 3.6;
       const done = s > 6.4;
@@ -219,7 +219,7 @@ const SCENES: Scene[] = [
   [
     '',
     10,
-    `Leaderless databases use a ${term('quorum', 'quorum')}. Write to 2 of 3, read from 2 of 3. The two groups always share one.`,
+    `Or no leader at all. Write to 2 of 3 copies, and read from 2 of 3. One copy is always in both groups, so you see the newest. A ${term('quorum', 'quorum')}.`,
     (s) => {
       const w = s > 2,
         rd = s > 4;

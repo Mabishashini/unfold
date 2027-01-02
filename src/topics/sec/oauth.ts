@@ -217,7 +217,7 @@ const SCENES: Scene[] = [
   [
     'A stolen code',
     9.5,
-    'On a phone, a bad app may manage to catch the code. It asks Google for the token. How can Google tell them apart?',
+    'But on a phone, a bad app may manage to catch the code. It asks Google for the token. How can Google tell them apart?',
     (s) =>
       J(
         wire([150, 84], [84, 232]),

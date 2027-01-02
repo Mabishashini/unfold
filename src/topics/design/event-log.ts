@@ -77,7 +77,7 @@ const SCENES: Scene[] = [
   [
     'Split the log',
     11.5,
-    `One log on one machine has a limit. So a topic is cut into ${term('event-log-part', 'partitions')}, on different machines. A hash of the order id chooses which.`,
+    `One machine cannot hold an endless log. So a topic is cut into ${term('event-log-part', 'partitions')}, on different machines. A hash of the order id chooses which.`,
     (s) => {
       const list = ['A', 'B', 'A', 'C', 'B', 'A', 'D', 'C', 'B'];
       const to: Record<string, number> = { A: 0, B: 2, C: 1, D: 1 };
@@ -110,7 +110,7 @@ const SCENES: Scene[] = [
   [
     'Order, but only inside one',
     13.5,
-    `Kafka keeps order inside one partition, and never between them. Spread order 7 around, and “cancelled” may be read before “placed”. Use its id as the key.`,
+    'Order is kept inside one partition, not between them. If order 7 is spread out, “cancelled” may be read before “placed”. So use the order id as the key.',
     (s) => {
       const W = ['placed', 'paid', 'cancelled'];
       const key = s > 6.6;
@@ -138,7 +138,7 @@ const SCENES: Scene[] = [
   [
     'Readers in a group',
     12.5,
-    `Servers share the work as a ${term('event-log-group', 'consumer group')}. Each partition has exactly one reader in the group. With 3 partitions, a fourth reader sits idle.`,
+    `One reader is too slow? Add more, as a ${term('event-log-group', 'consumer group')}. Each partition has exactly one reader in the group. So with 3 partitions, a fourth reader has no work.`,
     (s) => {
       const t = (i: number) => s > 0.5 + i * 1.2;
       const y4 = [62, 132, 202, 272];
@@ -193,7 +193,7 @@ const SCENES: Scene[] = [
   [
     'Save your place: when?',
     14,
-    `Work first, then save the offset: a crash between them repeats an event. Save first, then work: a crash loses it. Most teams choose the repeat.`,
+    'When do you save your place? After the work: a crash repeats an event. Before the work: a crash loses one. Most teams choose the repeat.',
     (s) => {
       const row = (y: number, t: number, after: boolean) => {
         // The reader works on 5 and dies between its two actions, then starts again.
@@ -259,7 +259,7 @@ const SCENES: Scene[] = [
   [
     'Not losing events',
     12.5,
-    `Each partition has a leader and copies on other machines. With ${term('event-log-acks', 'acks=all')}, the sender hears “saved” only after the in-sync copies have it too.`,
+    `Machines die, so each partition has copies on others. With ${term('event-log-acks', 'acks=all')}, the sender hears “saved” only after the in-sync copies have it too.`,
     (s) => {
       const xs = [66, 180, 294];
       const dead = s > 6;
@@ -288,7 +288,7 @@ const SCENES: Scene[] = [
   [
     'Falling behind',
     12,
-    `100 events arrive each second, and readers finish 80. The gap is called ${term('event-log-lag', 'lag')}, and it grows by 1,200 a minute. Watch it before anything else.`,
+    `Say 100 events come each second, and readers finish 80. The gap is called ${term('event-log-lag', 'lag')}. It grows by 1,200 a minute, so watch it first.`,
     (s) => {
       const k = clamp((s - 0.5) / 5.5);
       const head = 60 + 270 * k;

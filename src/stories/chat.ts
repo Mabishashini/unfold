@@ -116,7 +116,7 @@ const SCENES: Scene[] = [
   [
     'The numbers',
     9.5,
-    'Say 50 million people send 40 messages a day. That is about 23,000 a second, and more in the evening.',
+    'Say 50 million people send 40 messages a day. That is about 23,000 a second on average, and more in the evening.',
     (s) =>
       sums(s, [
         ['People each day', '50 million'],
@@ -128,7 +128,7 @@ const SCENES: Scene[] = [
   [
     'Staying connected',
     9.5,
-    `With plain HTTP, the phone must keep asking: anything new? A ${term('ws', 'WebSocket')} stays open, so the server can speak first.`,
+    `With plain HTTP, the phone must keep asking: anything new? That is wasteful. A ${term('ws', 'WebSocket')} stays open, so the server can speak first.`,
     (s) =>
       J(
         ['Asking again and again', 'One open connection'].map((t, i) => {
@@ -173,7 +173,7 @@ const SCENES: Scene[] = [
   [
     '',
     8.5,
-    'Each connection costs a little memory. If one server can hold 100,000, then 10 million people need 100 servers.',
+    'Each open line costs a little memory. Say one server can hold 100,000. Then 10 million people need 100 servers.',
     (s) =>
       J(
         range(100).map((i) => {
@@ -186,7 +186,7 @@ const SCENES: Scene[] = [
   [
     'Finding Ravi',
     9,
-    `So how does server 1 find him? A small, fast ${term('sessions', 'connection table')} remembers which server holds each person.`,
+    `Asha is on server 1. Ravi is on another one, but which? A small, fast ${term('sessions', 'connection table')} remembers who is where.`,
     (s) =>
       J(
         node(62, 200, 'Server 1', { c: 'sky', w: 92, h: 54, sub: 'Asha' }),
@@ -293,7 +293,7 @@ const SCENES: Scene[] = [
   [
     'The ticks',
     8.5,
-    `That is what the ticks mean. Each one is an ${term('ack', 'acknowledgement')} from a different place.`,
+    `Did it arrive? Each place answers “got it”. This is an ${term('ack', 'acknowledgement')}, and it is what each tick means.`,
     (s) =>
       J(
         [
@@ -430,7 +430,7 @@ const SCENES: Scene[] = [
   [
     'Where messages live',
     9.5,
-    `${term('sharding', 'Shard')} by chat and sort by number. Then opening a chat reads the last page from one machine.`,
+    `All messages of one chat go to ${term('sharding', 'one machine')}, sorted by number. So opening a chat reads the last page from one place.`,
     (s) =>
       J(
         node(180, 42, 'Open chat 7', { c: 'mint', w: 140 }),
@@ -454,7 +454,7 @@ const SCENES: Scene[] = [
   [
     'Groups',
     9.5,
-    `Store a group message once, then send it to each member. This is ${term('fanout', 'fan-out')}. 500 is fine. A million is not.`,
+    `Store a group message once, then send it to each member. This is ${term('fanout', 'fan-out')}. For 500 members it is fine. For a million it is not.`,
     (s) =>
       J(
         node(180, 44, 'hi all', { c: 'hot', w: 110 }),
