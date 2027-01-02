@@ -1,16 +1,14 @@
 {
   "name": "Unfold",
   "short_name": "Unfold",
-  "description": "Tech ideas explained as short animations.",
+  "description": "Ideas explained as short animations.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fff3f7",
   "theme_color": "#fff3f7",
-  "categories": [
-    "education"
-  ],
+  "categories": ["education"],
   "icons": [
     {
       "src": "icon-192.png",
