@@ -1,10 +1,11 @@
 import { streak, today } from './days';
-import { $, still } from './dom';
-import { badges, cheer, drawing, level, points } from './game';
+import { $, all, still } from './dom';
+import { badges, cheer, dayCheer, drawing, level, points, shapeDays } from './game';
 import { AREA_STORIES, DESIGNS, following, ORDER, skyFolds } from './home';
 import { questionsName } from './player';
 import { folds, FOLDS, type Progress } from './progress';
 import { constellation, gem, shape } from './sky';
+import { applause, chime, hush, setSound, soundOn } from './sound';
 import { PARENT, STORIES } from './stories';
 
 const PASTELS = ['#f7a8c8', '#d5c4fb', '#f5c95e', '#fff3f7', '#c9f0df', '#cde2ff'];
@@ -66,49 +67,120 @@ function confetti(canvas: HTMLCanvasElement) {
   requestAnimationFrame(tick);
 }
 
-/** The screen after a finished story: what was gained, and where to go next. */
+/** Counts a number up on the screen. */
+function countUp(el: HTMLElement, from: number, to: number, wait: number) {
+  if (still || from === to) return void (el.textContent = String(to));
+  el.textContent = String(from);
+  const begin = performance.now() + wait;
+  const time = Math.min(900, 250 + (to - from) * 30);
+  const tick = (now: number) => {
+    const k = Math.min(1, Math.max(0, (now - begin) / time));
+    el.textContent = String(Math.round(from + (to - from) * (1 - (1 - k) ** 2)));
+    if (k < 1 && $('party').open) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+const HANDS = [6, 20, 34, 62, 78, 92, 48];
+/** Clapping hands that float up from below. */
+const claps = () =>
+  ($('pt-claps').innerHTML = still ? '' : HANDS.map((x, i) => `<i style="left:${x}%;animation-delay:${((i * 5) % 7) * 0.16}s">👏</i>`).join(''));
+
+const SPEAKER = '<path d="M4 9.5v5h3.500l4.500 4v-13l-4.500 4z"/>';
+function drawMute() {
+  const on = soundOn();
+  $('pt-mute').innerHTML =
+    `<svg viewBox="0 0 24 24" aria-hidden="true">${SPEAKER}<path d="${on ? 'M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11' : 'M16 9.500l5 5M21 9.500l-5 5'}"/></svg>`;
+  $('pt-mute').setAttribute('aria-pressed', String(on));
+}
+
+/** Seven stars for this week's shape, with the day each one was lit. */
+function weekRow(after: Progress, now: string) {
+  const { stars } = drawing(after.days, now);
+  const week = shapeDays(after.days, now).at(-1)!;
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = week[i];
+    const name = day ? new Date(`${day}T00:00:00Z`).toLocaleDateString('en', { weekday: 'narrow', timeZone: 'UTC' }) : '';
+    const picture = i < stars ? gem(0, 0, 13, ['var(--s1)', 'var(--s2)', 'var(--s3)'][i % 3], day ? folds(after, day) : 1) : gem(0, 0, 7, 'var(--s-off)', 1);
+    return `<div${i === stars - 1 ? ' class="new"' : ''}><svg viewBox="-20 -20 40 40" fill="none">${picture}</svg><small>${name}</small></div>`;
+  }).join('');
+}
+
+/** After a finished lesson: first the applause for it, and then, once a day, the day it adds to the streak. */
 export function celebrate(before: Progress, after: Progress, story: string) {
   const now = today();
   const newDay = after.days.length > before.days.length;
   const days = streak(after.days, now);
-  const gained = points(after) - points(before);
   const was = level(points(before));
   const is = level(points(after));
   const had = new Set(badges(before, AREA_STORIES, DESIGNS).flatMap((b) => (b.got ? b.id : [])));
   const won = badges(after, AREA_STORIES, DESIGNS).filter((b) => b.got && !had.has(b.id));
-
-  $('pt-h').textContent = cheer(
-    after,
-    newDay,
-    now,
-    ORDER.every((id) => after.done.includes(id)),
-  );
-  $('pt-s').textContent = STORIES[story].title;
-  const { index, stars } = drawing(after.days, now);
+  const everything = ORDER.every((id) => after.done.includes(id));
   const count = folds(after, now);
-  // The first lesson of a day lights its star. The next ones fold that star, shown large.
-  $('pt-f').innerHTML = newDay
-    ? constellation(shape(index), stars, { size: 230, grow: true, folds: skyFolds(after).at(-1) })
-    : `<svg class="stars" viewBox="-50 -50 100 100" width="230" height="222" fill="none" aria-hidden="true"><g class="fold-a">${gem(0, 0, 30, 'var(--s3)', folds(before, now))}</g><g class="fold-b">${gem(0, 0, 30, 'var(--s3)', count)}</g></svg>`;
-  $('pt-d').textContent = newDay && stars === 7 ? `${days}-day streak. You completed the ${shape(index).name}` : `${days}-day streak`;
-  if (!newDay) $('pt-d').textContent = count >= FOLDS ? 'Your star shines like a diamond' : `${count} lessons today, so your star has ${count} folds`;
-  const notes = gained ? [`+${gained} points`] : [];
-  const score = after.quiz[story];
-  if (score && before.quiz[story] !== score) notes.push(`Quiz: ${score[0]} of ${score[1]}`);
-  if (is.number > was.number) notes.push(`Level ${is.number}: ${is.name}`);
-  notes.push(...won.map((b) => `Badge: ${b.name}`));
-  $('pt-n').innerHTML = notes.map((n) => `<span>${n}</span>`).join('');
+
   const next = following(story);
   $('pt-next').href = `#${next}`;
   $('pt-next').textContent = `Next: ${STORIES[next].title}`;
   $('pt-quiz').textContent = questionsName(story);
   $('pt-quiz').href = `#${PARENT[story] ?? story}-interview`;
-  $('party').showModal();
+
+  const show = (step: 'lesson' | 'day') => {
+    $('pt-in').dataset.step = step;
+    for (const el of all('#pt-in > *')) el.hidden = !(el.dataset.on ?? 'lesson day').includes(step);
+    for (const id of ['pt-next', 'pt-quiz', 'pt-x']) $(id).hidden = step === 'lesson' && newDay;
+    $('pt-go').hidden = step === 'day' || !newDay;
+    $('party').scrollTop = 0;
+  };
+
+  // The lesson.
+  show('lesson');
+  $('pt-h').textContent = cheer(after, false, now, everything);
+  $('pt-s').textContent = STORIES[story].title;
+  $('pt-f').innerHTML =
+    `<svg class="stars" viewBox="-50 -50 100 100" width="210" height="203" fill="none" aria-hidden="true">${newDay ? '' : `<g class="fold-a">${gem(0, 0, 30, 'var(--s3)', folds(before, now))}</g>`}<g class="fold-b">${gem(0, 0, 30, 'var(--s3)', count)}</g></svg>`;
+  $('pt-d').textContent = newDay ? '' : count >= FOLDS ? 'Your star shines like a diamond' : `${count} lessons today, so your star has ${count} folds`;
+  const gained = points(after) - points(before);
+  const notes = gained ? [`+<b id="pt-p">${gained}</b> points`] : [];
+  const score = after.quiz[story];
+  if (score && before.quiz[story] !== score) notes.push(`Quiz: ${score[0]} of ${score[1]}`);
+  if (is.number > was.number) notes.push(`Level ${is.number}: ${is.name}`);
+  notes.push(...won.map((b) => `Badge: ${b.name}`));
+  $('pt-n').innerHTML = notes.map((n) => `<span>${n}</span>`).join('');
+  drawMute();
+  claps();
+  if (!$('party').open) $('party').showModal();
+  if (gained) countUp($('pt-p'), 0, gained, 500);
   confetti($('pt-c'));
+  applause();
   if (!still) navigator.vibrate?.([30, 60, 30]);
+
+  // The day.
+  $('pt-go').onclick = () => {
+    const { index, stars } = drawing(after.days, now);
+    const { name } = shape(index);
+    const left = 7 - stars;
+    show('day');
+    $('pt-claps').innerHTML = '';
+    countUp($('pt-day'), days - 1, days, 700);
+    $('pt-dh').textContent = dayCheer(days);
+    $('pt-f').innerHTML = constellation(shape(index), stars, { size: 190, grow: true, folds: skyFolds(after).at(-1) });
+    $('pt-week').innerHTML = weekRow(after, now);
+    $('pt-d').textContent = left ? `${left} more ${left === 1 ? 'day' : 'days'} to finish the ${name}` : `You finished the ${name}`;
+    chime(left ? [523, 659, 784] : [523, 659, 784, 1047, 1319], 0.13);
+    if (!left) {
+      confetti($('pt-c'));
+      applause();
+    }
+    if (!still) navigator.vibrate?.(left ? 40 : [40, 50, 40, 50, 80]);
+  };
 }
 
 export function setupParty() {
   const close = () => $('party').close();
   for (const id of ['pt-next', 'pt-quiz', 'pt-x']) $(id).onclick = close;
+  $('party').addEventListener('close', hush);
+  $('pt-mute').onclick = () => {
+    setSound(!soundOn());
+    drawMute();
+  };
 }

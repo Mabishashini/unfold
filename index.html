@@ -359,12 +359,18 @@
     </dialog>
     <dialog id="party" aria-labelledby="pt-h">
       <canvas id="pt-c" aria-hidden="true"></canvas>
+      <div id="pt-claps" aria-hidden="true"></div>
+      <button id="pt-mute" aria-label="Sound"></button>
       <div id="pt-in" tabindex="-1" autofocus>
-        <h2 id="pt-h"></h2>
-        <p id="pt-s"></p>
+        <h2 id="pt-h" data-on="lesson"></h2>
+        <p id="pt-s" data-on="lesson"></p>
+        <p id="pt-big" data-on="day">Day <b id="pt-day"></b></p>
+        <h2 id="pt-dh" data-on="day"></h2>
         <div id="pt-f"></div>
+        <div id="pt-week" data-on="day" aria-hidden="true"></div>
         <b id="pt-d"></b>
-        <div id="pt-n"></div>
+        <div id="pt-n" data-on="lesson"></div>
+        <button class="btn go" id="pt-go">Continue</button>
         <a class="btn go" id="pt-next"></a>
         <a class="btn" id="pt-quiz">Interview questions</a>
         <button id="pt-x">Not now</button>

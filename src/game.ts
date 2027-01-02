@@ -115,6 +115,9 @@ const DAYS: Record<number, string> = {
   14: 'Two weeks of stars!',
   30: 'Thirty days. Wow.',
 };
+const DAILY = ['You showed up again', 'One more star in your sky', 'Small steps, big sky', 'You are on a roll', 'See you tomorrow?'];
+/** What to say about the streak itself. */
+export const dayCheer = (days: number) => DAYS[days] ?? DAILY[days % DAILY.length];
 /** What to say after a story. Milestones come first, and the others take turns so they never repeat back to back. */
 export function cheer(after: Progress, newDay: boolean, today: string, all: boolean): string {
   if (all) return 'You unfolded everything!';

@@ -1820,3 +1820,115 @@ main {
   stroke-width: 2;
   stroke-linejoin: round;
 }
+
+/* the applause, and the day it adds */
+#pt-in > [hidden] {
+  display: none;
+}
+#pt-claps {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#pt-claps i {
+  position: absolute;
+  bottom: -50px;
+  font-size: 34px;
+  font-style: normal;
+  opacity: 0;
+  animation: clap 2.6s ease-out both;
+}
+@keyframes clap {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(-14deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  40% {
+    transform: translateY(-34vh) rotate(12deg) scale(1.15);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-78vh) rotate(-10deg);
+  }
+}
+#pt-mute {
+  position: fixed;
+  z-index: 1;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border: 0;
+  background: none;
+  color: #e6cfdb;
+  cursor: pointer;
+}
+#pt-mute svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#pt-big {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--s3);
+}
+#pt-big b {
+  display: block;
+  font-size: 120px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  animation: day 0.6s 0.7s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+@keyframes day {
+  from {
+    transform: scale(0.82);
+  }
+}
+#pt-dh {
+  margin: 8px 0 12px;
+  font-size: 24px;
+}
+#pt-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  width: 100%;
+  margin-top: 10px;
+}
+#pt-week svg {
+  display: block;
+  width: 100%;
+  max-width: 46px;
+  margin: auto;
+  overflow: visible;
+}
+#pt-week small {
+  display: block;
+  min-height: 20px;
+  color: #e6cfdb;
+}
+#pt-week .new svg {
+  animation: light 0.8s 1s cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+}
+[data-step='day'] #pt-d {
+  margin: 14px 0 20px;
+}
+#pt-in #pt-go,
+#pt-n b {
+  font-weight: 600;
+}

@@ -5,6 +5,7 @@ import { today } from './days';
 import { celebrate } from './party';
 import { answered, learned, load, save } from './progress';
 import { star } from './sky';
+import { chime } from './sound';
 import { STORIES } from './stories';
 
 /** The quiz after a story: one question at a time, and the scene plays again when it helps. */
@@ -55,7 +56,10 @@ function answer(choice: number) {
   if (marks.length > at) return;
   const ok = choice === 0;
   marks.push(ok);
-  if (ok) right++;
+  if (ok) {
+    right++;
+    chime([659, 880], 0.09, 0.1);
+  }
   for (const b of $('ck-a').children as HTMLCollectionOf<HTMLButtonElement>) {
     b.disabled = true;
     if (b.dataset.a === '0') b.className = 'yes';
