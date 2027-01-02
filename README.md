@@ -16,7 +16,7 @@ Most explanations ask you to read a long post or sit through a long video. Unfol
 | Security          | Passwords, OAuth, HTTPS, passkeys                                              |
 | AI                | How models work and learn, RAG, agents, testing AI                             |
 
-Finished stories on other subjects wait in `later/` and are not shown in the app.
+What comes next is in [SYLLABUS.md](SYLLABUS.md). Finished stories on other subjects wait in `later/` and are not shown in the app.
 
 Stories link to each other: when a scene touches something that has its own story, you can go deeper and come back to the same moment.
 
