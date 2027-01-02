@@ -1,6 +1,7 @@
 import { term } from '../content/terms';
-import { card, rain, recap, show, tag, txt, type Scene, type Story } from '../draw';
-import { ALERT, bar, fade, grow, J, left, node, range, store, wire } from './kit';
+import { mix, recap, show, tag, txt, type Scene, type Story } from '../draw';
+import { ALERT, bar, dot, fade, grow, J, left, node, wire } from './kit';
+import { follow, move } from './shapes';
 
 const cell = (x: number, y: number, w: number, t: string, c = 'card', o = 1) =>
   `<g opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="28" rx="8" fill="var(--${c})"/>${left(x + 9, y + 19, t, 14)}</g>`;
@@ -22,6 +23,9 @@ const table = (x: number, y: number, widths: number[], rows: string[][], hot: nu
         .join(''),
     )
     .join('');
+
+/** One number in a log, in memory or in a file. */
+const cellAt = (x: number, y: number, v: number, c: string) => node(x, y, String(v), { c, w: 40, h: 36, z: 17 });
 
 const SCENES: Scene[] = [
   [
@@ -95,16 +99,25 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    7.5,
-    `They also give strong promises. A ${term('transaction', 'transaction')} makes several changes together, or none at all.`,
-    (s) =>
-      J(
-        node(180, 164, '', { c: 'card', w: 280, h: 170 }),
-        txt(180, 106, 'One transaction', 17),
-        node(180, 144, 'Asha  - ₹500', { c: s > 1.4 ? 'hot' : 'butter', w: 200, h: 42 }),
-        node(180, 196, 'Ravi  + ₹500', { c: s > 2.6 ? 'hot' : 'butter', w: 200, h: 42 }),
-        s > 4 && tag(s, 4, 180, 288, 'Both happened', 18),
-      ),
+    10.5,
+    `A ${term('transaction', 'transaction')} makes several changes together, or none. The machine dies after taking ₹500 from Asha. When it restarts, that half is undone.`,
+    (s) => {
+      const taken = s > 1.8 && s < 6;
+      const crash = s > 3.4 && s < 5.6;
+      return J(
+        `<g opacity="${crash ? 0.35 : 1}">`,
+        bar(24, 44, 312, 210, 'card'),
+        txt(180, 78, 'Transfer ₹500', 18),
+        node(102, 150, 'Asha', { c: taken ? 'hot' : 'butter', w: 128, h: 82, z: 17, sub: taken ? '₹500' : '₹1,000' }),
+        node(258, 150, 'Ravi', { c: 'butter', w: 128, h: 82, z: 17, sub: '₹200' }),
+        s > 0.5 && s < 1.9 && fade(s, 0.5, 102, 224, '- ₹500', 18, ALERT),
+        s > 2 && s < 3.4 && fade(s, 2, 258, 224, '+ ₹500', 18),
+        '</g>',
+        crash && tag(s, 3.4, 180, 150, 'Power off', 20),
+        s > 6 && fade(s, 6, 102, 224, 'put back', 16),
+        s > 6.6 && tag(s, 6.6, 180, 304, 'No money lost', 19),
+      );
+    },
     'tx',
   ],
   [
@@ -126,26 +139,109 @@ const SCENES: Scene[] = [
   ],
   [
     '',
-    7.5,
-    `${term('docdb', 'Document')} databases store a whole thing together, like a file. Each one may have different fields.`,
-    (s) =>
-      J(
-        card(22, 50, 152, ['name: Tea cup', 'price: 199', 'colour: pink'], show(s, 0.4), 'mint'),
-        card(186, 50, 152, ['name: T-shirt', 'price: 499', 'sizes: S, M, L', 'cloth: cotton'], show(s, 1.4), 'butter'),
-        fade(s, 2.8, 180, 206, 'Both fit in one collection', 17),
-        fade(s, 4, 180, 300, 'MongoDB, Firestore', 16),
-      ),
+    11,
+    `${term('docdb', 'Document')} databases keep each item whole, with its own fields. In one table, those would be empty cells. PostgreSQL can hold such documents too.`,
+    (s) => {
+      const heads = ['name', 'price', 'colour', 'size', 'pages'];
+      const rows = [
+        ['Cup', '199', 'pink', '', ''],
+        ['Shirt', '499', '', 'M, L', ''],
+        ['Book', '350', '', '', '240'],
+      ];
+      const colours = ['mint', 'butter', 'peach'];
+      const k = grow(s, 4.4, 5.8);
+      return J(
+        txt(180, 34, k < 0.5 ? 'One table for all' : 'One document for each', 17),
+        heads.map((h, c) => `<g opacity="${1 - k}">${node(40 + c * 70, 72, h, { c: 'lav', w: 66, h: 32, z: 14 })}</g>`),
+        rows.map((_, d) => `<g opacity="${k}">${bar(18 + d * 110, 84, 104, 152, colours[d])}</g>`),
+        rows
+          .map((row, d) => {
+            let n = 0;
+            return row.map((v, c) => {
+              const [x, y] = [40 + c * 70, 112 + d * 40];
+              if (!v)
+                return `<g opacity="${(1 - k) * show(s, 0.4 + d * 0.6)}"><rect x="${x - 33}" y="${y - 17}" width="66" height="34" rx="10" fill="none" stroke="#d9578f" stroke-width="1.6" stroke-dasharray="4 4"/></g>`;
+              const q = [70 + d * 110, 116 + n++ * 44];
+              return node(mix(x, q[0], k), mix(y, q[1], k), v, { c: 'card', w: mix(66, 88, k), h: 34, o: show(s, 0.4 + d * 0.6) });
+            });
+          })
+          .flat(),
+        s > 2.2 && s < 4.4 && fade(s, 2.2, 180, 260, '6 of 15 cells are empty', 17, ALERT),
+        fade(s, 6, 180, 274, 'Read one, and you have all of it', 17),
+        fade(s, 7.4, 180, 312, 'MongoDB, Firestore', 16),
+      );
+    },
   ],
   [
     '',
-    8,
-    `${term('widecol', 'Wide-column')} databases spread rows over many machines by key. They are built for huge numbers of writes.`,
-    (s) =>
-      J(
-        [66, 180, 294].map((x, i) => J(rain(s, 0.2 + i * 0.05, 60, 0.11, [180, 30], [x, 128], 14), store(x, 126, s, { label: `Machine ${i + 1}` }))),
-        fade(s, 2.4, 180, 264, 'Messages, sensor data, logs', 17),
-        fade(s, 4, 180, 300, 'Cassandra, ScyllaDB', 16),
-      ),
+    11,
+    `${term('widecol', 'Wide-column')} databases choose the machine by part of the key, here the chat. Inside, rows stay sorted by time, so the latest messages sit side by side.`,
+    (s) => {
+      const X = [66, 180, 294];
+      // Chat, its message times in the order they arrive.
+      const list: [number, number][] = [
+        [0, 2],
+        [1, 1],
+        [2, 3],
+        [0, 1],
+        [2, 1],
+        [1, 3],
+        [0, 3],
+        [1, 2],
+        [2, 2],
+      ];
+      return J(
+        X.map((x, i) => J(bar(x - 52, 118, 104, 158, 'card'), txt(x, 262, `Chat ${i + 1}`, 16), txt(x, 300, `Machine ${i + 1}`, 14))),
+        list.map(([c, n], i) => {
+          const a = 0.3 + i * 0.75;
+          if (s < a) return '';
+          const before = list.slice(0, i + 1).filter(([d, m]) => d === c && m < n).length;
+          const late = list.filter(([d, m], j) => d === c && m < n && j > i && s > 0.3 + j * 0.75 + 0.5).length;
+          const [x, y] = move(s, a, a + 0.7, [180, 50], [X[c], 146 + (before + late) * 38]);
+          return node(x, y, `10:0${n}`, { c: ['mint', 'butter', 'peach'][c], w: 84, h: 30 });
+        }),
+        txt(180, 28, 'New messages', 15),
+        fade(s, 7.8, 180, 342, 'Cassandra, ScyllaDB', 16),
+      );
+    },
+    'shard',
+  ],
+  [
+    '',
+    13,
+    `Why are writes so quick? Each goes to a log and to memory: done. Full memory is saved as one sorted file. This is an ${term('sql-lsm', 'LSM tree')}.`,
+    (s) => {
+      const list = [7, 2, 9, 4];
+      const at = (i: number) => 0.5 + i * 1.2;
+      const flush = s > 6.2;
+      const k = grow(s, 6.2, 7.4);
+      const inMem = list.filter((_, i) => s > at(i) + 0.6);
+      const sorted = [...inMem].sort((a, b) => a - b);
+      return J(
+        txt(180, 34, 'Writes', 16),
+        bar(112, 84, 224, 66, 'lav'),
+        txt(224, 174, s > 5 && s < 7.4 ? 'Memory is full' : 'Memory, kept sorted', 15),
+        bar(14, 84, 84, 66, 'card'),
+        txt(56, 174, 'Log, on disk', 14),
+        `<path d="M14 190H346" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/>`,
+        txt(40, 212, 'Disk', 15),
+        list.map((v, i) => s > at(i) && s < at(i) + 0.6 && cellAt(...move(s, at(i), at(i) + 0.6, [180, 50], [150 + i * 48, 117]), v, 'hot')),
+        inMem.length > 0 && inMem.map((v, i) => txt(28 + i * 18, 123, String(v), 16)),
+        sorted.map((v, i) => cellAt(150 + i * 48, flush ? 117 + 140 * k : 117, v, 'butter')),
+        s > 7.4 &&
+          J(
+            fade(s, 7.4, 66, 262, 'File 2', 15),
+            [1, 3, 5, 8].map((v, i) => cellAt(150 + i * 48, 304, v, 'card')),
+            txt(66, 309, 'File 1', 15),
+          ),
+        s < 7.4 &&
+          J(
+            [1, 3, 5, 8].map((v, i) => cellAt(150 + i * 48, 304, v, 'card')),
+            txt(66, 309, 'File 1', 15),
+          ),
+        fade(s, 9, 180, 348, 'The price: a read may check several files', 15),
+      );
+    },
   ],
   [
     '',
@@ -178,30 +274,107 @@ const SCENES: Scene[] = [
   ],
   [
     'How to choose',
-    9,
-    `In NoSQL, you often start from the question. Store the answer ready-made, even if that ${term('denorm', 'repeats data')}.`,
-    (s) =>
-      J(
-        node(180, 50, 'Show my orders', { c: 'mint', w: 190 }),
-        card(76, 100, 208, ['user: Asha', 'orders:', '  Tea, ₹199', '  Cup, ₹99'], show(s, 1), 'butter'),
-        fade(s, 2.4, 180, 232, 'One read, no join', 17),
-        fade(s, 4.6, 180, 280, 'But if the name changes,', 16, ALERT),
-        fade(s, 5, 180, 304, 'every copy must change too', 16, ALERT),
-      ),
+    11,
+    `In NoSQL you often store the answer ready-made, so names are ${term('denorm', 'repeated')}. One read, no join. But if Asha changes her name, every copy must change.`,
+    (s) => {
+      const items = ['Tea, ₹199', 'Cup, ₹99', 'Pen, ₹40', 'Bag, ₹799'];
+      const late = s > 4.4;
+      return J(
+        txt(180, 30, late ? 'New name: Asha K' : 'Read one order: all in one place', 17),
+        items.map((t, i) => {
+          const x = i % 2 ? 268 : 92;
+          const y = i < 2 ? 102 : 222;
+          const changed = s > 5.2 + i * 0.9 && i < 3;
+          return J(
+            `<g class="box"><rect x="${x - 78}" y="${y - 46}" width="156" height="92" rx="18" fill="var(--card)"${!late && i === 1 && s > 1 ? ' stroke="#d9578f" stroke-width="3.5"' : ''}/></g>`,
+            bar(x - 64, y - 34, 128, 32, changed ? 'mint' : i === 3 && s > 8.4 ? 'alarm' : 'butter'),
+            txt(x, y - 13, changed ? 'Asha K' : 'Asha', 16),
+            txt(x, y + 27, t, 16),
+          );
+        }),
+        late ? fade(s, 8.4, 180, 312, 'Miss one, and the data disagrees', 17, ALERT) : fade(s, 1.6, 180, 312, 'No join needed', 17),
+      );
+    },
   ],
   [
     '',
-    8.5,
-    'SQL usually grows with a bigger machine, then replicas. Many NoSQL databases split the data from the start.',
-    (s) =>
-      J(
-        txt(92, 40, 'SQL', 18),
-        txt(268, 40, 'NoSQL', 18),
-        range(3).map((i) => bar(92 - (30 + i * 12), 220 - (i + 1) * 40 * grow(s, 0.4 + i, 1.2 + i), 60 + i * 24, 34, 'lav', show(s, 0.4 + i))),
-        fade(s, 3, 92, 250, 'Scale up first', 15),
-        range(6).map((i) => node(226 + (i % 3) * 42, 126 + Math.floor(i / 3) * 52, '', { c: 'butter', w: 34, h: 40, o: show(s, 3.4 + i * 0.35) })),
-        fade(s, 5.6, 268, 250, 'Add machines', 15),
-      ),
+    12,
+    'These orders are stored by user, so “Asha’s orders” is one lookup. “All orders above ₹500” has no key to use, so it must read everything.',
+    (s) => {
+      const users = ['Asha', 'Ravi', 'Meena', 'Divya', 'Bala'];
+      const price = [199, 99, 799, 40, 650, 320, 90, 510, 75, 260, 999, 120, 480, 60, 530];
+      const scan = Math.floor(Math.max(0, s - 4.8) / 0.28);
+      const second = s > 4.4;
+      const read = second ? Math.min(15, scan) : s > 1.4 ? 3 : 0;
+      return J(
+        txt(180, 30, second ? 'All orders above ₹500 ?' : 'Asha’s orders ?', 18),
+        users.map((u, r) =>
+          J(
+            node(56, 76 + r * 46, u, { c: !second && r === 0 && s > 0.8 ? 'hot' : 'lav', w: 80, h: 36 }),
+            [0, 1, 2].map((c) => {
+              const i = r * 3 + c;
+              const seen = second ? i < scan : r === 0 && s > 1.4;
+              return node(142 + c * 84, 76 + r * 46, `₹${price[i]}`, {
+                c: seen ? (second && price[i] <= 500 ? 'card' : 'mint') : 'card',
+                w: 74,
+                h: 36,
+                o: seen || (!second && s < 1.4) ? 1 : 0.5,
+              });
+            }),
+          ),
+        ),
+        txt(180, 312, `Rows read: ${read}`, 19, second && read > 3 ? ALERT : ''),
+        fade(s, 9.4, 180, 342, 'List your questions before you choose', 16),
+      );
+    },
+  ],
+  [
+    '',
+    11.5,
+    'SQL is harder to split. On one machine, a join is quick. With users here and orders there, each match crosses the network. Many NoSQL databases skip joins.',
+    (s) => {
+      const apart = s > 4.4;
+      const k = grow(s, 4.4, 5.2);
+      const ax = mix(110, 84, k);
+      const bx = mix(250, 276, k);
+      const rows: [string, string][] = [
+        ['1  Asha', '1  Tea'],
+        ['2  Ravi', '2  Pen'],
+        ['3  Meena', '3  Cup'],
+      ];
+      const Y = [130, 176, 222];
+      const done = (i: number) => (apart ? s > 5.8 + i * 1.3 + 1.2 : s > 1 + i * 0.6);
+      return J(
+        apart ? J(bar(18, 64, 132, 200, 'lav'), bar(210, 64, 132, 200, 'lav')) : bar(18, 64, 324, 200, 'lav'),
+        txt(ax, 94, 'users', 16),
+        txt(bx, 94, 'orders', 16),
+        rows.map(([a, b], i) =>
+          J(
+            done(i) && `<path d="M${ax + 52} ${Y[i]}H${bx - 52}" stroke="#d9578f" stroke-width="2.5"${apart ? ' stroke-dasharray="5 4"' : ''}/>`,
+            node(ax, Y[i], a, { c: done(i) ? 'hot' : 'card', w: 104, h: 36 }),
+            node(bx, Y[i], b, { c: done(i) ? 'hot' : 'card', w: 104, h: 36 }),
+            apart &&
+              s > 5.8 + i * 1.3 &&
+              s < 7 + i * 1.3 &&
+              dot(
+                ...follow(
+                  s - 5.8 - i * 1.3,
+                  [0, 0.6, 1.2],
+                  [
+                    [ax + 52, Y[i]],
+                    [bx - 52, Y[i]],
+                    [ax + 52, Y[i]],
+                  ],
+                ),
+                8,
+                '#d9578f',
+              ),
+          ),
+        ),
+        txt(180, 40, apart ? 'Two machines' : 'One machine', 18),
+        apart ? fade(s, 7, 180, 304, 'A network trip for each match', 17, ALERT) : fade(s, 1, 180, 304, 'Found in the same memory', 17),
+      );
+    },
   ],
   [
     '',
@@ -228,9 +401,9 @@ const SCENES: Scene[] = [
     recap([
       ['Not sure?', 'start with SQL'],
       ['Start from', 'the questions you ask'],
+      ['New questions?', 'SQL joins, NoSQL scans'],
       ['Copies of data', 'quick reads, harder edits'],
-      ['Huge writes', 'wide-column, by key'],
-      ['Links matter', 'graph'],
+      ['Huge writes', 'wide-column: append, sort'],
       ['To switch', 'name the exact reason'],
     ]),
   ],

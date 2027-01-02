@@ -1,6 +1,7 @@
 import { term } from '../content/terms';
-import { store, wire, type Look } from './kit';
+import { ALERT, bar, fade, grow, node, store, wire, type Look } from './kit';
 import { app, ease, go, mix, rain, recap, seg, tag, txt, type Point, type Scene, type Story } from '../draw';
+import { cell } from './shapes';
 
 const TOP: Point = [180, 90],
   LEAD: Point = [180, 130],
@@ -13,21 +14,18 @@ const leader = (s: number, look: Look = {}) => store(180, 128, s, { label: 'Lead
 const SCENES: Scene[] = [
   [
     'Why keep copies',
-    6.5,
-    'All your data is on one database. If that machine dies, the whole app stops with it.',
-    (s) =>
-      wire(TOP, [180, 190]) +
-      (s < 2.4 ? rain(s, -0.5, 22, 0.13, TOP, [180, 194], 14) : '') +
-      app(s) +
-      store(180, 190, s, { label: 'Database', mood: s > 2.4 ? 'dead' : 'ok' }) +
-      (s > 2.6 ? tag(s, 2.6, 180, 140, 'Everything stops', 18) : ''),
-  ],
-  [
-    '',
-    7,
-    `${term('repl', 'Replication')} keeps full copies on other machines. One is the ${term('leader', 'leader')}. The others are followers.`,
+    10.5,
+    `One database, one machine. If it dies, the app stops. ${term('repl', 'Replication')} keeps full copies on other machines: one ${term('leader', 'leader')}, and its followers.`,
     (s) => {
-      const k = ease(seg(s, 1, 2.4));
+      if (s < 4.4)
+        return (
+          wire(TOP, [180, 190]) +
+          (s < 1.8 ? rain(s, -0.5, 18, 0.13, TOP, [180, 194], 14) : '') +
+          app(s) +
+          store(180, 190, s, { label: 'Database', mood: s > 1.8 ? 'dead' : 'ok' }) +
+          (s > 2 ? tag(s, 2, 180, 140, 'Everything stops', 18) : '')
+        );
+      const k = ease(seg(s, 5.2, 6.6));
       return (
         (k === 1 ? wires() : wire(TOP, LEAD)) +
         app(s) +
@@ -38,19 +36,37 @@ const SCENES: Scene[] = [
   ],
   [
     'How it works',
-    8.5,
-    'Every write goes to the leader. It passes each change on to the followers, in the same order.',
+    13,
+    `Every write goes to the leader, which adds it to a numbered ${term('repl-log', 'log')}. Followers copy that log in order. After a break, one asks for all it missed.`,
     (s) => {
-      const v = (t: number) => (s > t ? '₹599' : '₹499');
-      return (
-        wires() +
-        app(s) +
-        leader(s, { v: v(1.6) }) +
-        FX.map((x, i) => store(x, FY, s, { v: v(3.4 + i * 0.3), label: 'Follower ' + (i + 1) })).join('') +
-        go(s, 0.5, 1.6, TOP, [180, 142], '₹599', 1) +
-        FX.map((x, i) => go(s, 2.2 + i * 0.3, 3.4 + i * 0.3, LOW, [x, FY + 6], '₹599', 1)).join('')
-      );
+      const Y = [96, 186, 276];
+      const X = (i: number) => 128 + i * 48;
+      const write = [0.5, 1.7, 2.9, 4.1, 5.3];
+      const off = s > 3 && s < 7.4;
+      const arrive = (row: number, i: number) => (row === 1 ? write[i] + 1 : i < 2 ? write[i] + 1.1 : 8.2 + (i - 2) * 0.8);
+      return [
+        txt(180, 40, 'Writes, in order', 16),
+        ...Y.map((y, r) =>
+          node(54, y, r ? `Follower ${r}` : 'Leader', {
+            c: r ? 'butter' : 'lav',
+            w: 92,
+            h: 44,
+            o: r === 2 && off ? 0.35 : 1,
+            sub: r === 2 && off ? 'offline' : '',
+          }),
+        ),
+        ...Y.map((y) => bar(104, y - 24, 240, 48, 'card', 0.6)),
+        ...write.map((a, i) => (s > a ? cell(X(i), mix(60, Y[0], grow(s, a, a + 0.4)), i + 1, { c: 'hot', w: 40, h: 36 }) : '')),
+        ...[1, 2].flatMap((r) =>
+          write.map((_, i) => {
+            const a = arrive(r, i);
+            return s > a - 0.5 ? cell(X(i), mix(Y[r] - 88, Y[r], grow(s, a - 0.5, a)), i + 1, { c: 'mint', w: 40, h: 36, o: grow(s, a - 0.5, a - 0.1) }) : '';
+          }),
+        ),
+        s > 7 && s < 10.6 ? fade(s, 7, 180, 332, '“I have 2. What came after?”', 16, ALERT) : fade(s, 10.6, 180, 332, 'Same log, same order, same data', 16),
+      ].join('');
     },
+    'event-log',
   ],
   [
     '',
@@ -58,19 +74,19 @@ const SCENES: Scene[] = [
     'Reads can go to the followers. Need to serve more reads? Add another one. Writes still depend on one leader.',
     (s) => {
       const k = ease(seg(s, 3.4, 4.4)),
-        xs = k ? [50, 137, 223, 310].map((x, i) => (i < 3 ? mix(FX[i], x, k) : mix(420, x, k))) : FX;
+        xs = k ? [50, 137, 223, 310].map((x, i) => (i < 3 ? mix(FX[i], x, k) : mix(310, x, k))) : FX;
       return (
         xs.map((x) => wire([180, 90], [x, FY])).join('') +
         xs.map((x, i) => rain(s, (i < 3 ? 0.3 : 4.6) + i * 0.06, 40, 0.22, TOP, [x, FY], 6)).join('') +
         app(s) +
-        xs.map((x, i) => store(x, FY, s, { label: i === 3 ? 'New' : 'Reads' })).join('')
+        xs.map((x, i) => store(x, FY, s, { label: i === 3 ? 'New' : 'Reads', o: i === 3 ? k : 1 })).join('')
       );
     },
   ],
   [
     '',
-    8.5,
-    `With ${term('sync', 'synchronous')} replication, the leader waits for a follower before it says done. Safer, but slower.`,
+    11,
+    `With ${term('sync', 'synchronous')} replication, the leader waits for a follower before it says done. Nothing confirmed is lost, but every write pays for that trip.`,
     (s) =>
       wires([180]) +
       app(s) +
@@ -80,7 +96,9 @@ const SCENES: Scene[] = [
       go(s, 2.2, 3.4, LOW, [180, FY + 4], 'new', 1) +
       go(s, 3.9, 4.9, [180, FY], LOW, 'got it') +
       go(s, 5.3, 6.3, LEAD, TOP, 'Done', 1) +
-      (s > 1.6 && s < 5.2 ? txt(72, 168, 'Waiting', 15, 'fill:var(--hotink)') : ''),
+      (s > 1.6 && s < 5.2 ? txt(72, 168, 'Waiting', 15, 'fill:var(--hotink)') : '') +
+      (s > 6.6 ? fade(s, 6.6, 78, 226, 'Same building:', 14) + fade(s, 6.6, 78, 248, 'about 1 ms', 17) : '') +
+      (s > 7.8 ? fade(s, 7.8, 282, 226, 'Mumbai to London:', 14) + fade(s, 7.8, 282, 248, 'over 100 ms', 17, 'fill:var(--hotink)') : ''),
   ],
   [
     '',
@@ -176,22 +194,25 @@ const SCENES: Scene[] = [
   ],
   [
     'Other shapes',
-    9,
-    `${term('multi', 'Multi-leader')} lets several places accept writes. It is fast near each user, but two edits can conflict.`,
+    11.5,
+    `${term('multi', 'Multi-leader')}: several places accept writes, quick for users nearby. But two edits can conflict. A common rule, ${term('repl-lww', 'last write wins')}, quietly drops one.`,
     (s) => {
       const met = s > 3.6;
+      const done = s > 6.4;
       return (
         wire([134, 172], [226, 172]) +
         txt(92, 60, 'Chennai', 16) +
         txt(268, 60, 'London', 16) +
-        store(92, 138, s, { v: s > 1.6 ? 'blue' : '', label: 'Leader', color: 'lav' }) +
+        store(92, 138, s, { v: done ? 'green' : s > 1.6 ? 'blue' : '', label: 'Leader', color: 'lav' }) +
         store(268, 138, s, { v: s > 1.6 ? 'green' : '', label: 'Leader', color: 'lav' }) +
         go(s, 0.6, 1.6, [92, 76], [92, 144], 'blue', 1) +
         go(s, 0.6, 1.6, [268, 76], [268, 144], 'green', 1) +
         go(s, 2.4, 3.6, [134, 162], [226, 162], 'blue') +
         go(s, 2.4, 3.6, [226, 184], [134, 184], 'green') +
-        (met ? tag(s, 3.6, 180, 268, 'Conflict', 20) : '') +
-        (s > 5 ? txt(180, 316, 'You need a rule for who wins', 16) : '')
+        fade(s, 1.8, 92, 246, 'at 10:01', 15) +
+        fade(s, 1.8, 268, 246, 'at 10:02', 15) +
+        (met && !done ? tag(s, 3.6, 180, 292, 'Conflict', 20) : '') +
+        (done ? tag(s, 6.4, 180, 292, 'Later one wins', 18) + fade(s, 7.8, 180, 338, 'The blue edit is gone. No error.', 16, 'fill:var(--hotink)') : '')
       );
     },
   ],
@@ -217,10 +238,32 @@ const SCENES: Scene[] = [
               .join('')
           : '') +
         (w ? ring(18, 210, '#ec7fae', 150) + txt(72, 292, 'Write to 2', 15) : '') +
-        (s > 5.2 ? ring(132, 210, '#8a6fd1', 158) + txt(288, 292, 'Read from 2', 15) + tag(s, 5.6, 180, 326, 'This one has both', 14) : '')
+        (s > 5.2 ? ring(132, 210, '#8a6fd1', 158) + txt(288, 292, 'Read from 2', 15) + tag(s, 5.6, 180, 328, 'They must meet: 2 + 2 > 3', 15) : '')
       );
     },
     'cap',
+  ],
+  [
+    'Not a backup',
+    10.5,
+    'Replication is not a backup. Someone deletes the orders by mistake, and the followers copy that too, at once. Only last night’s backup still has them.',
+    (s) => {
+      const gone = (t: number) => (s > t ? '0 rows' : '9,000');
+      return (
+        wire(TOP, LEAD) +
+        [66, 180].map((x) => wire(LOW, [x, FY])).join('') +
+        app(s) +
+        leader(s, { v: gone(1.7), mood: 'ok' }) +
+        [66, 180].map((x, i) => store(x, FY, s, { v: gone(3.4), label: `Follower ${i + 1}` })).join('') +
+        store(294, FY, s, { v: '9,000', label: 'Last night', color: 'lav' }) +
+        go(s, 0.5, 1.7, TOP, [180, 142], 'delete all', 1) +
+        [66, 180].map((x) => go(s, 2.2, 3.4, LOW, [x, FY + 6], 'delete all', 1)).join('') +
+        (s > 4.8
+          ? `<path d="M294 236V150H226" fill="none" stroke="#d9578f" stroke-width="2.5" stroke-dasharray="6 5"/>` +
+            fade(s, 4.8, 294, 132, 'restore', 16, 'fill:var(--hotink)')
+          : '')
+      );
+    },
   ],
   [
     'Recap',
@@ -230,7 +273,7 @@ const SCENES: Scene[] = [
       ['More reads', 'add followers'],
       ['More writes', 'followers do not help'],
       ['Lag', 'your own edit looks lost'],
-      ['Async', 'a crash can lose the last'],
+      ['Sync or async', 'slower, or can lose some'],
       ['Two leaders', 'stopped by a majority'],
       ['Not a backup', 'a bad delete copies too'],
     ]),
