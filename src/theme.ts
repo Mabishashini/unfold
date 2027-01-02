@@ -1,4 +1,4 @@
-import { $ } from './dom';
+import { all } from './dom';
 
 /** Light sky or night sky. Until someone chooses, it follows the time of day where they are. */
 const KEY = 'unfold-sky';
@@ -14,8 +14,10 @@ const current = () => chosen ?? skyAt(new Date().getHours());
 export function applySky() {
   const sky = current();
   document.documentElement.dataset.sky = sky;
-  $('sky-b').innerHTML = `<i><svg viewBox="0 0 24 24" aria-hidden="true">${sky === 'night' ? MOON : SUN}</svg></i>`;
-  $('sky-b').setAttribute('aria-checked', String(sky === 'night'));
+  for (const b of all('.sky-b')) {
+    b.innerHTML = `<i><svg viewBox="0 0 24 24" aria-hidden="true">${sky === 'night' ? MOON : SUN}</svg></i>`;
+    b.setAttribute('aria-checked', String(sky === 'night'));
+  }
   document.querySelector('meta[name=theme-color]')!.setAttribute('content', sky === 'night' ? '#2b1530' : '#fff3f7');
 }
 export function setupSky() {
@@ -25,7 +27,7 @@ export function setupSky() {
   } catch {
     // Follow the time of day.
   }
-  $('sky-b').onclick = () => {
+  const swap = () => {
     chosen = current() === 'night' ? 'light' : 'night';
     try {
       localStorage.setItem(KEY, chosen);
@@ -34,5 +36,6 @@ export function setupSky() {
     }
     applySky();
   };
+  for (const b of all('.sky-b')) b.onclick = swap;
   applySky();
 }

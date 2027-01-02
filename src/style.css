@@ -1172,7 +1172,7 @@ main {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 22px;
+  margin-top: 14px;
   text-align: center;
 }
 #y-stats div {
@@ -1515,7 +1515,7 @@ main {
   gap: 10px;
 }
 /* light sky or night sky */
-#sky-b {
+.sky-b {
   flex: none;
   width: 64px;
   height: 44px;
@@ -1524,15 +1524,15 @@ main {
   background: none;
   cursor: pointer;
 }
-#sky-b i {
+.sky-b i {
   position: relative;
   display: block;
   width: 60px;
   height: 34px;
   border-radius: 17px;
-  background: var(--sky-bg);
+  background: var(--lav);
 }
-#sky-b svg {
+.sky-b svg {
   position: absolute;
   left: 4px;
   top: 4px;
@@ -1547,7 +1547,7 @@ main {
   stroke-linecap: round;
   transition: transform 0.2s;
 }
-[data-sky='night'] #sky-b svg {
+[data-sky='night'] .sky-b svg {
   transform: translateX(26px);
   color: #4b2340;
 }

@@ -41,7 +41,7 @@
           </h1>
           <div class="side">
             <button class="btn" id="account" hidden>Sign in</button>
-            <button id="sky-b" role="switch" aria-label="Night sky"></button>
+            <button class="sky-b" role="switch" aria-label="Night sky"></button>
           </div>
         </div>
         <a id="streak" class="sky" href="#you" aria-label="Your streak">
@@ -59,16 +59,21 @@
 
       <!-- LEARN -->
       <section class="tab" id="learn" hidden>
-        <button id="menu-b" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
-          <b id="area-name"></b>
-        </button>
+        <div class="top">
+          <button id="menu-b" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+            <b id="area-name"></b></button
+          ><button class="sky-b" role="switch" aria-label="Night sky"></button>
+        </div>
         <div id="cats"></div>
       </section>
 
       <!-- YOU -->
       <section class="tab" id="you" hidden>
-        <h1 class="sr">You</h1>
+        <div class="top">
+          <h1>You</h1>
+          <button class="sky-b" role="switch" aria-label="Night sky"></button>
+        </div>
         <div id="y-stats">
           <div><b id="y-now"></b><span>day streak</span></div>
           <div><b id="y-best"></b><span>best streak</span></div>
