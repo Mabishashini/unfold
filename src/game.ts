@@ -58,6 +58,8 @@ export function badges(p: Progress, areas: string[][], designs: string[]): Badge
       got: Object.values(p.quiz).filter(([right, total]) => right === total).length >= 5,
     },
     { id: 'week', name: 'Stargazer', how: 'Complete a shape', points: 8, color: '#bda6f2', got: top >= WEEK },
+    { id: 'ten', name: 'Ten done', how: 'Finish 10 lessons', points: 6, color: '#f5c95e', got: done.size >= 10 },
+    { id: 'fortnight', name: 'Two weeks', how: 'Keep a 14-day streak', points: 9, color: '#a9c9f7', got: top >= 14 },
     {
       id: 'explorer',
       name: 'Explorer',

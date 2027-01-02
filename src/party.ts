@@ -217,7 +217,12 @@ export function celebrate(before: Progress, after: Progress, story: string) {
 
 export function setupParty() {
   const close = () => $('party').close();
-  for (const id of ['pt-next', 'pt-quiz', 'pt-x']) $(id).onclick = close;
+  for (const id of ['pt-next', 'pt-quiz']) $(id).onclick = close;
+  // Done goes home, where the flame now burns. The dialog first gives back its place in the history.
+  $('pt-x').onclick = () => {
+    close();
+    setTimeout(() => $('back').click(), 160);
+  };
   $('party').addEventListener('close', () => {
     hush();
     all('.fly, #party .shoot').forEach((el) => el.remove());

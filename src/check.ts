@@ -87,11 +87,11 @@ function answer(choice: number) {
   $('ck-next').focus({ preventScroll: true });
 }
 
-/** Plays the scene the question is about, here in the quiz. */
+/** Plays the scene the question is about, here in the quiz, as often as they like. */
 function again() {
   const [, seconds, , picture] = pack(story).story.scenes[list()[at][3] - 1];
-  $('ck-again').hidden = true;
   film(true);
+  $('ck-again').textContent = 'Play it again';
   cancelAnimationFrame(playing);
   const begin = performance.now();
   const tick = (now: number) => {
@@ -138,6 +138,7 @@ export function setupCheck() {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a]');
     if (b) answer(+b.dataset.a!);
   };
+  $('ck-film').onclick = again;
   $('ck-again').onclick = () => (at < list().length ? again() : check(story));
   $('ck-next').onclick = () => {
     const total = list().length;

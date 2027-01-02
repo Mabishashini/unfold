@@ -139,5 +139,5 @@ it('keeps the newest name when two devices join', () => {
   const a = { ...empty(), name: 'Mabi', nameAt: 2 };
   expect(merge(a, { ...empty(), time: 9 }).name).toBe('Mabi');
   expect(merge(a, { ...a, name: 'Mabisha', nameAt: 5 }).name).toBe('Mabisha');
-  expect(parse(JSON.stringify({ name: 'x'.repeat(50) })).name).toHaveLength(20);
+  expect(parse(JSON.stringify({ name: 'x'.repeat(50) })).name).toHaveLength(30);
 });

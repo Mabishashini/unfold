@@ -120,7 +120,7 @@ export function monthSky(cells: (string | null)[], days: string[], folds: (day: 
   return `<svg viewBox="0 0 308 ${Math.ceil(cells.length / 7) * 45 + 8}" width="100%" fill="none" aria-hidden="true">${joined.join('')}${parts.join('')}</svg>`;
 }
 
-/** The star of a lesson that is not finished yet: 16 folds, and the part that is done is gold. */
+/** The star of a lesson that is not finished yet: 16 folds, and the part that is done is coloured. */
 export function foldingStar(part: number, size: number) {
   const r = 62;
   const lit = Math.round(Math.min(1, Math.max(0, part)) * 16);
@@ -129,9 +129,9 @@ export function foldingStar(part: number, size: number) {
     const turn = (i * Math.PI) / 8;
     return `${(long * Math.sin(turn)).toFixed(1)} ${(-long * Math.cos(turn)).toFixed(1)}`;
   };
-  const gold = ['#fff', '#f5b92e', '#fbd06a', '#f5b92e'];
+  const pinks = ['#fbd3e2', '#e0578f', '#f48fb6', '#c73672'];
   const folds = Array.from({ length: 16 }, (_, i) => {
-    const [fill, edge] = i < lit ? [gold[i % 4], '#f5b92e'] : [i % 2 ? '#f9bcd5' : '#fccfe1', '#f28fb8'];
+    const [fill, edge] = i < lit ? [pinks[i % 4], '#a83a74'] : [i % 2 ? '#fde6ef' : '#fff', '#d77fa6'];
     return `<path d="M0 0L${at(i)}L${at(i + 1)}Z" fill="${fill}" stroke="${edge}" stroke-linejoin="round"/>`;
   });
   return `<svg viewBox="-64 -64 128 128" width="${size}" height="${size}" aria-hidden="true">${folds.join('')}</svg>`;

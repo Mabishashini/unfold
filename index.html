@@ -129,7 +129,9 @@
         <div class="step" id="s-watch">
           <div id="stage">
             <svg id="film" viewBox="0 0 360 360" role="img" aria-label="Animation for the sentence you just read."></svg>
+            <ul id="recap" hidden></ul>
             <div id="card">
+              <small id="card-t"></small>
               <b id="card-h"></b>
               <p id="card-p" aria-live="polite"></p>
             </div>
@@ -147,6 +149,7 @@
             <button class="btn go" id="playb"></button>
             <button class="btn" id="againb" hidden></button>
             <button class="btn go" id="nextb" hidden></button>
+            <span id="slot" hidden></span>
           </div>
 
           <div id="after" hidden>
@@ -349,7 +352,7 @@
         <button class="btn go" id="pt-go">Continue</button>
         <a class="btn go" id="pt-next"></a>
         <a class="btn" id="pt-quiz">Interview questions</a>
-        <button id="pt-x">Not now</button>
+        <button id="pt-x">Done</button>
       </div>
     </dialog>
 

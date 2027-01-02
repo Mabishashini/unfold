@@ -50,7 +50,7 @@ export const store = (x: number, y: number, s: number, { v = '', label = '', moo
   const shake = bad ? Math.sin(s * 50) * 2 : 0;
   const top = bad ? '#fab3cc' : color === 'butter' ? '#fff1c9' : '#e8dffd';
   return (
-    `<g class="box" transform="translate(${x + shake} ${y + bob(s, x) * 0.7})" opacity="${mood === 'dead' ? 0.4 : o}"><path d="M-38 10v44a38 10 0 0 0 76 0v-44" fill="var(--${bad ? 'alarm' : color})"/><ellipse cy="10" rx="38" ry="10" fill="${top}"/>${v ? txt(0, 44, v, 14) : face(0, 36, mood, s)}</g>` +
+    `<g class="box" transform="translate(${x + shake} ${y + bob(s, x) * 0.7})" opacity="${mood === 'dead' ? 0.4 : o}"><path d="M-38 10v44a38 10 0 0 0 76 0v-44" fill="var(--${bad ? 'alarm' : color})" stroke="var(--line)" stroke-width="1.5"/><ellipse cy="10" rx="38" ry="10" stroke="var(--line)" stroke-width="1.5" fill="${top}"/>${v ? txt(0, 44, v, 14) : face(0, 36, mood, s)}</g>` +
     (label ? (side ? `<text x="${x + 46}" y="${y + 38}" style="font-size:14px;font-weight:500">${label}</text>` : txt(x, y + 84, label, 14)) : '')
   );
 };

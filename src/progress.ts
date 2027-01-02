@@ -23,7 +23,7 @@ export type Progress = {
   time?: number;
 };
 const KEY = 'unfold-progress';
-export const NAME_LENGTH = 20;
+export const NAME_LENGTH = 30;
 
 export const empty = (): Progress => ({ done: [], part: {}, seen: {}, days: [], quiz: {}, watched: [], lessons: {} });
 

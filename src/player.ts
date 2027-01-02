@@ -3,13 +3,13 @@ import { clamp, ease, type Scene } from './draw';
 import { askToSignIn, canSignIn } from './account';
 import { streak, today } from './days';
 import { following, isPrep } from './home';
-import { check } from './check';
 import { paint } from './film';
 import { face, NEXT, PAUSE, PLAY, REPLAY } from './icons';
 import { celebrate } from './party';
-import { load, missing, played, save, visit } from './progress';
+import { load, missing, played, save, visit, type Progress } from './progress';
 import { CATALOG, fetchSoon, hasCheck, pack, title } from './library';
 import { PARENT, readTime } from './reading';
+import { star } from './sky';
 
 /**
  * Plays a story, one scene at a time and never by itself: people read the words, press Play, watch, and press Next.
@@ -57,6 +57,7 @@ async function showCachingWords() {
 export function open(story: string, from?: number) {
   if (story === id) return;
   id = story;
+  complete = false;
   const { scenes: list, more } = pack(story).story;
   scenes = list;
   total = 0;
@@ -95,18 +96,25 @@ function draw() {
   const [, seconds, caption, picture] = scenes[i];
   const s = still ? seconds * 0.62 : at - starts[i] - reads[i];
   const reading = s < 0;
-  paint($('film'), reading ? '' : `<g opacity="${still ? 1 : ease(clamp(s / 0.45))}">${picture(s)}</g>`);
+  const recap = picture.lines;
+  $('recap').hidden = !recap || reading;
+  $('film').toggleAttribute('hidden', !!recap && !reading);
+  if (recap && !reading) drawRecap(recap, s);
+  else paint($('film'), reading ? '' : `<g opacity="${still ? 1 : ease(clamp(s / 0.45))}">${picture(s)}</g>`);
   $('card').hidden = !reading;
   $('cap').classList.toggle('wait', reading);
   if (i !== shown) {
     shown = i;
     $('parts').ariaLabel = `Scene ${i + 1} of ${scenes.length}`;
-    [...$('parts').children].forEach((el, k) => (el.className = k < i ? 'past' : k === i ? 'now' : ''));
+    const p = load();
+    const seen = (k: number) => p.done.includes(id) || p.watched.includes(id) || !!p.seen[id]?.includes(k);
+    [...$('parts').children].forEach((el, k) => (el.className = k === i ? 'now' : k < i && seen(k) ? 'past' : ''));
     const chapter = scenes
       .slice(0, i + 1)
       .filter(([name]) => name)
       .pop()![0];
     $('card-h').textContent = chapter;
+    $('card-t').textContent = i ? '' : title(id);
     $('card-p').innerHTML = $('cap').innerHTML = caption;
     keepMarks($('card-p'));
     keepMarks($('cap'));
@@ -120,6 +128,17 @@ function draw() {
   $('after').hidden = !known || !atEnd();
   $('l-quiz').hidden = !known || !hasCheck(id);
   $('cap').hidden = atEnd();
+}
+
+const STAR = `<svg viewBox="-12 -12 24 24" aria-hidden="true">${star(0, 0, 9, '#e77fab')}</svg>`;
+/** The closing list. It is normal text, so it grows with the letters someone has chosen on their phone. */
+function drawRecap(lines: [string, string][], s: number) {
+  const list = $('recap') as HTMLElement;
+  if (list.dataset.of !== id) {
+    list.dataset.of = id;
+    list.innerHTML = lines.map(([word, meaning]) => `<li>${STAR}<b>${word}</b><span>${meaning}</span></li>`).join('');
+  }
+  [...list.children].forEach((li, k) => li.classList.toggle('on', still || s > 0.3 + k * 0.9));
 }
 
 /** At the end of a story, visitors can save their streak. It is only an offer. */
@@ -163,6 +182,9 @@ function keepMarks(el: HTMLElement) {
   }
 }
 
+/** A lesson without a quiz that has just been finished. Its celebration waits for a tap. */
+let complete = false;
+let won: { before: Progress; story: string } | undefined;
 /** Counts scene `i` as watched, because it has just played to its end. */
 function finish(i: number) {
   const before = load();
@@ -170,17 +192,21 @@ function finish(i: number) {
   const after = played(before, id, i, scenes.length, today(), quiz);
   if (after === before) return;
   save(after);
+  if (after.done.length > before.done.length || after.days.length > before.days.length) won = { before, story: id };
+  // That was the last missing scene, so Next now leads to the end.
+  if (after.done.includes(id) || after.watched.includes(id)) complete = true;
   drawNext();
-  const open = after.watched.length > before.watched.length;
-  const gained = after.done.length > before.done.length || after.days.length > before.days.length;
-  if (!open && !gained) return;
-  const story = id;
-  setTimeout(() => {
-    if (story !== id || $('topic').hidden) return;
-    open ? check(story) : celebrate(before, load(), story);
-  }, 700);
 }
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></svg>';
+/** The main button of the end goes to the bottom bar, where the main button always is. */
+function raise() {
+  const main = $('end-b').querySelector('.go, .lock') as HTMLElement;
+  if (main instanceof HTMLAnchorElement) {
+    main.ariaLabel = main.textContent;
+    main.textContent = 'Next lesson';
+  }
+  $('slot').replaceChildren(main);
+}
 /** The buttons after a story. The quiz stays locked until every scene has played, and its button goes to the first one missing. */
 function drawNext() {
   const next = following(id);
@@ -194,8 +220,13 @@ function drawNext() {
       ? `<button class="btn lock" data-miss="${gap.first}">${LOCK}Quiz: ${gap.left} ${gap.left === 1 ? 'scene' : 'scenes'} left</button>`
       : `<button class="btn${done ? '' : ' go'}" data-check>${done ? 'Quiz again' : 'Quick quiz'}</button>`;
   // One pink button: the quiz while it is open, and the next story after that.
+  if (won?.story === id) {
+    $('end-b').innerHTML = '<button class="btn go" data-won>Finish</button>';
+    return raise();
+  }
   $('end-b').innerHTML = done ? onward + (ask || questions('')) : (ask || questions(' go')) + onward;
   $('onward').innerHTML = done ? onward + ask + questions('') : ask + questions(ask ? '' : ' go') + onward;
+  raise();
 }
 /** The buttons follow the scene: Play, then Pause, then Replay and Next. */
 function drawButtons() {
@@ -206,6 +237,8 @@ function drawButtons() {
   $('againb').hidden = !done || still;
   $('nextb').hidden = !done || atEnd();
   $('prevb').disabled = sceneAt(at) === 0;
+  $('slot').hidden = !atEnd();
+  $('againb').classList.toggle('small', atEnd());
   // The button that was just used may be gone. Keyboards and screen readers then go on with the next one.
   if (inside && !$('ctl').contains(document.activeElement?.closest('button:not([hidden]):not(:disabled)') ?? null))
     (done ? ($('nextb').hidden ? $('againb') : $('nextb')) : $('playb')).focus({ preventScroll: true });
@@ -255,7 +288,8 @@ function replay() {
 function goOn() {
   const i = sceneAt(at);
   if (still) finish(i);
-  if (i < scenes.length - 1) return goTo(i + 1);
+  if (i < scenes.length - 1 && !complete) return goTo(i + 1);
+  complete = false;
   at = total - 0.01;
   draw();
   drawButtons();
@@ -284,6 +318,12 @@ export function setupPlayer() {
     $('l-t').textContent = title(id);
     $('lesson').showModal();
   };
+  $('slot').addEventListener('click', (e: MouseEvent) => {
+    if (!won || !(e.target as HTMLElement).closest('[data-won]')) return;
+    const { before, story } = won;
+    won = undefined;
+    celebrate(before, load(), story);
+  });
   for (const id of ['check', 'party']) $(id).addEventListener('close', () => scenes.length && drawNext());
   $('keep').onclick = () => askToSignIn(id);
   $('playb').onclick = () => setPlay(!playing);

@@ -141,17 +141,23 @@ function refreshToday(p: Progress) {
   $('w-m').textContent = $('ws-m').textContent = meaning;
   $('ws-k').textContent = kind;
   $('ws-e').textContent = example;
-
+}
+/** The way back to what they have begun, or to their next lesson when its star is further down than the screen. */
+function refreshGoOn(p: Progress) {
   const open = next(p, ORDER);
-  const begun = (open?.resume ? open.id : p.watched.find((x) => CATALOG[x])) ?? '';
-  $('go-on').hidden = !begun || begun === id;
-  if (begun) {
-    $('go-on').href = `#${begun}`;
-    $('go-star').innerHTML = foldingStar(part(p, begun), 40);
-    $('go-what').textContent = verb(p, begun);
-    $('go-t').textContent = title(begun);
-    $('go-i').innerHTML = PLAY;
-  }
+  const begun = open?.resume ? open.id : p.watched.find((x) => CATALOG[x]);
+  const star = begun ? undefined : all('#cats > div:not([hidden]) .now')[0];
+  const low = star && p.done.length && star.getBoundingClientRect().top + scrollY > innerHeight - 170;
+  const id = begun ?? (low ? star.id.slice(2) : '');
+  const shown = !!id && $('today').hash !== `#${id}`;
+  $('go-on').hidden = !shown;
+  if (!shown) return;
+  fetchSoon([id]);
+  $('go-on').href = `#${id}`;
+  $('go-star').innerHTML = foldingStar(part(p, id), 40);
+  $('go-what').textContent = begun ? verb(p, id) : 'Next';
+  $('go-t').textContent = title(id);
+  $('go-i').innerHTML = PLAY;
 }
 
 /** The path. Finished lessons shine by how well their quiz went, and one star in each subject says where to go on. */
@@ -160,13 +166,17 @@ function refreshPath(p: Progress) {
   // In each subject: the one they have begun, or else the first one they have not done.
   const open = next(p, ORDER);
   const current = new Set(AREA_STORIES.map((ids) => ids.find((id) => open?.resume && id === open.id) ?? ids.find((id) => !p.done.includes(id))));
+  const firsts = new Set(AREA_STORIES.map((ids) => ids.find((id) => !p.done.includes(id))));
   for (const id of ORDER) {
     const el = $(`t-${id}`);
     const done = p.done.includes(id);
     const now = current.has(id) && !done;
     el.classList.toggle('done', done);
     el.classList.toggle('now', now);
-    const star = done ? gem(0, 0, 25, 'var(--s1)', shine(p, id)) : now ? gem(0, 0, 21, 'var(--s2)', 1) : gem(0, 0, 14, 'var(--s-off)', 1);
+    // Someone who began a story further on still sees where the path itself goes on.
+    const waits = firsts.has(id) && !now;
+    el.classList.toggle('waits', waits);
+    const star = done ? gem(0, 0, 25, 'var(--s1)', shine(p, id)) : now || waits ? gem(0, 0, 21, 'var(--s2)', 1) : gem(0, 0, 14, 'var(--s-off)', 1);
     el.querySelector('i').innerHTML = `<svg viewBox="-34 -34 68 68" aria-hidden="true">${star}</svg>`;
     const score = p.quiz[id];
     el.ariaLabel = title(id) + (now ? `. ${verb(p, id)}` : '') + (done ? ', learned' + (score ? `, ${score[0]} of ${score[1]} in the quiz` : '') : '');
@@ -237,6 +247,7 @@ export function refreshHome() {
   refreshStreak(p);
   refreshToday(p);
   refreshPath(p);
+  refreshGoOn(p);
   refreshYou(p);
 }
 
@@ -269,6 +280,7 @@ export function setupHome() {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-area]');
     if (!b) return;
     showArea(b.dataset.area!);
+    refreshGoOn(load());
     $('menu').close();
     scrollTo(0, 0);
   };

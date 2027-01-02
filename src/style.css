@@ -26,7 +26,7 @@
   --s3: #eeb02f;
   --s-line: #a83a74;
   --s-off: #a083d2;
-  --s-none: #ecd3de;
+  --s-none: #dcbccb;
   --shoot: #e77fab;
   --f1: #efe2ea;
   --f2: #dcc4d3;
@@ -89,7 +89,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    500 16px/1.5 Figtree,
+    500 1rem/1.5 Figtree,
     system-ui,
     sans-serif;
   overflow-x: clip;
@@ -104,20 +104,20 @@ h2 {
   font-family: Figtree, system-ui, sans-serif;
 }
 h1 {
-  font-size: 32px;
+  font-size: 2rem;
   line-height: 1.04;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0 0 6px;
 }
 h2 {
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.15;
   font-weight: 600;
   margin: 30px 0 6px;
 }
 h3 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 500;
   margin: 20px 0 4px;
 }
@@ -128,7 +128,7 @@ p {
 button,
 select {
   font:
-    500 15px/1.2 Figtree,
+    500 0.9375rem/1.2 Figtree,
     system-ui,
     sans-serif;
   color: var(--ink);
@@ -193,13 +193,13 @@ select {
 }
 .nums b {
   display: block;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.15;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .nums span {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--dim);
   line-height: 1.25;
   display: block;
@@ -208,7 +208,7 @@ select {
   color: var(--hotink);
 }
 .note {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--dim);
 }
 input[type='range'] {
@@ -261,7 +261,7 @@ svg text {
   color: var(--ink);
   border-bottom: 4px solid var(--line);
   font-weight: 500;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #steps a[aria-current] {
   border-color: var(--hot);
@@ -291,13 +291,13 @@ svg text {
 }
 #card b {
   color: var(--hotink);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 #card p {
   margin: 8px 0 0;
   max-width: 26em;
-  font-size: 23px;
+  font-size: 1.4375rem;
   line-height: 1.38;
   color: var(--ink);
 }
@@ -328,7 +328,7 @@ summary {
   min-height: 56px;
   padding: 0 20px;
   border-radius: 28px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 500;
 }
 summary::-webkit-details-marker {
@@ -344,12 +344,12 @@ summary::after {
 }
 #script {
   padding: 0 20px 20px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.6;
 }
 #script h3 {
   margin: 20px 0 2px;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 #script section:first-child h3 {
   margin-top: 4px;
@@ -398,7 +398,7 @@ summary::after {
   border-radius: 8px;
   padding: 8px 10px;
   min-height: 62px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   position: relative;
   overflow: hidden;
 }
@@ -485,7 +485,7 @@ summary::after {
   bottom: 21px;
   border-left: 1.5px dashed var(--dim);
   padding-left: 5px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.2;
   color: var(--dim);
   white-space: nowrap;
@@ -499,14 +499,14 @@ summary::after {
 .ax {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--dim);
 }
 #tried {
   width: 100%;
   border-collapse: collapse;
   margin-top: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #tried th,
 #tried td {
@@ -519,7 +519,7 @@ summary::after {
 #tried th {
   font-weight: 500;
   color: var(--dim);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.25;
 }
 #tried tr.on td {
@@ -560,7 +560,7 @@ summary::after {
 }
 .q h3 {
   margin: 0 0 10px;
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1.25;
 }
 .q ul {
@@ -667,7 +667,7 @@ main {
 }
 .tab > h1,
 .top h1 {
-  font-size: 32px;
+  font-size: 2rem;
   margin: 4px 0;
 }
 .tab:not([hidden]),
@@ -700,7 +700,7 @@ main {
   justify-items: center;
   gap: 2px;
   padding: 5px 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--dim);
   text-decoration: none;
@@ -779,7 +779,7 @@ main {
   align-items: center;
 }
 #m-top b {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 #m-top button {
@@ -809,7 +809,7 @@ main {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--dim);
 }
 #m-days i {
@@ -831,7 +831,7 @@ main {
   margin: 12px -16px 0;
   padding: 0 16px;
   text-align: center;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #y-sky > div {
   flex: none;
@@ -855,13 +855,13 @@ main {
 #y-badges b {
   display: block;
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 #y-badges span {
   display: block;
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.3;
 }
 /* the celebration after a story */
@@ -895,7 +895,7 @@ main {
   text-align: center;
 }
 #pt-h {
-  font-size: 32px;
+  font-size: 2rem;
   margin: 0;
   animation: pop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
 }
@@ -911,7 +911,7 @@ main {
 }
 #pt-d {
   margin-top: 18px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 #pt-n {
@@ -927,7 +927,7 @@ main {
   color: var(--ink);
   background: var(--butter);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #pt-n span:nth-child(2) {
   background: var(--mint);
@@ -940,7 +940,7 @@ main {
   min-height: 52px;
   border-radius: 99px;
   margin: 0 0 8px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 #pt-x {
   border: 0;
@@ -1011,7 +1011,7 @@ main {
 }
 #menu .logo {
   margin: 0 0 26px 12px;
-  font-size: 32px;
+  font-size: 2rem;
 }
 #areas button {
   color: var(--ink);
@@ -1024,12 +1024,12 @@ main {
   border: 0;
   border-radius: 16px;
   background: none;
-  font-size: 20px;
+  font-size: 1.25rem;
   cursor: pointer;
 }
 #areas small {
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #areas button[aria-pressed='true'] {
   background: var(--hot);
@@ -1049,7 +1049,7 @@ main {
   background: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 #find::placeholder {
   color: var(--dim);
@@ -1063,13 +1063,13 @@ main {
 }
 #found b {
   display: block;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.25;
 }
 #found small {
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #found p {
   padding: 0 16px;
@@ -1085,7 +1085,7 @@ main {
 /* the quiz after a story */
 #check {
   --gold: #eeb02f;
-  --faint: #d3a9c1;
+  --faint: #a083d2;
   width: 100vw;
   height: 100dvh;
   max-width: none;
@@ -1099,7 +1099,7 @@ main {
 }
 [data-sky='night'] #check {
   --gold: #f5c95e;
-  --faint: #8a6080;
+  --faint: #a57f98;
 }
 #ck-in {
   width: min(480px, 100%);
@@ -1132,7 +1132,7 @@ main {
 }
 #ck-q {
   margin: 0 0 20px;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.25;
   text-wrap: pretty;
 }
@@ -1148,7 +1148,7 @@ main {
   background: var(--card);
   color: var(--ink);
   font: inherit;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.3;
   text-align: left;
   cursor: pointer;
@@ -1174,11 +1174,11 @@ main {
   display: none;
 }
 #ck-h {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 #ck-w {
   margin: 4px 0 14px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 #ck-film {
   display: block;
@@ -1192,7 +1192,7 @@ main {
   min-height: 52px;
   margin-bottom: 8px;
   border-radius: 99px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 #ck-in:focus {
   outline: none;
@@ -1255,7 +1255,7 @@ main {
 #pt-claps i {
   position: absolute;
   bottom: -50px;
-  font-size: 32px;
+  font-size: 2rem;
   font-style: normal;
   opacity: 0;
   animation: clap 2.6s ease-out both;
@@ -1302,14 +1302,14 @@ main {
 }
 #pt-big {
   margin: 0;
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 600;
   line-height: 1;
   color: var(--s3);
 }
 #pt-big b {
   display: block;
-  font-size: 120px;
+  font-size: 7.5rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1323,7 +1323,7 @@ main {
 }
 #pt-dh {
   margin: 8px 0 12px;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 [data-step='day'] #pt-d {
   margin: 14px 0 20px;
@@ -1455,7 +1455,7 @@ main {
 #to-h {
   grid-row: 3;
   margin: 24px 0 18px;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
   outline: none;
 }
@@ -1487,7 +1487,7 @@ main {
   min-height: 54px;
   border-radius: 99px;
   margin: 0 0 10px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 /* stars from a tap */
 .sparks {
@@ -1532,7 +1532,7 @@ main {
   min-height: 44px;
   color: var(--ink);
   text-decoration: none;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
 }
 #pt-count b {
@@ -1551,7 +1551,7 @@ main {
   top: calc(12px + env(safe-area-inset-top));
   right: 18px;
   color: #fff;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 #pt-count svg {
   width: 28px;
@@ -1596,7 +1596,7 @@ main {
 .btn {
   min-height: 48px;
   padding: 10px 18px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -1642,7 +1642,7 @@ main {
 .logo {
   display: flex;
   align-items: flex-end;
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -1667,7 +1667,7 @@ main {
   cursor: pointer;
 }
 #menu-b b {
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.1;
 }
@@ -1691,7 +1691,7 @@ main {
   border: 0;
   background: none;
   color: var(--ink);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
 }
 .flames {
@@ -1723,11 +1723,11 @@ main {
   justify-content: space-between;
   align-items: baseline;
   margin: 0;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .grp h2 em {
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-style: normal;
   font-weight: 500;
 }
@@ -1777,13 +1777,13 @@ main {
 }
 .stop b {
   display: block;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 500;
   line-height: 1.25;
   text-wrap: balance;
 }
 .stop small {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .stop.done,
 .stop.now {
@@ -1822,7 +1822,7 @@ main {
 .bar-top h1,
 .bar-top h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.15;
 }
 .watching h1 {
@@ -1868,7 +1868,7 @@ main {
   max-width: none;
   background: none;
   color: var(--ink);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 400;
   line-height: 1.4;
 }
@@ -1983,7 +1983,7 @@ main {
   }
   #cap,
   #card p {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 }
 
@@ -2028,7 +2028,7 @@ dialog.sheet::before {
   border-radius: 16px;
   background: none;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 500;
   text-align: left;
 }
@@ -2052,7 +2052,7 @@ summary.rw::after {
 .privacy p {
   margin: 0 0 12px 40px;
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #set-out {
   margin-top: 6px;
@@ -2115,7 +2115,7 @@ summary.rw::after {
   border: 0;
   border-radius: 16px;
   background: none;
-  font-size: 17px;
+  font-size: 1.0625rem;
   text-align: left;
   cursor: pointer;
 }
@@ -2173,7 +2173,7 @@ summary.rw::after {
   cursor: pointer;
 }
 #y-name {
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -2186,7 +2186,7 @@ summary.rw::after {
 .ends {
   display: flex;
   justify-content: space-between;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .ends b {
   font-weight: 600;
@@ -2239,12 +2239,12 @@ summary.rw::after {
   stroke-linejoin: round;
 }
 #y-stats b {
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
 }
 #y-stats span {
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.2;
 }
 #month {
@@ -2275,7 +2275,7 @@ dialog.full {
 #edit label {
   margin-bottom: 6px;
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #e-name {
   min-height: 52px;
@@ -2285,7 +2285,7 @@ dialog.full {
   background: var(--card);
   color: var(--ink);
   font: inherit;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 #f-list {
   display: grid;
@@ -2335,14 +2335,14 @@ dialog.full {
 #acc .privacy,
 #to-in .privacy {
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #acc summary,
 #to-in summary {
   display: block;
   min-height: 44px;
   line-height: 44px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #acc summary::after,
 #to-in summary::after {
@@ -2424,7 +2424,7 @@ dialog.full {
   border: 0;
   border-radius: 24px;
   font: inherit;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.2;
   text-align: left;
   text-decoration: none;
@@ -2440,7 +2440,7 @@ dialog.full {
 }
 #daily small {
   margin-bottom: 6px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #word small {
   color: var(--hotink);
@@ -2460,14 +2460,14 @@ dialog.full {
   line-height: 0;
 }
 #today u {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
 }
 #w-m {
   margin-top: 4px;
   color: var(--dim);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.3;
 }
 #word-s p {
@@ -2548,7 +2548,7 @@ dialog.full {
     padding-top: 48px;
   }
   #pt-big b {
-    font-size: 80px;
+    font-size: 5rem;
   }
   #pt-f .stars {
     width: 130px;
@@ -2567,11 +2567,11 @@ dialog.full {
     padding: 14px 18px;
   }
   #card p {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
   #cap {
     padding-top: 12px;
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 }
 @media (max-height: 600px) and (orientation: portrait) {
@@ -2580,7 +2580,7 @@ dialog.full {
   }
 }
 #daily .long {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 @media (max-height: 600px) and (orientation: portrait) {
   #pt-f .stars {
@@ -2661,7 +2661,7 @@ dialog.full {
   display: block;
 }
 #go-on small {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 #go-on b {
   font-weight: 600;
@@ -2675,7 +2675,7 @@ dialog.full {
   padding-bottom: 0;
 }
 #menu-b b {
-  font-size: clamp(18px, 5.7vw, 24px);
+  font-size: clamp(1.125rem, 5.7vw, 1.5rem);
 }
 #parts i {
   background: color-mix(in srgb, var(--lav) 45%, var(--s-off));
@@ -2741,14 +2741,14 @@ body {
 #daily {
   /* one below the other when the letters are large */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.6em), 1fr));
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 #pt-dh {
   outline: none;
 }
 @media (max-width: 345px) {
   #card p {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 }
 @media (max-height: 700px) and (orientation: portrait) {
@@ -2761,12 +2761,212 @@ body {
 }
 @media (max-height: 610px) and (orientation: portrait) {
   #card p {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 }
 #areas button {
   gap: 12px;
   padding: 6px 16px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.2;
+}
+
+/* the picture and its words sit in the middle of the free space, at the same place before and after Play */
+#s-watch:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 76px - env(safe-area-inset-top));
+}
+#s-watch::before,
+#s-watch::after {
+  content: '';
+  margin: auto 0 0;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #s-watch:not([hidden]) {
+    display: grid;
+    min-height: 0;
+  }
+  #s-watch::before,
+  #s-watch::after {
+    display: none;
+  }
+}
+@media (max-height: 610px) and (orientation: portrait) {
+  #stage {
+    width: min(100%, 49dvh);
+  }
+}
+/* the quiz on shorter screens */
+#ck-r {
+  scroll-margin-bottom: 24px;
+}
+#ck-film {
+  cursor: pointer;
+}
+@media (max-height: 740px) {
+  #ck-t {
+    margin-top: 8px;
+  }
+  #ck-q {
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+  }
+  #ck-a {
+    gap: 8px;
+  }
+  #ck-a button {
+    min-height: 48px;
+    padding: 8px 18px;
+  }
+  #ck-r {
+    padding-top: 12px;
+  }
+  #ck-r .btn {
+    min-height: 48px;
+  }
+  #ck-w {
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+}
+.stop.waits {
+  color: var(--ink);
+}
+/* everything that can be pressed gives a little */
+.btn,
+#today,
+#word,
+#go-on,
+#y-stats > button,
+#get,
+.ib,
+#ck-a button {
+  transition: transform 0.12s;
+}
+.btn:active,
+#today:active,
+#word:active,
+#go-on:active,
+#y-stats > button:active,
+#get:active,
+.ib:active,
+#ck-a button:not(:disabled):active {
+  transform: scale(0.97);
+}
+/* room for four lines, so the picture stays where it is from scene to scene */
+#cap {
+  min-height: calc(5.6em + 18px);
+}
+
+#card small {
+  position: static;
+  margin-bottom: 4px;
+  color: var(--dim);
+  font-size: 0.9375rem;
+}
+#card-t:empty {
+  display: none;
+}
+#recap {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  min-height: min(calc(100vw - 40px), 520px);
+  margin: 0;
+  padding: 22px;
+  border-radius: 28px;
+  background: #f1eaff;
+  color: #4b2340;
+  list-style: none;
+}
+#recap li {
+  position: relative;
+  padding-left: 30px;
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+#recap .on {
+  opacity: 1;
+  transform: none;
+}
+#recap b,
+#recap span {
+  display: block;
+}
+#recap b {
+  font-weight: 600;
+}
+#recap span {
+  color: #6b3f5c;
+  font-size: 0.9375rem;
+}
+#y-name {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#y-sky {
+  justify-content: safe center;
+}
+#find::-webkit-search-cancel-button {
+  width: 20px;
+  height: 20px;
+  background: var(--hotink);
+  -webkit-appearance: none;
+  appearance: none;
+  clip-path: polygon(20% 12%, 50% 42%, 80% 12%, 88% 20%, 58% 50%, 88% 80%, 80% 88%, 50% 58%, 20% 88%, 12% 80%, 42% 50%, 12% 20%);
+}
+#recap svg {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  width: 20px;
+}
+#slot:not([hidden]) {
+  display: flex;
+  flex: 1;
+}
+#ctl .small {
+  flex: none;
+  width: 54px;
+  padding: 0;
+}
+#end-b:empty {
+  display: none;
+}
+/* related lessons: a quiet list */
+#opt {
+  display: block;
+  border-radius: 24px;
+  background: var(--card);
+  overflow: hidden;
+}
+#opt a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 500;
+  text-align: left;
+}
+#opt a + a {
+  border-top: 1px solid var(--line);
+}
+#opt a::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: 12px;
+  border: solid var(--dim);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
 }
