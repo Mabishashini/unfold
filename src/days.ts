@@ -54,7 +54,7 @@ export const monthName = (month: string) =>
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 /** One item for this day. Everyone gets the same one, neighbours in the list are not on neighbouring days, and each comes up once before any repeats. */
-export function pickFor(day: string, items: string[]): string {
+export function pickFor<T>(day: string, items: T[]): T {
   let step = Math.max(1, Math.round(items.length * 0.38));
   while (gcd(step, items.length) !== 1) step++;
   return items[(number(day) * step) % items.length];

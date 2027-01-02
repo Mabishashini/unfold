@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WORDS } from '../src/content/office';
 import { isDay, monthCells, moveMonth, pickFor, runs, streak, today } from '../src/days';
 
 describe('streak', () => {
@@ -43,4 +44,11 @@ it('lays out a month from Sunday, including leap years and the turn of the year'
   expect(monthCells('2028-02').at(-1)).toBe('2028-02-29');
   expect(moveMonth('2027-01', -1)).toBe('2026-12');
   expect(moveMonth('2026-12', 1)).toBe('2027-01');
+});
+
+it('has a clear word for each day', () => {
+  expect(new Set(WORDS.map(([word]) => word)).size).toBe(WORDS.length);
+  for (const [, , meaning, example] of WORDS) for (const text of [meaning, example]) expect(text).toMatch(/^.{6,110}$/);
+  const month = Array.from({ length: 31 }, (_, i) => pickFor(`2027-01-${String(i + 1).padStart(2, '0')}`, WORDS)[0]);
+  expect(new Set(month).size).toBe(31);
 });

@@ -1,7 +1,9 @@
 import { TERMS } from './content/terms';
 import { AREAS as ALL, TOPICS, type Topic } from './content/topics';
 import { monthCells, monthName, moveMonth, pickFor, streak, today } from './days';
-import { $, all, clock } from './dom';
+import { WORDS } from './content/office';
+import { $, all, clock, still } from './dom';
+import { paint } from './film';
 import { badges, best, drawing, level, points, shapeDays } from './game';
 import { folds, load, next, started, type Progress } from './progress';
 import { plain, search } from './search';
@@ -65,6 +67,24 @@ export function showAreaOf(topic: string) {
 /** The folds of every star, one list for each shape. */
 export const skyFolds = (p: Progress) => shapeDays(p.days, today()).map((week) => week.map((day) => folds(p, day)));
 
+/** The concept of the day shows a silent piece of its own animation, again and again, while the Today tab is open. */
+let shown = '';
+let frame = 0;
+function preview(id: string) {
+  if (shown === id && frame) return;
+  shown = id;
+  cancelAnimationFrame(frame);
+  const [, seconds, , picture] = STORIES[id].scenes[1];
+  if (still) return paint($('today-film'), picture(seconds * 0.7));
+  const begin = performance.now();
+  const tick = (now: number) => {
+    if ($('home').hidden) return void (frame = 0);
+    paint($('today-film'), picture(Math.min(seconds - 0.05, ((now - begin) / 1000) % (seconds + 1.5))));
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+
 /** The streak, the concept of the day and the next story. */
 function refreshToday(p: Progress) {
   const now = today();
@@ -72,8 +92,15 @@ function refreshToday(p: Progress) {
   const done = p.days.includes(now);
   const days = streak(p.days, now);
   const { index, stars } = drawing(p.days, now);
-  $('st-f').innerHTML = constellation(shape(index), stars, { wait: !done, folds: skyFolds(p).at(-1) });
+  $('st-f').innerHTML = constellation(shape(index), stars, { size: 132, wait: !done, folds: skyFolds(p).at(-1) });
   $('st-n').textContent = days ? `${days}-day streak` : p.days.length ? 'Start a new streak' : 'Light your first star';
+
+  preview(id);
+  const [word, kind, meaning, example] = pickFor(now, WORDS);
+  $('w-w').textContent = word;
+  $('w-k').textContent = kind;
+  $('w-m').textContent = meaning;
+  $('w-e').textContent = example;
 
   $('today').href = `#${id}`;
   $('today-t').textContent = STORIES[id].title;
