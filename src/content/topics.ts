@@ -340,7 +340,7 @@ export const AREAS: Area[] = [
           ['forgetting', 'Why we forget', 'And how to remember for longer.'],
           ['multitasking', 'Multitasking', 'The cost of switching.'],
           ['habits', 'How habits form', 'Cue, action, reward, repeat.'],
-          ['procrastination', 'Why we put things off', 'It is about feelings, not time.'],
+          ['procrastination', 'Why we put things off', 'Often about feelings, not time.'],
         ],
       ],
       [
