@@ -1,23 +1,29 @@
 # Unfold
 
-Tech ideas you can just watch, one short animation at a time.
+Ideas you can just watch, one short animation at a time.
 
 Most explanations ask you to read a long post or sit through a long video. Unfold plays a short animated story instead: watch it once, see how the thing works, and pick up the real terms on the way. It started with **system design**, for people preparing for interviews, and is growing into other subjects.
 
 ## What is in it
 
-| Group        | Stories                                                                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Basics       | Scaling, APIs, life of a request, latency and estimates                                                                                            |
-| Speed        | Caching (and a deeper one), database indexes, CDN                                                                                                  |
-| Traffic      | Load balancing, rate limiting, API gateway                                                                                                         |
-| Data         | SQL and NoSQL, replication, sharding, consistent hashing, transactions, object storage                                                             |
-| Reliability  | Message queues, consistency and CAP, idempotency and retries, circuit breaker, leader election, distributed transactions, logs, metrics and traces |
-| Full designs | URL shortener, real-time chat, cab booking                                                                                                         |
-| Cloud        | How Kubernetes works                                                                                                                               |
-| Networking   | TCP and UDP                                                                                                                                        |
-| Security     | How JWT works                                                                                                                                      |
-| AI           | How AI chat models work                                                                                                                            |
+| Subject           | For example                                                                    |
+| ----------------- | ------------------------------------------------------------------------------ |
+| System design     | Scaling, caching, sharding, queues, and full designs such as chat and payments |
+| Coding interviews | Big O, hash tables, trees, graphs, dynamic programming                         |
+| Computers         | Processors, memory, threads, deadlock, Git                                     |
+| Cloud             | Docker, Kubernetes, CI/CD, serverless                                          |
+| Networking        | IP, DNS, TCP and UDP, proxies, how a browser draws a page                      |
+| Security          | Passwords, OAuth, HTTPS, passkeys                                              |
+| AI                | How models work and learn, RAG, agents, testing AI                             |
+| Maths and logic   | Chance, averages, exponential growth                                           |
+| Money             | Interest, inflation, loans, UPI                                                |
+| Mind              | Memory, habits, thinking traps                                                 |
+| Body              | The heart, sleep, vaccines                                                     |
+| Earth and space   | Seasons, tides, eclipses, the life of a star                                   |
+| How things work   | Fridges, GPS, batteries, planes                                                |
+| Art and design    | Colour, perspective, composition, stitches                                     |
+
+Stories link to each other: when a scene touches something that has its own story, you can go deeper and come back to the same moment.
 
 Each scene shows its sentence first and then plays the animation, so you never have to read and watch at once. Every story has captions, a transcript, chapters and speeds from 0.5× to 2×. Tap a dotted word to see what it means. The simulations and interview questions are optional.
 
