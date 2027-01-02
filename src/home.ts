@@ -10,7 +10,7 @@ import { badges, best, drawing, level, points, shapeDays } from './game';
 import { folds, load, next, picture as myPicture, save, started, type Progress } from './progress';
 import { BACKS, face, FACES } from './faces';
 import { plain, search } from './search';
-import { badgeStar, constellation, dust, monthSky, shape, gem } from './sky';
+import { badgeStar, constellation, monthSky, shape, gem } from './sky';
 import { CATALOG, fetchSoon, fetchStory, length, title } from './library';
 
 /** The three tabs: today, the learning path, and you. */
@@ -107,15 +107,27 @@ function animate([, seconds, , picture]: Scene) {
   frame = requestAnimationFrame(tick);
 }
 
+/** Seven small stars, one for each day of this shape. The star of today has a ring while it waits. */
+function weekRow(p: Progress, wait: boolean) {
+  const { stars } = drawing(p.days, today());
+  const look = skyFolds(p).at(-1) ?? [];
+  return Array.from({ length: 7 }, (_, i) => {
+    const ring = wait && i === stars ? '<circle r="15" stroke="var(--s3)" stroke-width="2" stroke-dasharray="4 3.500"/>' : '';
+    const star = i < stars ? gem(0, 0, 13, ['var(--s1)', 'var(--s2)', 'var(--s3)'][i % 3], look[i] ?? 1) : gem(0, 0, 8, 'var(--s-off)', 1);
+    return `<svg viewBox="-17 -17 34 34" fill="none">${ring}${star}</svg>`;
+  }).join('');
+}
+
 /** The streak, the concept of the day and the next story. */
 function refreshToday(p: Progress) {
   const now = today();
   const id = CATALOG[daily('concepts', now)] ? daily('concepts', now) : ORDER[0];
   const done = p.days.includes(now);
   const days = streak(p.days, now);
-  const { index, stars } = drawing(p.days, now);
-  $('st-f').innerHTML = constellation(shape(index), stars, { size: 132, wait: !done, folds: skyFolds(p).at(-1) });
-  $('st-n').textContent = days ? `${days}-day streak` : p.days.length ? 'Start a new streak' : 'Light your first star';
+  // Newcomers have no streak yet, so there is nothing to show them.
+  $('streak').hidden = !days;
+  $('st-f').innerHTML = weekRow(p, !done);
+  $('st-n').textContent = `${days}-day streak`;
 
   preview(id);
   const todays = daily('words', now);
@@ -239,6 +251,7 @@ export function refreshHome() {
   for (const el of all('.count')) {
     el.querySelector('b')!.textContent = String(points(p));
     el.ariaLabel = `${points(p)} stars`;
+    el.hidden = !points(p);
   }
   $('hello').textContent = [greeting(new Date().getHours()), firstName()].filter(Boolean).join(', ');
   refreshToday(p);
@@ -260,7 +273,6 @@ function showFound() {
 }
 
 export function setupHome() {
-  for (const el of all('.dust')) el.innerHTML = dust;
   const turn = (by: number) => () => {
     month = moveMonth(month || today().slice(0, 7), by);
     refreshMonth(load());

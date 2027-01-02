@@ -98,12 +98,6 @@ export function constellation({ stars, lines }: Shape, lit: number, { folds = []
   return `<svg class="stars" viewBox="-4 0 108 104" width="${size}" height="${Math.round((size * 104) / 108)}" fill="none" aria-hidden="true">${edges.join('')}${dots.join('')}</svg>`;
 }
 
-/** Tiny stars for the background, always in the same places. */
-export const dust = Array.from({ length: 46 }, (_, i) => {
-  const at = (k: number) => ((Math.sin((i + 1) * k) * 43758.5453) % 1) + 1;
-  return `<circle cx="${((at(12.9898) % 1) * 300).toFixed(0)}" cy="${((at(78.233) % 1) * 300).toFixed(0)}" r="${(0.6 + (i % 4) * 0.3).toFixed(1)}" fill="var(--s-dust)" opacity="${0.2 + (i % 5) * 0.1}"/>`;
-}).join('');
-
 /** A month as a sky: each day with a finished story is a star, and days in a row are joined. */
 export function monthSky(cells: (string | null)[], days: string[], folds: (day: string) => number) {
   const have = new Set(days);
